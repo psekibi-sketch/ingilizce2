@@ -1,5 +1,5 @@
 {
-  "version": "4.7.0",
+  "version": "4.8.0",
   "releaseDate": "2026-12-02",
-  "notes": "BİLSEM Sınavı Görsel Kontrast ve Soru Çeşitliliği Güncellemesi (v4.7.0): Tüm soru görselleri, gölgeler ve şık kutuları yüksek kontrastlı beyaz kağıt zemine alındı; soru türleri 22 farklı mantık ailesine ve her soru 6 şıkka (A-F) çıkarıldı."
+  "notes": "Tablet Kalemi ve Çözüm Not Kağıdı Güncellemesi (v4.8.0): BİLSEM sınavına ekranda büyük kalem simgesi, soru ve şıkların üzerine çizim/eleme yapabilen kalem, fosforlu işaretleyici, silgi, geri al ve kareli Çözüm & Not Kağıdı alanı eklendi; tablet ekranlar için iki sütunlu çalışma kağıdı düzeni getirildi."
 }

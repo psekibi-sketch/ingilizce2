@@ -1099,6 +1099,128 @@
     .jet-pulse {
       animation: jetGlow 1.8s ease-in-out infinite;
     }
+
+    /* 6. BİLSEM Tablet Kalem & Çalışma Kağıdı Düzeni */
+    .bilsem-exam-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding-bottom: 84px;
+    }
+    .bilsem-paper-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .bilsem-left-col,
+    .bilsem-right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .bilsem-scratchpad {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+        linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+      background-size: 20px 20px;
+      border: 2px dashed #94a3b8;
+      border-radius: 14px;
+      min-height: 130px;
+      padding: 10px 12px;
+      position: relative;
+      user-select: none;
+    }
+    .bilsem-options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .bilsem-pen-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid #475569;
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+    }
+    .bilsem-pen-main-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 2.5px solid #cbd5e1;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .bilsem-pen-main-btn:active {
+      transform: scale(0.96);
+    }
+    .bilsem-tool-chip {
+      min-width: 38px;
+      min-height: 38px;
+      border-radius: 10px;
+      border: 2px solid #475569;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+      cursor: pointer;
+    }
+    .bilsem-floating-pen-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      z-index: 950;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.14s, background 0.14s;
+    }
+    .bilsem-floating-pen-btn:active {
+      transform: scale(0.93);
+    }
+    @media (min-width: 768px) {
+      .bilsem-exam-wrap {
+        max-width: 1020px;
+      }
+      .bilsem-paper-grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: start;
+        gap: 18px;
+      }
+      .bilsem-scratchpad {
+        min-height: 185px;
+      }
+      .bilsem-options-grid {
+        gap: 12px;
+      }
+      .bilsem-floating-pen-btn {
+        width: 78px;
+        height: 78px;
+        right: 26px;
+        bottom: 26px;
+      }
+    }
     </style>
 </head>
 <body>
@@ -17604,6 +17726,173 @@
       return pickedKeys.map(k => BILSEM_GENERATORS[k]());
     }
 
+    let bilsemDrawState = {
+      penActive: false,
+      tool: 'pen', // 'pen' | 'highlighter' | 'eraser'
+      color: '#e11d48', // Varsayılan kırmızı eleme / not kalemi
+      showScratchpad: true,
+      strokes: [] // { tool, color, width, points: [{ nx, ny }] }
+    };
+    let bilsemActiveStroke = null;
+    let bilsemResizeListenerBound = false;
+
+    function toggleBilsemPenMode(forceState = null) {
+      bilsemDrawState.penActive = forceState !== null ? !!forceState : !bilsemDrawState.penActive;
+      if (typeof playGameAudio === 'function') playGameAudio('click');
+      renderBilsemExamUI();
+    }
+
+    function setBilsemPenTool(tool) {
+      bilsemDrawState.tool = tool;
+      bilsemDrawState.penActive = true;
+      renderBilsemExamUI();
+    }
+
+    function setBilsemPenColor(color) {
+      bilsemDrawState.color = color;
+      if (bilsemDrawState.tool === 'eraser') bilsemDrawState.tool = 'pen';
+      bilsemDrawState.penActive = true;
+      renderBilsemExamUI();
+    }
+
+    function toggleBilsemScratchpad() {
+      bilsemDrawState.showScratchpad = !bilsemDrawState.showScratchpad;
+      renderBilsemExamUI();
+    }
+
+    function undoBilsemStroke() {
+      if (bilsemDrawState.strokes.length > 0) {
+        bilsemDrawState.strokes.pop();
+        bilsemRedrawCanvas();
+      }
+    }
+
+    function clearBilsemCanvas() {
+      bilsemDrawState.strokes = [];
+      bilsemRedrawCanvas();
+    }
+
+    function bilsemRedrawCanvas() {
+      const canvas = document.getElementById('bilsemDrawCanvas');
+      const surface = document.getElementById('bilsemDrawableSurface');
+      if (!canvas || !surface || typeof canvas.getContext !== 'function') return;
+      const rect = surface.getBoundingClientRect ? surface.getBoundingClientRect() : { width: 600, height: 400 };
+      const cssW = Math.max(1, rect.width || 600);
+      const cssH = Math.max(1, rect.height || 400);
+      const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? Math.min(window.devicePixelRatio, 3) : 1;
+      if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(dpr, dpr);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      for (const st of bilsemDrawState.strokes) {
+        if (!st || !st.points || st.points.length === 0) continue;
+        ctx.save();
+        if (st.tool === 'eraser') {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.strokeStyle = 'rgba(0,0,0,1)';
+          ctx.lineWidth = st.width || 22;
+          ctx.globalAlpha = 1;
+        } else if (st.tool === 'highlighter') {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = st.color || '#facc15';
+          ctx.lineWidth = st.width || 16;
+          ctx.globalAlpha = 0.38;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = st.color || '#e11d48';
+          ctx.lineWidth = st.width || 3.4;
+          ctx.globalAlpha = 1;
+        }
+
+        const pts = st.points;
+        ctx.beginPath();
+        const x0 = pts[0].nx * cssW;
+        const y0 = pts[0].ny * cssH;
+        ctx.moveTo(x0, y0);
+        if (pts.length === 1) {
+          ctx.lineTo(x0 + 0.1, y0 + 0.1);
+        } else {
+          for (let i = 1; i < pts.length; i++) {
+            ctx.lineTo(pts[i].nx * cssW, pts[i].ny * cssH);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function bilsemInitCanvas() {
+      const canvas = document.getElementById('bilsemDrawCanvas');
+      const surface = document.getElementById('bilsemDrawableSurface');
+      if (!canvas || !surface) return;
+
+      bilsemRedrawCanvas();
+
+      if (!bilsemResizeListenerBound && typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        bilsemResizeListenerBound = true;
+        window.addEventListener('resize', () => {
+          if (currentMainTab === 'math_bilsem' && !bilsemExamState.finished) {
+            bilsemRedrawCanvas();
+          }
+        });
+      }
+
+      const getRelPoint = (ev) => {
+        const rect = surface.getBoundingClientRect ? surface.getBoundingClientRect() : { left: 0, top: 0, width: 600, height: 400 };
+        const w = Math.max(1, rect.width || 600);
+        const h = Math.max(1, rect.height || 400);
+        const cx = (ev.clientX !== undefined ? ev.clientX : 0) - (rect.left || 0);
+        const cy = (ev.clientY !== undefined ? ev.clientY : 0) - (rect.top || 0);
+        return {
+          nx: Math.max(0, Math.min(1, cx / w)),
+          ny: Math.max(0, Math.min(1, cy / h))
+        };
+      };
+
+      canvas.onpointerdown = (ev) => {
+        if (!bilsemDrawState.penActive) return;
+        if (ev.button !== undefined && ev.button !== 0 && ev.pointerType === 'mouse') return;
+        ev.preventDefault();
+        if (typeof canvas.setPointerCapture === 'function' && ev.pointerId !== undefined) {
+          try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+        }
+        const pt = getRelPoint(ev);
+        const strokeWidth = bilsemDrawState.tool === 'eraser' ? 24 : (bilsemDrawState.tool === 'highlighter' ? 16 : 3.4);
+        bilsemActiveStroke = {
+          tool: bilsemDrawState.tool,
+          color: bilsemDrawState.color,
+          width: strokeWidth,
+          points: [pt]
+        };
+        bilsemDrawState.strokes.push(bilsemActiveStroke);
+        bilsemRedrawCanvas();
+      };
+
+      canvas.onpointermove = (ev) => {
+        if (!bilsemActiveStroke || !bilsemDrawState.penActive) return;
+        ev.preventDefault();
+        const pt = getRelPoint(ev);
+        bilsemActiveStroke.points.push(pt);
+        bilsemRedrawCanvas();
+      };
+
+      const endStroke = () => {
+        bilsemActiveStroke = null;
+      };
+      canvas.onpointerup = endStroke;
+      canvas.onpointercancel = endStroke;
+    }
+
     function startBilsemExam(focusWeak = false) {
       const weak = focusWeak ? bilsemExamState.lastWeakFamilies : null;
       bilsemExamState = {
@@ -17614,6 +17903,8 @@
         finished: false,
         lastWeakFamilies: bilsemExamState.lastWeakFamilies || []
       };
+      bilsemDrawState.strokes = [];
+      bilsemActiveStroke = null;
       if (currentMainTab === 'math_bilsem') {
         renderBilsemExamUI();
       }
@@ -17660,6 +17951,8 @@
 
       bilsemExamState.qIndex++;
       bilsemExamState.selectedOptionIdx = null;
+      bilsemDrawState.strokes = [];
+      bilsemActiveStroke = null;
 
       if (bilsemExamState.qIndex >= bilsemExamState.questions.length) {
         bilsemExamState.finished = true;
@@ -17813,15 +18106,22 @@
         return;
       }
 
-      // AKTİF TEKLİ SORU EKRANI (1 / 10 • 6 ŞIK A-F • BEYAZ KAĞIT KONTRASTI)
+      // AKTİF TEKLİ SORU EKRANI (TABLET ÇALIŞMA KAĞIDI + BÜYÜK KALEM + 6 ŞIK A-F)
       const q = bilsemExamState.questions[bilsemExamState.qIndex];
       const total = bilsemExamState.questions.length || 10;
       const pctProgress = Math.round(((bilsemExamState.qIndex + 1) / total) * 100);
       const optLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
       const hasPicked = bilsemExamState.selectedOptionIdx !== null;
+      const penOn = bilsemDrawState.penActive;
+      const penColors = [
+        { hex: '#e11d48', name: 'Kırmızı (Eleme)' },
+        { hex: '#0f172a', name: 'Siyah (Yazı)' },
+        { hex: '#2563eb', name: 'Mavi' },
+        { hex: '#16a34a', name: 'Yeşil' }
+      ];
 
       document.getElementById('appContent').innerHTML = `
-        <div style="max-width:640px;margin:0 auto;padding-bottom:24px;">
+        <div class="bilsem-exam-wrap">
           ${topNavHtml}
           <div class="card" style="border:2px solid #f43f5e;background:linear-gradient(145deg, rgba(30,41,59,0.96), rgba(15,23,42,0.98));padding:18px;">
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
@@ -17833,43 +18133,117 @@
               </span>
             </div>
 
-            <div style="width:100%;height:8px;background:#0f172a;border-radius:999px;overflow:hidden;margin-bottom:14px;border:1px solid #334155;">
+            <div style="width:100%;height:8px;background:#0f172a;border-radius:999px;overflow:hidden;margin-bottom:12px;border:1px solid #334155;">
               <div style="width:${pctProgress}%;height:100%;background:linear-gradient(90deg,#f43f5e,#f59e0b);transition:width 0.25s;"></div>
             </div>
 
+            <!-- BÜYÜK KALEM & ÇİZİM ARAÇ ÇUBUĞU -->
+            <div class="bilsem-pen-toolbar">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button onclick="toggleBilsemPenMode()" class="bilsem-pen-main-btn" style="background:${penOn ? 'linear-gradient(135deg,#f59e0b,#eab308)' : '#ffffff'};color:#0f172a;border-color:${penOn ? '#fde047' : '#cbd5e1'};${penOn ? 'box-shadow:0 0 18px rgba(250,204,21,0.5);' : ''}">
+                  <span style="font-size:24px;line-height:1;">✏️</span>
+                  <span>${penOn ? 'Kalem AÇIK (Çizebilirsin)' : 'Kalemle Çiz / Ele'}</span>
+                </button>
+                <button onclick="toggleBilsemScratchpad()" class="bilsem-tool-chip" style="padding:0 10px;background:${bilsemDrawState.showScratchpad ? '#1d4ed8' : '#1e293b'};border-color:${bilsemDrawState.showScratchpad ? '#60a5fa' : '#475569'};" title="Çözüm Not Kağıdını Göster/Gizle">
+                  📝 Not Kağıdı
+                </button>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                ${penColors.map(c => `
+                  <button onclick="setBilsemPenColor('${c.hex}')" title="${c.name}" style="width:34px;height:34px;border-radius:50%;background:${c.hex};border:3px solid ${bilsemDrawState.color === c.hex && bilsemDrawState.tool !== 'eraser' ? '#fde047' : '#ffffff'};cursor:pointer;transform:${bilsemDrawState.color === c.hex && bilsemDrawState.tool !== 'eraser' ? 'scale(1.14)' : 'scale(1)'};"></button>
+                `).join('')}
+                <button onclick="setBilsemPenTool('highlighter')" class="bilsem-tool-chip" style="background:${bilsemDrawState.tool === 'highlighter' ? '#eab308' : '#1e293b'};color:${bilsemDrawState.tool === 'highlighter' ? '#0f172a' : '#fff'};border-color:${bilsemDrawState.tool === 'highlighter' ? '#fde047' : '#475569'};" title="Fosforlu Kalem">🖍️</button>
+                <button onclick="setBilsemPenTool('eraser')" class="bilsem-tool-chip" style="background:${bilsemDrawState.tool === 'eraser' ? '#f43f5e' : '#1e293b'};border-color:${bilsemDrawState.tool === 'eraser' ? '#fda4af' : '#475569'};" title="Silgi">🧹</button>
+                <button onclick="undoBilsemStroke()" class="bilsem-tool-chip" title="Son Çizimi Geri Al">↩️</button>
+                <button onclick="clearBilsemCanvas()" class="bilsem-tool-chip" title="Tüm Çizimleri Temizle">🗑️</button>
+              </div>
+            </div>
+
+            ${penOn ? `
+              <div style="background:rgba(250,204,21,0.16);border:1.5px solid #facc15;border-radius:10px;padding:7px 12px;margin-bottom:12px;font-size:12px;font-weight:800;color:#fef08a;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                <span>✏️ Kalem aktif: Soru üzerine, şıkların üstüne (❌ eleme) ve not kağıdına serbestçe yazabilirsin!</span>
+                <button onclick="toggleBilsemPenMode(false)" style="background:#facc15;color:#0f172a;border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:900;cursor:pointer;">👆 Karttan Seçime Geç</button>
+              </div>
+            ` : ''}
+
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
               <h3 style="font-size:16px;color:#fff;font-weight:900;margin:0;line-height:1.35;">${q.prompt}</h3>
-              <button class="sound-btn" style="width:36px;height:36px;flex-shrink:0;" onclick="speakBilsemPrompt()" title="Soruyu Sesli Dinle">🔊</button>
+              <button class="sound-btn" style="width:42px;height:42px;flex-shrink:0;" onclick="speakBilsemPrompt()" title="Soruyu Sesli Dinle">🔊</button>
             </div>
 
-            <!-- GÖRSEL SORU ALANI (NET BEYAZ KAĞIT ZEMİN) -->
-            <div style="background:#ffffff;border:2.5px solid #cbd5e1;border-radius:14px;padding:14px;margin-bottom:16px;color:#0f172a;">
-              ${q.promptSvg}
+            <!-- TABLET ÇALIŞMA ALANI: SORU + NOT KAĞIDI + 6 ŞIK ÜZERİNE ÇİZİM KATMANI -->
+            <div id="bilsemDrawableSurface" style="position:relative;border-radius:16px;padding:4px;margin-bottom:14px;">
+              <div class="bilsem-paper-grid">
+                <!-- SOL SÜTUN: GÖRSEL SORU + KARELİ ÇÖZÜM / NOT KAĞIDI -->
+                <div class="bilsem-left-col">
+                  <div style="background:#ffffff;border:2.5px solid #cbd5e1;border-radius:16px;padding:18px 14px;color:#0f172a;min-height:170px;display:flex;flex-direction:column;justify-content:center;">
+                    ${q.promptSvg}
+                  </div>
+                  ${bilsemDrawState.showScratchpad ? `
+                    <div class="bilsem-scratchpad" data-scratchpad="true">
+                      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                        <span style="font-size:12px;font-weight:900;color:#475569;">📝 Çözüm &amp; Not Kağıdı</span>
+                        <span style="font-size:11px;font-weight:800;color:#64748b;">${penOn ? 'Kalemle buraya yazabilirsin' : 'Yazmak için ✏️ Kalem aç'}</span>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+
+                <!-- SAĞ SÜTUN: 6 ŞIK (A, B, C, D, E, F • BEYAZ KAĞIT + ELEMEYE UYGUN GENİŞ KUTULAR) -->
+                <div class="bilsem-right-col">
+                  <div class="bilsem-options-grid">
+                    ${q.options.map((opt, idx) => {
+                      const isSel = bilsemExamState.selectedOptionIdx === idx;
+                      return `
+                        <button onclick="selectBilsemOption(${idx})" style="position:relative;padding:14px 8px 12px;border-radius:14px;border:3px solid ${isSel ? '#2563eb' : '#cbd5e1'};background:${isSel ? '#eff6ff' : '#ffffff'};cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:102px;transition:transform 0.12s,border-color 0.12s;${isSel ? 'box-shadow:0 0 16px rgba(59,130,246,0.45);transform:scale(1.02);' : ''}">
+                          <span style="position:absolute;top:6px;left:7px;background:${isSel ? '#2563eb' : '#0f172a'};color:#ffffff;font-size:11px;font-weight:900;width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;">
+                            ${optLetters[idx]}
+                          </span>
+                          ${opt.html}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- ŞEFFAF KALEM ÇİZİM KATMANI (Soru, Not Kağıdı ve Şıkların Üstünü Kapsar) -->
+              <canvas id="bilsemDrawCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:20;border-radius:14px;pointer-events:${penOn ? 'auto' : 'none'};touch-action:${penOn ? 'none' : 'auto'};cursor:${penOn ? 'crosshair' : 'default'};"></canvas>
             </div>
 
-            <!-- 6 ŞIK (A, B, C, D, E, F • BEYAZ KAĞIT KONTRASTI) -->
-            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;">
-              ${q.options.map((opt, idx) => {
-                const isSel = bilsemExamState.selectedOptionIdx === idx;
-                return `
-                  <button onclick="selectBilsemOption(${idx})" style="position:relative;padding:12px 8px 10px;border-radius:14px;border:3px solid ${isSel ? '#2563eb' : '#cbd5e1'};background:${isSel ? '#eff6ff' : '#ffffff'};cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:94px;transition:transform 0.12s,border-color 0.12s;${isSel ? 'box-shadow:0 0 16px rgba(59,130,246,0.45);transform:scale(1.02);' : ''}">
-                    <span style="position:absolute;top:6px;left:7px;background:${isSel ? '#2563eb' : '#0f172a'};color:#ffffff;font-size:11px;font-weight:900;width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;">
-                      ${optLetters[idx]}
-                    </span>
-                    ${opt.html}
-                  </button>
-                `;
-              }).join('')}
+            <!-- KALEM AÇIKKEN BİLE TEK DOKUNUŞLA ŞIK SEÇME ÇUBUĞU -->
+            <div style="background:rgba(15,23,42,0.85);border:1.5px solid #334155;border-radius:14px;padding:10px 12px;margin-bottom:12px;">
+              <div style="font-size:12px;font-weight:800;color:#cbd5e1;margin-bottom:8px;text-align:center;">
+                👇 Cevabını İşaretle (Kalem açıkken de seçebilirsin):
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;">
+                ${optLetters.map((ltr, idx) => {
+                  const isSel = bilsemExamState.selectedOptionIdx === idx;
+                  return `
+                    <button onclick="selectBilsemOption(${idx})" style="min-height:48px;border-radius:12px;border:2.5px solid ${isSel ? '#38bdf8' : '#475569'};background:${isSel ? '#2563eb' : '#1e293b'};color:#ffffff;font-size:16px;font-weight:900;cursor:pointer;${isSel ? 'box-shadow:0 0 12px rgba(56,189,248,0.5);' : ''}">
+                      ${ltr}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
             </div>
 
-            <button class="action-btn" onclick="confirmBilsemAnswerAndNext()" ${hasPicked ? '' : 'disabled'} style="width:100%;padding:13px;font-size:15px;font-weight:900;border-radius:12px;background:${hasPicked ? 'linear-gradient(135deg,#10b981,#059669)' : '#334155'};color:#fff;opacity:${hasPicked ? '1' : '0.55'};cursor:${hasPicked ? 'pointer' : 'not-allowed'};">
+            <button class="action-btn" onclick="confirmBilsemAnswerAndNext()" ${hasPicked ? '' : 'disabled'} style="width:100%;min-height:50px;padding:13px;font-size:15px;font-weight:900;border-radius:12px;background:${hasPicked ? 'linear-gradient(135deg,#10b981,#059669)' : '#334155'};color:#fff;opacity:${hasPicked ? '1' : '0.55'};cursor:${hasPicked ? 'pointer' : 'not-allowed'};">
               ${hasPicked
                 ? (bilsemExamState.qIndex + 1 === total ? '🏆 Sınavı Bitir ve Puanımı Gör (100 Puan)' : `✅ ${optLetters[bilsemExamState.selectedOptionIdx]} Şıkkını Onayla ve İlerle ➔`)
-                : '👆 Önce yukarıdan A, B, C, D, E veya F şıkkını seç'}
+                : '👆 Yukarıdan A, B, C, D, E veya F şıkkını seç'}
             </button>
           </div>
         </div>
+
+        <!-- TABLET İÇİN EKRANDA BÜYÜK YÜZEN KALEM SİMGESİ -->
+        <button id="bilsemFloatingPenBtn" class="bilsem-floating-pen-btn" onclick="toggleBilsemPenMode()" title="${penOn ? 'Kalemi Kapat (Kart Seçimi)' : 'Kalemi Aç (Not Al & Ele)'}" style="background:${penOn ? 'linear-gradient(135deg,#f59e0b,#eab308)' : 'linear-gradient(135deg,#2563eb,#1d4ed8)'};color:${penOn ? '#0f172a' : '#ffffff'};">
+          <span style="font-size:28px;line-height:1;">${penOn ? '✏️' : '🖊️'}</span>
+          <span style="font-size:10px;font-weight:900;margin-top:2px;">${penOn ? 'KALEM AÇIK' : 'KALEM'}</span>
+        </button>
       `;
+
+      bilsemInitCanvas();
     }
 
     function speakBilsemPrompt() {
@@ -22086,7 +22460,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
        PWA, SAFARI & CHROME OTOMATİK GÜNCELLEME SİSTEMİ
        (Ana ekrana eklenen ikonların güncel sürümü otomatik alması için)
     ======================================================== */
-    const CURRENT_APP_VERSION = '4.7.0';
+    const CURRENT_APP_VERSION = '4.8.0';
     let swRegistration = null;
     let updateBannerDismissed = false;
 
