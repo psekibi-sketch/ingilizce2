@@ -1534,6 +1534,7 @@
     // ⚠️ KURAL: Yeni kategori eklendiğinde DAİMA bu nesnenin EN ÜSTÜNE (ilk anahtar) eklenir!
     const PARENT_CATEGORY_LABELS = {
       turkish_reading: { title: '📖 Türkçe Okuma & Anlama Kitapları', color: '#f59e0b' },
+      math_bilsem: { title: '🧠 BİLSEM Zeka & Mantık Sınavı', color: '#f43f5e' },
       math_data_graphs: { title: '📊 Tablo ve Grafik Okuma', color: '#6366f1' },
       math_measurement: { title: '📏 Uzunluk, Tartma & Sıvı Ölçme', color: '#22c55e' },
       math_patterns_symmetry: { title: '🦋 Örüntüler, Simetri & Yön', color: '#14b8a6' },
@@ -1569,6 +1570,7 @@
       { id: 'game_balloon', subject: 'games', icon: '🎈', title: 'Balon Patlatma Oyunu', subtitle: 'Hızlı Soru & Balon Yakalama', color: '#0284c7', openAction: "switchMainTab('fun_games');renderFunGamesHub('balloon');" },
 
       // MATEMATİK KONULARI (EN SON EKLENENLER EN ÜSTTE)
+      { id: 'math_bilsem', subject: 'math', icon: '🧠', title: 'BİLSEM Zeka & Mantık Sınavı (10 Soru)', subtitle: 'Matris, Küp, Ayna, Terazi, Şifre & Kodlama', color: '#f43f5e', openAction: "switchMainTab('math_bilsem')" },
       { id: 'math_data_graphs', subject: 'math', icon: '📊', title: 'Tablo ve Grafik Okuma', subtitle: 'Çetele, Sıklık & Şekil Grafiği', color: '#6366f1', openAction: "switchMainTab('math_data_graphs')" },
       { id: 'math_measurement', subject: 'math', icon: '📏⚖️', title: 'Uzunluk, Tartma & Sıvı Ölçme', subtitle: 'Metre, cm, kg & Bardak', color: '#22c55e', openAction: "switchMainTab('math_measurement')" },
       { id: 'math_patterns_symmetry', subject: 'math', icon: '🦋', title: 'Örüntüler, Simetri & Yön', subtitle: 'Simetri Doğrusu & Örüntü Kuralı', color: '#14b8a6', openAction: "switchMainTab('math_patterns_symmetry')" },
@@ -3644,6 +3646,9 @@
       } else if (tabId === 'math_data_graphs') {
         document.getElementById('subHeaderTitle').textContent = '📊📋 2. Sınıf Veri Toplama: Çetele, Sıklık Tablosu ve Nesne/Şekil Grafiği';
         renderMathDataGraphsModule();
+      } else if (tabId === 'math_bilsem') {
+        document.getElementById('subHeaderTitle').textContent = '🧠 BİLSEM Zeka & Mantık Sınavı (10 Soruluk Dinamik Test)';
+        openBilsemExamScreen(false);
       } else if (tabId === 'eng_toys_games') {
         document.getElementById('subHeaderTitle').textContent = '🧸🪁 9. Ünite: Toys & Games (Oyuncaklar, Oyunlar, Renkler & Kaç Tane?)';
         renderEngToysGamesModule();
@@ -3744,9 +3749,26 @@
       // ⚠️ KURAL: Yeni Matematik konusu eklendiğinde DAİMA bu dizinin EN ÜSTÜNE (0. sıraya) eklenir!
       const mathTopicCards = [
         {
+          id: 'math_bilsem',
+          icon: '🧠',
+          badge: 'YENİ • BİLSEM HAZIRLIK',
+          badgeBg: '#f43f5e',
+          badgeColor: '#fff',
+          borderColor: '#f43f5e',
+          bg: 'linear-gradient(145deg, rgba(244,63,94,0.20), rgba(15,23,42,0.96))',
+          titleColor: '#fecdd3',
+          title: 'BİLSEM Zeka & Mantık Sınavı',
+          subtitle: '10 Soruluk Sınav • Her Seferinde Farklı Sorular',
+          desc: 'Matris, 90° döndürme, ayna simetrisi, 3D küp sayma, terazi denklemi, şifre ve yön kodlama soruları! Sınav sonunda 100 üzerinden puan ve yanlış analizi.',
+          cardClick: "switchMainTab('math_bilsem')",
+          buttons: [
+            { label: '🧠 10 Soruluk Yeni BİLSEM Sınavını Başlat ➔', bg: '#f43f5e', color: '#fff', action: "startBilsemExam();switchMainTab('math_bilsem')", full: true }
+          ]
+        },
+        {
           id: 'math_data_graphs',
           icon: '📊',
-          badge: 'EN SON EKLENEN • VERİ İŞLEME',
+          badge: 'VERİ İŞLEME',
           badgeBg: '#6366f1',
           badgeColor: '#fff',
           borderColor: '#6366f1',
@@ -4196,8 +4218,8 @@
                   <p style="font-size:12px;color:#c7d2fe;margin:0;">Tablo &amp; Grafik • Ölçme • Örüntü &amp; Simetri • Kesirler • Doğal Sayılar • Saat &amp; Para • Geometri • Dört İşlem</p>
                 </div>
               </div>
-              <button class="action-btn" style="background:#6366f1;color:#fff;font-size:12px;font-weight:900;padding:7px 14px;" onclick="switchMainTab('math_data_graphs')">
-                📊 En Yeni: Tablo &amp; Grafik ➔
+              <button class="action-btn" style="background:#f43f5e;color:#fff;font-size:12px;font-weight:900;padding:7px 14px;" onclick="startBilsemExam();switchMainTab('math_bilsem')">
+                🧠 En Yeni: BİLSEM Sınavı ➔
               </button>
             </div>
 
@@ -15803,6 +15825,1335 @@
     }
 
     /* ========================================================
+       BİLSEM ZEKA, GÖRSEL ALGI & MANTIK DEĞERLENDİRME SINAVI
+       (14 Farklı Dinamik/Parametrik SVG Soru Ailesi • 10 Soruluk Sınav • 100 Puan
+        • Yanlış Analizi & Çözüm Mantığı + Yanlışlardan Tekrar Sınavı)
+    ======================================================== */
+    let bilsemExamState = {
+      questions: [],
+      qIndex: 0,
+      selectedOptionIdx: null,
+      answers: [], // { question, selectedIdx, isCorrect }
+      finished: false,
+      lastWeakFamilies: []
+    };
+
+    function bilsemPick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function bilsemShuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function bilsemSample(arr, n) {
+      return bilsemShuffle(arr).slice(0, n);
+    }
+
+    function bilsemRegularPolygonPoints(sides, cx, cy, r, rotDeg = -90) {
+      const pts = [];
+      for (let i = 0; i < sides; i++) {
+        const rad = ((rotDeg + (360 / sides) * i) * Math.PI) / 180;
+        pts.push(`${(cx + r * Math.cos(rad)).toFixed(1)},${(cy + r * Math.sin(rad)).toFixed(1)}`);
+      }
+      return pts.join(' ');
+    }
+
+    function bilsemStarPoints(cx, cy, rOuter, rInner) {
+      const pts = [];
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? rOuter : rInner;
+        const rad = ((-90 + i * 36) * Math.PI) / 180;
+        pts.push(`${(cx + r * Math.cos(rad)).toFixed(1)},${(cy + r * Math.sin(rad)).toFixed(1)}`);
+      }
+      return pts.join(' ');
+    }
+
+    function bilsemDrawShapeSvg(type, cx, cy, r, fill, stroke, strokeW = 2.8) {
+      if (type === 'circle' || type === 'dot') {
+        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"/>`;
+      }
+      if (type === 'square') {
+        const side = r * 1.75;
+        return `<rect x="${(cx - side / 2).toFixed(1)}" y="${(cy - side / 2).toFixed(1)}" width="${side.toFixed(1)}" height="${side.toFixed(1)}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"/>`;
+      }
+      if (type === 'triangle') {
+        return `<polygon points="${bilsemRegularPolygonPoints(3, cx, cy + r * 0.14, r * 1.15, -90)}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" stroke-linejoin="round"/>`;
+      }
+      if (type === 'diamond') {
+        return `<polygon points="${bilsemRegularPolygonPoints(4, cx, cy, r * 1.12, -90)}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" stroke-linejoin="round"/>`;
+      }
+      if (type === 'pentagon') {
+        return `<polygon points="${bilsemRegularPolygonPoints(5, cx, cy + r * 0.08, r * 1.08, -90)}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" stroke-linejoin="round"/>`;
+      }
+      if (type === 'hexagon') {
+        return `<polygon points="${bilsemRegularPolygonPoints(6, cx, cy, r * 1.06, -90)}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" stroke-linejoin="round"/>`;
+      }
+      if (type === 'star') {
+        return `<polygon points="${bilsemStarPoints(cx, cy, r * 1.15, r * 0.52)}" fill="${fill}" stroke="${stroke}" stroke-width="${Math.max(1.8, strokeW * 0.8)}" stroke-linejoin="round"/>`;
+      }
+      if (type === 'cross') {
+        const d = r * 0.78;
+        return `<g stroke="${stroke === 'none' ? fill : stroke}" stroke-width="${Math.max(3, strokeW * 1.2)}" stroke-linecap="round"><line x1="${cx - d}" y1="${cy}" x2="${cx + d}" y2="${cy}"/><line x1="${cx}" y1="${cy - d}" x2="${cx}" y2="${cy + d}"/></g>`;
+      }
+      return '';
+    }
+
+    const BILSEM_SHAPE_TR = {
+      circle: 'Daire',
+      square: 'Kare',
+      triangle: 'Üçgen',
+      diamond: 'Baklava',
+      pentagon: 'Beşgen',
+      hexagon: 'Altıgen',
+      star: 'Yıldız',
+      dot: 'Nokta',
+      cross: 'Artı'
+    };
+
+    const BILSEM_PALETTE = ['#38bdf8', '#fde047', '#f43f5e', '#34d399', '#c084fc', '#fb923c'];
+
+    function bilsemBuildOptions(correctOpt, decoyOpts) {
+      const seen = new Set([correctOpt.key]);
+      const pool = [{ ...correctOpt, isCorrect: true }];
+      for (const d of decoyOpts) {
+        if (d && !seen.has(d.key)) {
+          seen.add(d.key);
+          pool.push({ ...d, isCorrect: false });
+        }
+        if (pool.length === 4) break;
+      }
+      const shuffled = bilsemShuffle(pool);
+      const correctIndex = shuffled.findIndex(o => o.isCorrect);
+      return { options: shuffled, correctIndex };
+    }
+
+    // 1. 2x2 Şekil & İç Sembol Matrisi (Q1 / Q22 tarzı)
+    function genBilsemMatrix2x2() {
+      const outers = bilsemSample(['circle', 'square', 'triangle', 'hexagon', 'diamond'], 2);
+      const inners = bilsemSample(['dot', 'star', 'triangle', 'square', 'cross'], 2);
+      const [cOuter, cInner] = bilsemSample(BILSEM_PALETTE, 2);
+
+      const cellSvg = (o, i, size = 76) => `
+        <svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px;display:block;margin:0 auto;">
+          <rect x="6" y="6" width="88" height="88" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
+          ${bilsemDrawShapeSvg(o, 50, 50, 31, 'rgba(255,255,255,0.04)', cOuter, 4)}
+          ${bilsemDrawShapeSvg(i, 50, 50, 12, cInner, cInner, 1.8)}
+        </svg>`;
+
+      const promptSvg = `
+        <svg viewBox="0 0 230 230" style="width:100%;max-width:230px;height:auto;display:block;margin:0 auto;">
+          <rect x="4" y="4" width="222" height="222" rx="18" fill="#0b1220" stroke="#475569" stroke-width="3"/>
+          <line x1="115" y1="8" x2="115" y2="222" stroke="#334155" stroke-width="2.5"/>
+          <line x1="8" y1="115" x2="222" y2="115" stroke="#334155" stroke-width="2.5"/>
+          <g transform="translate(8,8)">
+            ${bilsemDrawShapeSvg(outers[0], 51, 51, 32, 'rgba(255,255,255,0.03)', cOuter, 4)}
+            ${bilsemDrawShapeSvg(inners[0], 51, 51, 12, cInner, cInner, 1.8)}
+          </g>
+          <g transform="translate(118,8)">
+            ${bilsemDrawShapeSvg(outers[1], 52, 51, 32, 'rgba(255,255,255,0.03)', cOuter, 4)}
+            ${bilsemDrawShapeSvg(inners[0], 52, 51, 12, cInner, cInner, 1.8)}
+          </g>
+          <g transform="translate(8,118)">
+            ${bilsemDrawShapeSvg(outers[0], 51, 52, 32, 'rgba(255,255,255,0.03)', cOuter, 4)}
+            ${bilsemDrawShapeSvg(inners[1], 51, 52, 12, cInner, cInner, 1.8)}
+          </g>
+          <rect x="128" y="128" width="84" height="84" rx="14" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="6,4"/>
+          <text x="170" y="182" text-anchor="middle" fill="#fde047" font-size="38" font-weight="900">?</text>
+        </svg>`;
+
+      const { options, correctIndex } = bilsemBuildOptions(
+        { key: `${outers[1]}_${inners[1]}`, html: cellSvg(outers[1], inners[1]), label: `${BILSEM_SHAPE_TR[outers[1]]} içinde ${BILSEM_SHAPE_TR[inners[1]]}` },
+        [
+          { key: `${outers[0]}_${inners[1]}`, html: cellSvg(outers[0], inners[1]), label: `${BILSEM_SHAPE_TR[outers[0]]} içinde ${BILSEM_SHAPE_TR[inners[1]]}` },
+          { key: `${outers[1]}_${inners[0]}`, html: cellSvg(outers[1], inners[0]), label: `${BILSEM_SHAPE_TR[outers[1]]} içinde ${BILSEM_SHAPE_TR[inners[0]]}` },
+          { key: `${outers[0]}_${inners[0]}`, html: cellSvg(outers[0], inners[0]), label: `${BILSEM_SHAPE_TR[outers[0]]} içinde ${BILSEM_SHAPE_TR[inners[0]]}` }
+        ]
+      );
+
+      return {
+        family: 'matrix2x2',
+        typeBadge: '🧩 Matris İlişkisi',
+        prompt: 'Soru işareti (?) yerine hangi şekil gelmelidir?',
+        promptSvg,
+        options,
+        correctIndex,
+        explanation: `Üst satırda iç şekil ${BILSEM_SHAPE_TR[inners[0]]}, alt satırda ${BILSEM_SHAPE_TR[inners[1]]} oluyor. Sağ sütunda ise dış şekil hep ${BILSEM_SHAPE_TR[outers[1]]}. Bu yüzden doğru kutuda ${BILSEM_SHAPE_TR[outers[1]]} içinde ${BILSEM_SHAPE_TR[inners[1]]} olmalıdır.`
+      };
+    }
+
+    // 2. Köşelerde Dönen Nokta Örüntüsü (Q2 / Q16 tarzı)
+    function genBilsemDotOrbit() {
+      const dir = bilsemPick([1, -1]); // 1: saat yönü, -1: saat tersi
+      const startCorner = Math.floor(Math.random() * 4);
+      const outerType = bilsemPick(['square', 'circle']);
+      const [cFrame, cDot] = bilsemSample(BILSEM_PALETTE, 2);
+      const cornerCoords = outerType === 'square'
+        ? [{ x: 30, y: 30, name: 'Sol-Üst' }, { x: 70, y: 30, name: 'Sağ-Üst' }, { x: 70, y: 70, name: 'Sağ-Alt' }, { x: 30, y: 70, name: 'Sol-Alt' }]
+        : [{ x: 50, y: 24, name: 'Üst' }, { x: 76, y: 50, name: 'Sağ' }, { x: 50, y: 76, name: 'Alt' }, { x: 24, y: 50, name: 'Sol' }];
+
+      const seq = [0, 1, 2, 3].map(step => (startCorner + dir * step + 16) % 4);
+      const boxSvg = (cIdx, size = 76) => {
+        const pt = cornerCoords[cIdx];
+        return `
+          <svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px;display:block;margin:0 auto;">
+            <rect x="6" y="6" width="88" height="88" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
+            ${bilsemDrawShapeSvg(outerType, 50, 50, 32, 'rgba(255,255,255,0.03)', cFrame, 3.2)}
+            <circle cx="${pt.x}" cy="${pt.y}" r="8.5" fill="${cDot}" stroke="#fff" stroke-width="1.5"/>
+          </svg>`;
+      };
+
+      const promptSvg = `
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;">
+          ${[0, 1, 2].map(i => `
+            <div style="width:68px;">${boxSvg(seq[i], 68)}</div>
+            <span style="color:#94a3b8;font-weight:900;font-size:18px;">➔</span>
+          `).join('')}
+          <div style="width:68px;height:68px;border-radius:12px;background:rgba(244,63,94,0.12);border:2.5px dashed #f43f5e;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#fde047;">?</div>
+        </div>`;
+
+      const ansIdx = seq[3];
+      const { options, correctIndex } = bilsemBuildOptions(
+        { key: `c_${ansIdx}`, html: boxSvg(ansIdx), label: `${cornerCoords[ansIdx].name} noktası` },
+        [0, 1, 2, 3].filter(c => c !== ansIdx).map(c => ({ key: `c_${c}`, html: boxSvg(c), label: `${cornerCoords[c].name} noktası` }))
+      );
+
+      const dirLabel = dir === 1 ? 'saat yönünde (sağa doğru dönerek)' : 'saat yönünün tersine (sola doğru dönerek)';
+      return {
+        family: 'dotOrbit',
+        typeBadge: '🔴 Nokta Hareketi',
+        prompt: 'Noktanın hareket kuralına göre "?" yerine hangisi gelmelidir?',
+        promptSvg,
+        options,
+        correctIndex,
+        explanation: `Nokta her adımda ${dirLabel} bir köşe ilerliyor. Sırasıyla ${cornerCoords[seq[0]].name} ➔ ${cornerCoords[seq[1]].name} ➔ ${cornerCoords[seq[2]].name} gittiğine göre 4. adımda ${cornerCoords[ansIdx].name} konumuna gelmelidir.`
+      };
+    }
+
+    // 3. Dikey Ayna & Yatay Su Yansıması (Q3 / Q17 tarzı)
+    function genBilsemMirrorFlip() {
+      const axis = bilsemPick(['vertical', 'horizontal']);
+      const motif = bilsemPick(['fish', 'house', 'flag', 'boat']);
+      const [cMain, cAccent] = bilsemSample(BILSEM_PALETTE, 2);
+
+      const drawMotifInner = (m) => {
+        if (m === 'fish') {
+          return `
+            <ellipse cx="48" cy="50" rx="22" ry="15" fill="${cMain}" stroke="#fff" stroke-width="2.5"/>
+            <polygon points="68,50 86,36 86,64" fill="${cAccent}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="35" cy="46" r="4" fill="#0f172a"/>
+            <path d="M44 35 L52 24 L58 36" fill="${cAccent}" stroke="#fff" stroke-width="2"/>`;
+        }
+        if (m === 'house') {
+          return `
+            <polygon points="50,18 20,46 80,46" fill="${cAccent}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="63" y="21" width="9" height="16" fill="#fb7185" stroke="#fff" stroke-width="2"/>
+            <rect x="26" y="46" width="48" height="34" rx="3" fill="${cMain}" stroke="#fff" stroke-width="2.5"/>
+            <rect x="44" y="60" width="13" height="20" fill="#0f172a" stroke="#fff" stroke-width="2"/>
+            <circle cx="36" cy="58" r="5" fill="#fde047"/>`;
+        }
+        if (m === 'flag') {
+          return `
+            <rect x="26" y="20" width="7" height="62" rx="3" fill="#e2e8f0"/>
+            <polygon points="33,22 80,36 33,50" fill="${cMain}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="48" cy="36" r="6" fill="${cAccent}"/>`;
+        }
+        // boat
+        return `
+          <polygon points="20,62 80,62 68,80 32,80" fill="${cMain}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="47" y="22" width="5" height="40" fill="#e2e8f0"/>
+          <polygon points="52,24 80,54 52,54" fill="${cAccent}" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="40" cy="71" r="4" fill="#fde047"/>`;
+      };
+
+      const renderTransformed = (transformStr, size = 78) => `
+        <svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px;display:block;margin:0 auto;">
+          <rect x="4" y="4" width="92" height="92" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
+          <g transform="${transformStr}">${drawMotifInner(motif)}</g>
+        </svg>`;
+
+      const promptSvg = axis === 'vertical'
+        ? `<svg viewBox="0 0 220 110" style="width:100%;max-width:220px;height:auto;display:block;margin:0 auto;">
+             <rect x="4" y="4" width="94" height="102" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
+             <g transform="translate(2,5)">${drawMotifInner(motif)}</g>
+             <line x1="110" y1="8" x2="110" y2="102" stroke="#38bdf8" stroke-width="3.5" stroke-dasharray="7,5"/>
+             <rect x="122" y="4" width="94" height="102" rx="14" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="6,4"/>
+             <text x="169" y="68" text-anchor="middle" fill="#fde047" font-size="40" font-weight="900">?</text>
+           </svg>`
+        : `<svg viewBox="0 0 130 210" style="width:100%;max-width:130px;height:auto;display:block;margin:0 auto;">
+             <rect x="14" y="4" width="102" height="90" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
+             <g transform="translate(15,0)">${drawMotifInner(motif)}</g>
+             <line x1="10" y1="105" x2="120" y2="105" stroke="#38bdf8" stroke-width="3.5" stroke-dasharray="7,5"/>
+             <rect x="14" y="116" width="102" height="90" rx="14" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="6,4"/>
+             <text x="65" y="174" text-anchor="middle" fill="#fde047" font-size="38" font-weight="900">?</text>
+           </svg>`;
+
+      const tfFlipX = 'translate(100,0) scale(-1,1)';
+      const tfFlipY = 'translate(0,100) scale(1,-1)';
+      const tfOrig = 'translate(0,0)';
+      const tfRot90 = 'rotate(90 50 50)';
+      const tfRotBoth = 'translate(100,100) scale(-1,-1)';
+
+      const correctTf = axis === 'vertical' ? tfFlipX : tfFlipY;
+      const wrongAxisTf = axis === 'vertical' ? tfFlipY : tfFlipX;
+      const { options, correctIndex } = bilsemBuildOptions(
+        { key: 'correct', html: renderTransformed(correctTf), label: axis === 'vertical' ? 'Sağ-Sol Ayna Yansıması' : 'Üst-Alt Su Yansıması' },
+        [
+          { key: 'orig', html: renderTransformed(tfOrig), label: 'Aynen duruyor (yanlış)' },
+          { key: 'wrongAxis', html: renderTransformed(wrongAxisTf), label: 'Ters eksende dönmüş' },
+          { key: 'rot90', html: renderTransformed(motif === 'fish' && axis === 'vertical' ? tfRot90 : tfRotBoth), label: 'Farklı yöne dönmüş' }
+        ]
+      );
+
+      return {
+        family: 'mirrorFlip',
+        typeBadge: axis === 'vertical' ? '🪞 Ayna Simetrisi' : '🌊 Su Yansıması',
+        prompt: axis === 'vertical'
+          ? 'Kesikli mavi çizgiye göre şeklin AYNA yansıması hangisidir?'
+          : 'Kesikli mavi çizgiye göre şeklin ALT (su) yansıması hangisidir?',
+        promptSvg,
+        options,
+        correctIndex,
+        explanation: axis === 'vertical'
+          ? 'Dikey aynada şeklin yönü sağdan sola ters döner; aynaya yakın olan kısım yine aynaya yakın kalır.'
+          : 'Yatay su aynasında şekil baş aşağı (üstte olan alta, altta olan üste gelecek şekilde) yansır.'
+      };
+    }
+
+    // 4. İç-Dış Şekil Değiştirme Analojisi (Q4 tarzı)
+    function genBilsemInnerOuterSwap() {
+      const shapes = bilsemSample(['triangle', 'circle', 'square', 'star', 'diamond', 'hexagon'], 4);
+      const [sA, sB, sC, sD] = shapes;
+      const [c1, c2] = bilsemSample(BILSEM_PALETTE, 2);
+
+      const pairBox = (outer, inner, col, size = 76) => `
+        <svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px;display:block;margin:0 auto;">
+          <rect x="6" y="6" width="88" height="88" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
+          ${bilsemDrawShapeSvg(outer, 50, 50, 32, 'none', col, 4)}
+          ${bilsemDrawShapeSvg(inner, 50, 50, 14, col, '#fff', 1.5)}
+        </svg>`;
+
+      const promptSvg = `
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            ${pairBox(sA, sB, c1, 66)}
+            <span style="color:#fde047;font-size:22px;font-weight:900;">➔</span>
+            ${pairBox(sB, sA, c1, 66)}
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            ${pairBox(sC, sD, c2, 66)}
+            <span style="color:#fde047;font-size:22px;font-weight:900;">➔</span>
+            <div style="width:66px;height:66px;border-radius:12px;background:rgba(244,63,94,0.12);border:2.5px dashed #f43f5e;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fde047;">?</div>
+          </div>
+        </div>`;
+
+      const { options, correctIndex } = bilsemBuildOptions(
+        { key: `${sD}_${sC}`, html: pairBox(sD, sC, c2), label: `Dışta ${BILSEM_SHAPE_TR[sD]}, içte ${BILSEM_SHAPE_TR[sC]}` },
+        [
+          { key: `${sC}_${sD}`, html: pairBox(sC, sD, c2), label: `Dışta ${BILSEM_SHAPE_TR[sC]}, içte ${BILSEM_SHAPE_TR[sD]}` },
+          { key: `${sD}_${sA}`, html: pairBox(sD, sA, c2), label: `Dışta ${BILSEM_SHAPE_TR[sD]}, içte ${BILSEM_SHAPE_TR[sA]}` },
+          { key: `${sB}_${sC}`, html: pairBox(sB, sC, c2), label: `Dışta ${BILSEM_SHAPE_TR[sB]}, içte ${BILSEM_SHAPE_TR[sC]}` }
+        ]
+      );
+
+      return {
+        family: 'innerOuterSwap',
+        typeBadge: '🔄 Şekil Dönüşümü',
+        prompt: 'İlk satırdaki kurala göre "?" yerine hangisi gelmelidir?',
+        promptSvg,
+        options,
+        correctIndex,
+        explanation: `Üst satırda dıştaki ${BILSEM_SHAPE_TR[sA]} ile içteki ${BILSEM_SHAPE_TR[sB]} yer değiştirdi. Alt satırda da dışta ${BILSEM_SHAPE_TR[sC]} ve içte ${BILSEM_SHAPE_TR[sD]} yer değiştirmeli: Dışta içi boş ${BILSEM_SHAPE_TR[sD]}, içinde ise dolu ${BILSEM_SHAPE_TR[sC]} olmalıdır!`
+      };
+    }
+
+    // 5. Farklı Olanı Bul: Kenar Sayısı = İç Nokta/Şekiller (Q5 / Q12 tarzı)
+    function genBilsemOddPolygon() {
+      const polys = [
+        { type: 'triangle', sides: 3, name: 'Üçgen' },
+        { type: 'square', sides: 4, name: 'Kare' },
+        { type: 'pentagon', sides: 5, name: 'Beşgen' },
+        { type: 'hexagon', sides: 6, name: 'Altıgen' }
+      ];
+      const oddIdx = Math.floor(Math.random() * 4);
+      const innerType = bilsemPick(['dot', 'star']);
+      const [cPoly, cIn] = bilsemSample(BILSEM_PALETTE, 2);
+      const dotPos = {
+        3: [[50, 42], [41, 58], [59, 58]],
+        4: [[40, 40], [60, 40], [40, 60], [60, 60]],
+        5: [[50, 34], [36, 46], [64, 46], [41, 63], [59, 63]],
+        6: [[40, 35], [60, 35], [34, 50], [66, 50], [40, 65], [60, 65]],
+        7: [[50, 32], [36, 42], [64, 42], [34, 57], [50, 51], [66, 57], [50, 68]]
+      };
+
+      const cards = polys.map((p, idx) => {
+        const count = idx === oddIdx
+          ? (p.sides === 6 ? 5 : (Math.random() < 0.5 ? p.sides - 1 : p.sides + 1))
+          : p.sides;
+        const pts = dotPos[count] || dotPos[p.sides];
+        const svg = `
+          <svg viewBox="0 0 100 100" style="width:78px;height:78px;display:block;margin:0 auto;">
+            <rect x="5" y="5" width="90" height="90" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
+            ${bilsemDrawShapeSvg(p.type, 50, 50, 37, 'rgba(255,255,255,0.03)', cPoly, 3.2)}
+            ${pts.map(([x, y]) => bilsemDrawShapeSvg(innerType, x, y, 4.6, cIn, cIn, 1)).join('')}
+          </svg>`;
+        return {
+          key: `poly_${p.sides}_${count}`,
+          html: svg,
+          label: `${p.name} (${count} şekil)`,
+          isOdd: idx === oddIdx,
+          sides: p.sides,
+          count,
+          name: p.name
+        };
+      });
+
+      const oddCard = cards[oddIdx];
+      const shuffled = bilsemShuffle(cards);
+      const correctIndex = shuffled.findIndex(c => c.isOdd);
+
+      return {
+        family: 'oddPolygonCount',
+        typeBadge: '🔍 Farklı Olanı Bul',
+        prompt: 'Aşağıdaki şekillerden kuralı bozan (FARKLI olan) hangisidir?',
+        promptSvg: `<div style="padding:10px 14px;border-radius:12px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);font-size:13px;color:#e2e8f0;font-weight:800;text-align:center;">💡 İpucu: Şekillerin <strong>kenar sayısı</strong> ile içindeki <strong>küçük şekillerin sayısını</strong> tek tek say!</div>`,
+        options: shuffled,
+        correctIndex,
+        explanation: `Diğer üç şekilde kenar sayısı ile içindeki nesne sayısı eşittir (Üçgende 3, Karede 4, Beşgende 5, Altıgende 6 gibi). Ancak ${oddCard.name} (${oddCard.sides} kenarlı) içinde ${oddCard.count} tane olduğu için farklıdır!`
+      };
+    }
+
+    // 6. Sembol - Sayı Şifre Çözme (Q6 & Q13 tarzı)
+    function genBilsemSymbolCipher() {
+      const symbolPool = bilsemSample([
+        { sym: '☀️', name: 'Güneş' },
+        { sym: '🌙', name: 'Ay' },
+        { sym: '⭐', name: 'Yıldız' },
+        { sym: '⚡', name: 'Şimşek' },
+        { sym: '🍎', name: 'Elma' },
+        { sym: '🚀', name: 'Roket' }
+      ], 4);
+      const nums = bilsemSample([1, 2, 3, 4, 5, 6, 7, 8, 9], 4);
+      const map = symbolPool.map((item, i) => ({ ...item, num: nums[i] }));
+      const orderIdx = [0, 1, 2, 3].map(() => Math.floor(Math.random() * 4));
+      // En az 3 farklı sembol kullan
+      const seqIdx = bilsemShuffle([0, 1, 2, 3]);
+      const seq = seqIdx.map(idx => map[idx]);
+      const modeSymToNum = Math.random() < 0.55;
+
+      const legendHtml = `
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;">
+          ${map.map(m => `
+            <div style="background:#0f172a;border:1.5px solid #334155;border-radius:10px;padding:6px 4px;text-align:center;">
+              <div style="font-size:22px;line-height:1.1;">${m.sym}</div>
+              <div style="font-size:14px;font-weight:900;color:#fde047;margin-top:2px;">= ${m.num}</div>
+            </div>
+          `).join('')}
+        </div>`;
+
+      if (modeSymToNum) {
+        const correctCode = seq.map(s => s.num).join(' - ');
+        const promptSvg = `${legendHtml}
+          <div style="background:rgba(244,63,94,0.12);border:2px solid #f43f5e;border-radius:12px;padding:10px;text-align:center;font-size:24px;font-weight:900;color:#fff;letter-spacing:2px;">
+            ${seq.map(s => s.sym).join('  ')} = <span style="color:#fde047;">?</span>
+          </div>`;
+
+        const d1 = [seq[1].num, seq[0].num, seq[2].num, seq[3].num].join(' - ');
+        const d2 = [seq[0].num, seq[2].num, seq[1].num, seq[3].num].join(' - ');
+        const d3 = [seq[3].num, seq[2].num, seq[1].num, seq[0].num].join(' - ');
+        const textBox = txt => `<div style="font-size:18px;font-weight:900;color:#fff;padding:10px 4px;letter-spacing:1px;">${txt}</div>`;
+
+        const { options, correctIndex } = bilsemBuildOptions(
+          { key: correctCode, html: textBox(correctCode), label: correctCode },
+          [
+            { key: d1, html: textBox(d1), label: d1 },
+            { key: d2, html: textBox(d2), label: d2 },
+            { key: d3, html: textBox(d3), label: d3 }
+          ]
+        );
+        return {
+          family: 'symbolCipher',
+          typeBadge: '🔐 Şifre Çözme',
+          prompt: 'Yukarıdaki şifre tablosuna göre soru işareti (?) yerine hangi sayı dizisi gelmelidir?',
+          promptSvg,
+          options,
+          correctIndex,
+          explanation: `Her sembolü altındaki sayıyla sırasıyla değiştiririz: ${seq.map(s => `${s.sym}=${s.num}`).join(', ')}. Bu nedenle doğru şifre "${correctCode}" olur.`
+        };
+      } else {
+        const codeStr = seq.map(s => s.num).join(' - ');
+        const promptSvg = `${legendHtml}
+          <div style="background:rgba(56,189,248,0.12);border:2px solid #38bdf8;border-radius:12px;padding:10px;text-align:center;font-size:22px;font-weight:900;color:#fde047;">
+            ${codeStr} = <span style="color:#fff;">?</span>
+          </div>`;
+        const symBox = arr => `<div style="font-size:22px;padding:8px 2px;letter-spacing:2px;">${arr.map(x => x.sym).join(' ')}</div>`;
+        const k0 = seq.map(s => s.sym).join('');
+        const v1 = [seq[1], seq[0], seq[2], seq[3]];
+        const v2 = [seq[0], seq[2], seq[1], seq[3]];
+        const v3 = [seq[3], seq[2], seq[1], seq[0]];
+
+        const { options, correctIndex } = bilsemBuildOptions(
+          { key: k0, html: symBox(seq), label: seq.map(s => s.name).join('-') },
+          [
+            { key: v1.map(s => s.sym).join(''), html: symBox(v1), label: v1.map(s => s.name).join('-') },
+            { key: v2.map(s => s.sym).join(''), html: symBox(v2), label: v2.map(s => s.name).join('-') },
+            { key: v3.map(s => s.sym).join(''), html: symBox(v3), label: v3.map(s => s.name).join('-') }
+          ]
+        );
+        return {
+          family: 'symbolCipher',
+          typeBadge: '🔐 Sayıdan Şifreye',
+          prompt: 'Verilen sayı şifresine karşılık gelen şekil sırası hangisidir?',
+          promptSvg,
+          options,
+          correctIndex,
+          explanation: `Sırayla sayılara bakalım: ${seq.map(s => `${s.num} ➔ ${s.sym}`).join(', ')}. Doğru sıralama ${seq.map(s => s.sym).join(' ')} şeklindedir.`
+        };
+      }
+    }
+
+    // 7. Terazi Denklem Mantığı (Q7 tarzı)
+    function genBilsemBalanceScale() {
+      const sets = [
+        { a: '🍓', aTr: 'Çilek', b: '🍎', bTr: 'Elma', c: '🍌', cTr: 'Muz' },
+        { a: '🍐', aTr: 'Armut', b: '🍊', bTr: 'Portakal', c: '🍉', cTr: 'Karpuz' },
+        { a: '🚗', aTr: 'Araba', b: '⚽', bTr: 'Top', c: '🚀', cTr: 'Roket' }
+      ];
+      const s = bilsemPick(sets);
+      const k = bilsemPick([2, 3]); // 1 A = k B
+      const m = bilsemPick([1, 2]); // 1 C = 1 A + m B
+      const ans = k + m;
+
+      const scaleRow = (leftIcons, rightIcons, highlight = false) => `
+        <div style="background:#0f172a;border:1.5px solid ${highlight ? '#f43f5e' : '#334155'};border-radius:12px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="flex:1;text-align:center;font-size:20px;background:rgba(255,255,255,0.04);border-radius:8px;padding:4px;">${leftIcons}</div>
+          <div style="font-size:18px;font-weight:900;color:#fde047;">⚖️ =</div>
+          <div style="flex:1.4;text-align:center;font-size:20px;background:rgba(255,255,255,0.04);border-radius:8px;padding:4px;">${rightIcons}</div>
+        </div>`;
+
+      const promptSvg = `
+        <div style="display:flex;flex-direction:column;gap:6px;max-width:300px;margin:0 auto;">
+          ${scaleRow(s.a, s.b.repeat(k))}
+          ${scaleRow(s.c, s.a + ' ' + s.b.repeat(m))}
+          ${scaleRow(s.c, `<span style="color:#fde047;font-weight:900;">? tane ${s.b}</span>`, true)}
+        </div>`;
+
+      const candCounts = bilsemShuffle([ans - 1, ans + 1, ans + 2].filter(n => n >= 1));
+      if (candCounts.length < 3) candCounts.push(ans + 3);
+      const makeOpt = n => ({
+        key: `n_${n}`,
+        html: `<div style="font-size:20px;line-height:1.25;">${s.b.repeat(n)}</div><div style="font-size:12px;color:#fde047;font-weight:900;margin-top:2px;">${n} adet ${s.bTr}</div>`,
+        label: `${n} ${s.bTr}`
+      });
+
+      const { options, correctIndex } = bilsemBuildOptions(
+        makeOpt(ans),
+        candCounts.map(makeOpt)
+      );
+
+      return {
+        family: 'balanceScale',
+        typeBadge: '⚖️ Terazi Mantığı',
+        prompt: `Dengedeki terazilere göre 1 tane ${s.cTr} (${s.c}) kaç tane ${s.bTr} (${s.b}) ağırlığındadır?`,
+        promptSvg,
+        options,
+        correctIndex,
+        explanation: `1. terazide 1 ${s.aTr} = ${k} ${s.bTr} eder. 2. terazideki ${s.aTr} yerine ${k} tane ${s.bTr} koyarsak: ${k} + ${m} = ${ans} tane ${s.bTr} buluruz!`
+      };
+    }
+
+    // 8. 4 Parçalı Simetrik Desen Tamamlama (Q8 tarzı)
+    function genBilsemMissingQuadrant() {
+      const missingQ = Math.floor(Math.random() * 4); // 0:TL, 1:TR, 2:BL, 3:BR
+      const variant = Math.floor(Math.random() * 3); // farklı simetrik desen tipleri
+      const [cLine, cAccent] = bilsemSample(['#38bdf8', '#fde047', '#f43f5e', '#34d399'], 2);
+
+      // Merkez (50,50) etrafında tam simetrik desen çiz
+      const fullPattern = () => {
+        if (variant === 0) {
+          return `
+            <line x1="10" y1="10" x2="90" y2="90" stroke="${cLine}" stroke-width="3.2"/>
+            <line x1="90" y1="10" x2="10" y2="90" stroke="${cLine}" stroke-width="3.2"/>
+            <circle cx="50" cy="50" r="26" fill="none" stroke="${cAccent}" stroke-width="3"/>
+            <circle cx="26" cy="26" r="4.5" fill="${cAccent}"/>
+            <circle cx="74" cy="26" r="4.5" fill="${cAccent}"/>
+            <circle cx="26" cy="74" r="4.5" fill="${cAccent}"/>
+            <circle cx="74" cy="74" r="4.5" fill="${cAccent}"/>`;
+        }
+        if (variant === 1) {
+          return `
+            <polygon points="50,14 86,50 50,86 14,50" fill="none" stroke="${cLine}" stroke-width="3.2"/>
+            <line x1="10" y1="10" x2="90" y2="90" stroke="${cAccent}" stroke-width="2.6"/>
+            <line x1="90" y1="10" x2="10" y2="90" stroke="${cAccent}" stroke-width="2.6"/>
+            <rect x="33" y="33" width="34" height="34" fill="none" stroke="${cLine}" stroke-width="2.5"/>`;
+        }
+        return `
+          <circle cx="50" cy="50" r="32" fill="none" stroke="${cLine}" stroke-width="3.2"/>
+          <polygon points="50,24 76,50 50,76 24,50" fill="none" stroke="${cAccent}" stroke-width="3"/>
+          <circle cx="22" cy="22" r="5" fill="${cLine}"/>
+          <circle cx="78" cy="22" r="5" fill="${cLine}"/>
+          <circle cx="22" cy="78" r="5" fill="${cLine}"/>
+          <circle cx="78" cy="78" r="5" fill="${cLine}"/>`;
+      };
+
+      const qBoxes = [
+        { x: 10, y: 10, name: 'Sol-Üst' },
+        { x: 50, y: 10, name: 'Sağ-Üst' },
+        { x: 10, y: 50, name: 'Sol-Alt' },
+        { x: 50, y: 50, name: 'Sağ-Alt' }
+      ];
+      const mq = qBoxes[missingQ];
+      const promptSvg = `
+        <svg viewBox="0 0 100 100" style="width:165px;height:165px;display:block;margin:0 auto;">
+          <rect x="10" y="10" width="80" height="80" fill="#0f172a" stroke="#64748b" stroke-width="2.5"/>
+          ${fullPattern()}
+          <line x1="50" y1="10" x2="50" y2="90" stroke="#94a3b8" stroke-width="1.5"/>
+          <line x1="10" y1="50" x2="90" y2="50" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="${mq.x}" y="${mq.y}" width="40" height="40" fill="#1e1b4b" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="4,3"/>
+          <text x="${mq.x + 20}" y="${mq.y + 27}" text-anchor="middle" fill="#fde047" font-size="22" font-weight="900">?</text>
+        </svg>`;
+
+      // İlgili çeyrek görünümü + diğer 3 farklı çeyrek (her çeyreğin açısı farklıdır!)
+      const quadOptSvg = (qIdx, rotExtra = 0) => {
+        const qb = qBoxes[qIdx];
+        return `
+          <svg viewBox="${qb.x} ${qb.y} 40 40" style="width:74px;height:74px;display:block;margin:0 auto;border-radius:10px;background:#0f172a;border:2px solid #334155;">
+            <g transform="rotate(${rotExtra} ${qb.x + 20} ${qb.y + 20})">${fullPattern()}</g>
+          </svg>`;
+      };
+
+      const wrongQuads = [0, 1, 2, 3].filter(q => q !== missingQ);
+      const { options, correctIndex } = bilsemBuildOptions(
+        { key: `q_${missingQ}`, html: quadOptSvg(missingQ, 0), label: `${mq.name} parçası` },
+        wrongQuads.map(wq => ({ key: `q_${wq}`, html: quadOptSvg(wq, 0), label: `${qBoxes[wq].name} yönlü parça` }))
+      );
+
+      return {
+        family: 'missingQuadrant',
+        typeBadge: '🧩 Eksik Parça',
+        prompt: 'Büyük karedeki eksik parçanın (?) yerine hangisi gelmelidir?',
+        promptSvg,
+        options,
+        correctIndex,
+        explanation: `Desen merkez noktaya göre tam simetriktir. Çizgilerin ve noktaların merkezden dışa doğru nasıl devam ettiğine baktığımızda ${mq.name} köşesindeki eğimi tamamlayan parça doğru olur.`
+      };
+    }
+
+    // 9. 90° Saat Yönü / Saat Tersi Döndürme (Q10 / Q24 tarzı)
+    function genBilsemRotate90() {
+      const dir = bilsemPick([90, -90]);
+      const dirText = dir === 90 ? '90° ↻' : '90° ↺';
+      const dirTr = dir === 90 ? 'saat yönünde (sağa)' : 'saat yönünün tersine (sola)';
+      const shape = bilsemPick(['flag', 'lshape', 'rocket']);
+      const startAngle = bilsemPick([0, 90, 180, 270]);
+      const [c1, c2] = bilsemSample(BILSEM_PALETTE, 2);
+
+      const drawRotShape = (type, angle, col, size = 76) => {
+        let body = '';
+        if (type === 'arrow') {
+          body = `<line x1="50" y1="74" x2="50" y2="28" stroke="${col}" stroke-width="7" stroke-linecap="round"/><polygon points="50,18 34,38 66,38" fill="${col}"/>`;
+        } else if (type === 'flag') {
+          body = `<line x1="34" y1="80" x2="34" y2="22" stroke="#e2e8f0" stroke-width="5.5" stroke-linecap="round"/><polygon points="36,23 76,37 36,51" fill="${col}"/>`;
+        } else if (type === 'lshape') {
+          body = `<path d="M34 24 L34 72 L70 72" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="24" r="6" fill="#fde047"/>`;
+        } else {
+          body = `<polygon points="50,18 66,52 34,52" fill="${col}"/><rect x="42" y="52" width="16" height="24" rx="3" fill="#e2e8f0"/><polygon points="34,52 24,70 42,66" fill="#f43f5e"/><polygon points="66,52 76,70 58,66" fill="#f43f5e"/>`;
+        }
+        return `
+          <svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px;display:block;margin:0 auto;">
+            <rect x="6" y="6" width="88" height="88" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
+            <g transform="rotate(${angle} 50 50)">${body}</g>
+          </svg>`;
+      };
+
+      const exAngle = bilsemPick([0, 90, 180, 270]);
+      const exRes = (exAngle + dir + 360) % 360;
+      const ansAngle = (startAngle + dir + 360) % 360;
+
+      const promptSvg = `
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            ${drawRotShape('arrow', exAngle, c1, 64)}
+            <div style="background:#1e293b;border:1.5px solid #38bdf8;color:#fde047;font-size:12px;font-weight:900;padding:4px 8px;border-radius:999px;">➔ ${dirText}</div>
+            ${drawRotShape('arrow', exRes, c1, 64)}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            ${drawRotShape(shape, startAngle, c2, 64)}
+            <div style="background:#1e293b;border:1.5px solid #f43f5e;color:#fde047;font-size:12px;font-weight:900;padding:4px 8px;border-radius:999px;">➔ ${dirText}</div>
+            <div style="width:64px;height:64px;border-radius:12px;background:rgba(244,63,94,0.12);border:2.5px dashed #f43f5e;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fde047;">?</div>
+          </div>
+        </div>`;
+
+      const { options, correctIndex } = bilsemBuildOptions(
+        { key: `ang_${ansAngle}`, html: drawRotShape(shape, ansAngle, c2), label: `${ansAngle}° dönüş` },
+        [0, 90, 180, 270].filter(a => a !== ansAngle).map(a => ({ key: `ang_${a}`, html: drawRotShape(shape, a, c2), label: `${a}° dönüş` }))
+      );
+
+      return {
+        family: 'rotate90Shape',
+        typeBadge: '🔄 90° Döndürme',
+        prompt: `Üstteki ok gibi şekli ${dirTr} 90° döndürürsek "?" yerine hangisi gelir?`,
+        promptSvg,
+        options,
+        correctIndex,
+        explanation: `Üst örnekte ok ${dirTr} bir çeyrek tur (90°) dönüyor. Alttaki şekli de aynı yönde 90° döndürdüğümüzde doğru duruşu elde ederiz.`
+      };
+    }
+
+    // 10. Şekil Toplama / Çizgi Birleştirme (Q11 & Q18 tarzı)
+    function genBilsemLineOverlay() {
+      const combos = [
+        {
+          desc: 'sol-sağ köşegenleri',
+          p1: '<line x1="20" y1="20" x2="80" y2="80" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>',
+          p2: '<line x1="80" y1="20" x2="20" y2="80" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>',
+          d1: '<line x1="50" y1="18" x2="50" y2="82" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/><line x1="18" y1="50" x2="82" y2="50" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>',
+          d2: '<line x1="20" y1="20" x2="80" y2="80" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/><line x1="18" y1="50" x2="82" y2="50" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>',
+          d3: '<rect x="24" y="24" width="52" height="52" fill="none" stroke="#34d399" stroke-width="5"/>'
+        },
+        {
+          desc: 'dikey ve yatay çizgileri',
+          p1: '<line x1="50" y1="18" x2="50" y2="82" stroke="#38bdf8" stroke-width="5.5" stroke-linecap="round"/>',
+          p2: '<line x1="18" y1="50" x2="82" y2="50" stroke="#fde047" stroke-width="5.5" stroke-linecap="round"/>',
+          d1: '<line x1="20" y1="20" x2="80" y2="80" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/><line x1="80" y1="20" x2="20" y2="80" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>',
+          d2: '<line x1="50" y1="18" x2="50" y2="82" stroke="#38bdf8" stroke-width="5.5" stroke-linecap="round"/><line x1="20" y1="20" x2="80" y2="80" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>',
+          d3: '<line x1="24" y1="24" x2="76" y2="24" stroke="#34d399" stroke-width="5.5" stroke-linecap="round"/><line x1="24" y1="76" x2="76" y2="76" stroke="#34d399" stroke-width="5.5" stroke-linecap="round"/>'
+        },
+        {
+          desc: 'iki yarım L köşesini',
+          p1: '<polyline points="74,24 24,24 24,74" fill="none" stroke="#38bdf8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>',
+          p2: '<polyline points="24,74 74,74 74,24" fill="none" stroke="#fde047" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>',
+          d1: '<polyline points="74,24 24,24 24,74" fill="none" stroke="#38bdf8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="24" y1="24" x2="74" y2="74" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>',
+          d2: '<line x1="50" y1="18" x2="50" y2="82" stroke="#38bdf8" stroke-width="5.5" stroke-linecap="round"/><line x1="18" y1="50" x2="82" y2="50" stroke="#fde047" stroke-width="5.5" stroke-linecap="round"/>',
+          d3: '<polygon points="50,20 80,76 20,76" fill="none" stroke="#f43f5e" stroke-width="5" stroke-linejoin="round"/>'
+        },
+        {
+          desc: 'yukarı ve aşağı üçgenleri',
+          p1: '<polygon points="50,20 78,68 22,68" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linejoin="round"/>',
+          p2: '<polygon points="50,80 78,32 22,32" fill="none" stroke="#fde047" stroke-width="4.5" stroke-linejoin="round"/>',
+          d1: '<rect x="24" y="24" width="52" height="52" fill="none" stroke="#38bdf8" stroke-width="4.5"/><line x1="24" y1="24" x2="76" y2="76" stroke="#fde047" stroke-width="4.5"/>',
+          d2: '<polygon points="50,20 78,68 22,68" fill="none" stroke="#38bdf8" stroke-width="4.5"/><line x1="50" y1="20" x2="50" y2="80" stroke="#fde047" stroke-width="4.5"/>',
+          d3: '<circle cx="50" cy="50" r="28" fill="none" stroke="#34d399" stroke-width="4.5"/><line x1="22" y1="50" x2="78" y2="50" stroke="#fde047" stroke-width="4.5"/>'
+        }
+      ];
+      const item = bilsemPick(combos);
+      const wrapBox = (inner, size = 76) => `
+        <svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px;display:block;margin:0 auto;">
+          <rect x="6" y="6" width="88" height="88" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
+          ${inner}
+        </svg>`;
+
+      const promptSvg = `
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
+          ${wrapBox(item.p1, 70)}
+          <span style="font-size:26px;font-weight:900;color:#34d399;">+</span>
+          ${wrapBox(item.p2, 70)}
+          <span style="font-size:26px;font-weight:900;color:#fde047;">=</span>
+          <div style="width:70px;height:70px;border-radius:12px;background:rgba(244,63,94,0.12);border:2.5px dashed #f43f5e;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#fde047;">?</div>
+        </div>`;
+
+      const { options, correctIndex } = bilsemBuildOptions(
+        { key: 'merged', html: wrapBox(item.p1 + item.p2), label: 'Birleşmiş şekil' },
+        [
+          { key: 'd1', html: wrapBox(item.d1), label: 'Farklı çizgiler 1' },
+          { key: 'd2', html: wrapBox(item.d2), label: 'Farklı çizgiler 2' },
+          { key: 'd3', html: wrapBox(item.d3), label: 'Farklı çizgiler 3' }
+        ]
+      );
+
+      return {
+        family: 'lineOverlay',
+        typeBadge: '➕ Şekil Toplama',
+        prompt: 'İki kutudaki çizgileri üst üste koyup toplarsak hangi şekil oluşur?',
+        promptSvg,
+        options,
+        correctIndex,
+        explanation: `Soldaki mavi çizgiler ile ortadaki sarı çizgileri hiç değiştirmeden aynı kutuda üst üste birleştiririz; ikisinin de tüm çizgileri bir arada görünür.`
+      };
+    }
+
+    // 11. 3D Birim Küp Sayma (Q20 tarzı)
+    function genBilsemCubeCount3D() {
+      // Arkadan öne doğru azalan yükseklik matrisleri (görünüm net ve belirsizliği sıfır!)
+      const layouts = [
+        [[2, 1], [1, 1]],
+        [[3, 1], [1, 1]],
+        [[2, 2], [1, 1]],
+        [[3, 2], [2, 1]],
+        [[2, 1, 1], [1, 1, 0]],
+        [[3, 2, 1], [1, 1, 0]],
+        [[3, 2, 1], [2, 1, 1]],
+        [[2, 2, 1], [2, 1, 1]],
+        [[3, 3], [2, 1]],
+        [[3, 2, 2], [2, 1, 1]]
+      ];
+      const grid = bilsemPick(layouts);
+      const rows = grid.length;
+      const cols = grid[0].length;
+      let totalCubes = 0;
+      grid.forEach(r => r.forEach(h => { totalCubes += h; }));
+
+      const dx = 22;
+      const dy = 12;
+      const dz = 22;
+      const ox = 115;
+      const oy = 112;
+
+      const drawIsoCube = (gx, gy, gz) => {
+        const cx = ox + (gx - gy) * dx;
+        const cy = oy + (gx + gy) * dy - gz * dz;
+        const topPts = `${cx},${cy - dz} ${cx + dx},${cy - dz + dy} ${cx},${cy - dz + 2 * dy} ${cx - dx},${cy - dz + dy}`;
+        const leftPts = `${cx - dx},${cy - dz + dy} ${cx},${cy - dz + 2 * dy} ${cx},${cy + 2 * dy} ${cx - dx},${cy + dy}`;
+        const rightPts = `${cx},${cy - dz + 2 * dy} ${cx + dx},${cy - dz + dy} ${cx + dx},${cy + dy} ${cx},${cy + 2 * dy}`;
+        return `
+          <polygon points="${leftPts}" fill="#0284c7" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>
+          <polygon points="${rightPts}" fill="#0369a1" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>
+          <polygon points="${topPts}" fill="#38bdf8" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>`;
+      };
+
+      // Painter's algorithm: arkadan öne (r + c artan sırada), alttan üste (z artan sırada)
+      const cubesSvg = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const h = grid[r][c];
+          for (let z = 0; z < h; z++) {
+            cubesSvg.push(drawIsoCube(c, r, z));
+          }
+        }
+      }
+
+      const promptSvg = `
+        <svg viewBox="0 0 230 165" style="width:100%;max-width:230px;height:auto;display:block;margin:0 auto;">
+          <rect x="6" y="4" width="218" height="157" rx="16" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
+          ${cubesSvg.join('')}
+        </svg>`;
+
+      const decoys = bilsemShuffle([totalCubes - 2, totalCubes - 1, totalCubes + 1, totalCubes + 2].filter(n => n >= 3)).slice(0, 3);
+      const numCard = n => `<div style="font-size:24px;font-weight:900;color:#fff;padding:10px 4px;">${n} Küp</div>`;
+
+      const { options, correctIndex } = bilsemBuildOptions(
+        { key: `c_${totalCubes}`, html: numCard(totalCubes), label: `${totalCubes} küp` },
+        decoys.map(n => ({ key: `c_${n}`, html: numCard(n), label: `${n} küp` }))
+      );
+
+      const colBreakdown = [];
+      grid.forEach((rowArr, rIdx) => {
+        rowArr.forEach((h, cIdx) => {
+          if (h > 0) colBreakdown.push(h);
+        });
+      });
+
+      return {
+        family: 'cubeCount3D',
+        typeBadge: '🧊 3D Küp Sayma',
+        prompt: 'Yukarıdaki yapıda (altta görünmeyenler dahil) toplam kaç tane küp vardır?',
+        promptSvg,
+        options,
+        correctIndex,
+        explanation: `Her sütundaki kat sayısını toplayalım (alt katlardaki gizli küpler üsttekileri taşır): ${colBreakdown.join(' + ')} = toplam ${totalCubes} küp vardır!`
+      };
+    }
+
+    // 12. Harita / Izgara Üzerinde Yön Kodlama (Q23 tarzı)
+    function genBilsemGridPath() {
+      const size = 3;
+      const icons = bilsemSample(['🍓', '🍄', '🌸', '🧀', '🍏', '⭐', '🦋', '🚀', '🎈'], 9);
+      const sr = Math.floor(Math.random() * size);
+      const sc = Math.floor(Math.random() * size);
+      let r = sr;
+      let c = sc;
+      const steps = [];
+      const dirs = [
+        { dr: -1, dc: 0, arrow: '⬆️', tr: 'Yukarı' },
+        { dr: 1, dc: 0, arrow: '⬇️', tr: 'Aşağı' },
+        { dr: 0, dc: -1, arrow: '⬅️', tr: 'Sola' },
+        { dr: 0, dc: 1, arrow: '➡️', tr: 'Sağa' }
+      ];
+      for (let i = 0; i < 4; i++) {
+        const valid = dirs.filter(d => r + d.dr >= 0 && r + d.dr < size && c + d.dc >= 0 && c + d.dc < size);
+        const pickD = bilsemPick(valid);
+        r += pickD.dr;
+        c += pickD.dc;
+        steps.push(pickD);
+      }
+      if (r === sr && c === sc) {
+        const valid = dirs.filter(d => r + d.dr >= 0 && r + d.dr < size && c + d.dc >= 0 && c + d.dc < size);
+        const pickD = bilsemPick(valid);
+        r += pickD.dr;
+        c += pickD.dc;
+        steps.push(pickD);
+      }
+      const targetEmoji = icons[r * size + c];
+
+      const gridHtml = `
+        <div style="display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin-bottom:10px;">
+          ${icons.map((ic, idx) => {
+            const isStart = idx === sr * size + sc;
+            return `
+              <div style="position:relative;width:56px;height:56px;border-radius:10px;background:${isStart ? 'rgba(16,185,129,0.22)' : '#0f172a'};border:2px solid ${isStart ? '#10b981' : '#334155'};display:flex;align-items:center;justify-content:center;font-size:26px;">
+                ${ic}
+                ${isStart ? `<span style="position:absolute;top:-7px;left:50%;transform:translateX(-50%);background:#10b981;color:#0f172a;font-size:8px;font-weight:900;padding:1px 5px;border-radius:4px;">BAŞLA</span>` : ''}
+              </div>`;
+          }).join('')}
+        </div>`;
+
+      const arrowsBar = `
+        <div style="background:rgba(244,63,94,0.12);border:2px solid #f43f5e;border-radius:12px;padding:8px 12px;text-align:center;font-size:22px;font-weight:900;color:#fde047;">
+          ${steps.map(s => s.arrow).join(' ')} = ?
+        </div>`;
+
+      const otherEmojis = bilsemSample(icons.filter(e => e !== targetEmoji), 3);
+      const emojiCard = e => `<div style="font-size:32px;padding:6px;">${e}</div>`;
+
+      const { options, correctIndex } = bilsemBuildOptions(
+        { key: targetEmoji, html: emojiCard(targetEmoji), label: targetEmoji },
+        otherEmojis.map(e => ({ key: e, html: emojiCard(e), label: e }))
+      );
+
+      return {
+        family: 'gridPathMove',
+        typeBadge: '🧭 Yön & Harita Kodlama',
+        prompt: 'BAŞLA karesinden okları sırayla takip edersen hangi şeklin üzerine ulaşırsın?',
+        promptSvg: gridHtml + arrowsBar,
+        options,
+        correctIndex,
+        explanation: `Yeşil BAŞLA karesinden (${icons[sr * size + sc]}) başlayarak sırayla: ${steps.map(s => s.tr).join(' ➔ ')} ilerlediğimizde ${targetEmoji} karesine ulaşırız.`
+      };
+    }
+
+    // 13. Sıralama & Podyum Mantığı (Q14 tarzı)
+    function genBilsemPodiumOrder() {
+      const names = bilsemSample(['Bartu', 'Yamaç', 'Asya', 'Kuzey', 'Ece', 'Can', 'Selin', 'Mert'], 5);
+      const missingStep = bilsemPick([1, 2, 3, 4]); // 0-indexed (2., 3., 4. veya 5. basamak)
+      const colors = ['#f59e0b', '#38bdf8', '#10b981', '#a855f7', '#ec4899'];
+
+      const cluesHtml = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:10px;">
+          ${[0, 1, 2, 3].map(i => `
+            <span style="background:#0f172a;border:1.5px solid #475569;color:#e2e8f0;font-size:12px;font-weight:900;padding:4px 9px;border-radius:8px;">
+              ${names[i]} &gt; ${names[i + 1]}
+            </span>
+          `).join('')}
+        </div>`;
+
+      const podiumHtml = `
+        <div style="display:flex;align-items:flex-end;justify-content:center;gap:6px;height:110px;padding:6px;background:#0f172a;border-radius:12px;border:1.5px solid #334155;">
+          ${names.map((nm, idx) => {
+            const h = 84 - idx * 13;
+            const isMiss = idx === missingStep;
+            return `
+              <div style="width:52px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;">
+                <div style="font-size:11px;font-weight:900;color:${isMiss ? '#fde047' : '#fff'};margin-bottom:3px;">${isMiss ? '❓' : nm}</div>
+                <div style="width:100%;height:${h}px;background:${isMiss ? 'rgba(244,63,94,0.28)' : colors[idx]};border:${isMiss ? '2px dashed #f43f5e' : 'none'};border-radius:6px 6px 2px 2px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:${isMiss ? '#fde047' : '#0f172a'};">
+                  ${idx + 1}.
+                </div>
+              </div>`;
+          }).join('')}
+        </div>`;
+
+      const ansName = names[missingStep];
+      const otherNames = bilsemSample(names.filter(n => n !== ansName), 3);
+      const nameCard = nm => `<div style="font-size:18px;font-weight:900;color:#fff;padding:10px 4px;">🏅 ${nm}</div>`;
+
+      const { options, correctIndex } = bilsemBuildOptions(
+        { key: ansName, html: nameCard(ansName), label: ansName },
+        otherNames.map(n => ({ key: n, html: nameCard(n), label: n }))
+      );
+
+      return {
+        family: 'podiumOrder',
+        typeBadge: '🏆 Sıralama Mantığı',
+        prompt: `Verilen büyüklük ipuçlarına göre ${missingStep + 1}. basamaktaki "?" yerine kim gelmelidir?`,
+        promptSvg: cluesHtml + podiumHtml,
+        options,
+        correctIndex,
+        explanation: `İpuçlarını büyükten küçüğe sıraya dizersek: ${names.join(' > ')}. Bu sıraya göre ${missingStep + 1}. basamakta ${ansName} yer alır!`
+      };
+    }
+
+    // 14. Gölge / Silüet Eşleştirme (Q21 tarzı)
+    function genBilsemSilhouetteMatch() {
+      const wings = bilsemPick([2, 1]); // 2 yan kanat mı
+      const flames = bilsemPick([3, 2]); // 3 ateş mi 2 ateş mi
+      const hasAntenna = Math.random() < 0.5;
+      const winCount = bilsemPick([1, 2]);
+      const [cBody, cWing] = bilsemSample(['#38bdf8', '#f43f5e', '#fde047', '#34d399'], 2);
+
+      const drawRocket = (isShadow, cfg) => {
+        const fillBody = isShadow ? '#020617' : cBody;
+        const fillWing = isShadow ? '#020617' : cWing;
+        const strokeCol = isShadow ? '#94a3b8' : '#ffffff';
+        const winCol = isShadow ? '#475569' : '#0f172a';
+        const flameCol = isShadow ? '#020617' : '#f97316';
+        return `
+          <svg viewBox="0 0 100 100" style="width:78px;height:78px;display:block;margin:0 auto;">
+            <rect x="4" y="4" width="92" height="92" rx="14" fill="${isShadow ? '#1e293b' : '#0f172a'}" stroke="#334155" stroke-width="2.5"/>
+            ${cfg.hasAntenna ? `<line x1="50" y1="8" x2="50" y2="18" stroke="${strokeCol}" stroke-width="3"/><circle cx="50" cy="8" r="3.5" fill="${fillWing}"/>` : ''}
+            <path d="M50 16 C64 28 66 54 62 70 L38 70 C34 54 36 28 50 16 Z" fill="${fillBody}" stroke="${strokeCol}" stroke-width="2.2"/>
+            <polygon points="37,50 20,70 37,68" fill="${fillWing}" stroke="${strokeCol}" stroke-width="2"/>
+            ${cfg.wings === 2 ? `<polygon points="63,50 80,70 63,68" fill="${fillWing}" stroke="${strokeCol}" stroke-width="2"/>` : ''}
+            <circle cx="50" cy="39" r="5.5" fill="${winCol}" stroke="${strokeCol}" stroke-width="1.5"/>
+            ${cfg.winCount === 2 ? `<circle cx="50" cy="54" r="4.5" fill="${winCol}" stroke="${strokeCol}" stroke-width="1.5"/>` : ''}
+            ${cfg.flames === 3
+              ? `<rect x="40" y="72" width="4" height="14" rx="2" fill="${flameCol}"/><rect x="48" y="72" width="4" height="18" rx="2" fill="${flameCol}"/><rect x="56" y="72" width="4" height="14" rx="2" fill="${flameCol}"/>`
+              : `<rect x="43" y="72" width="5" height="16" rx="2" fill="${flameCol}"/><rect x="52" y="72" width="5" height="16" rx="2" fill="${flameCol}"/>`}
+          </svg>`;
+      };
+
+      const trueCfg = { wings, flames, hasAntenna, winCount };
+      const decoy1 = { ...trueCfg, wings: wings === 2 ? 1 : 2 };
+      const decoy2 = { ...trueCfg, flames: flames === 3 ? 2 : 3 };
+      const decoy3 = { ...trueCfg, hasAntenna: !hasAntenna };
+
+      const promptSvg = `<div style="transform:scale(1.25);margin:10px 0;">${drawRocket(false, trueCfg)}</div>`;
+      const cfgKey = c => `${c.wings}_${c.flames}_${c.hasAntenna}_${c.winCount}`;
+
+      const { options, correctIndex } = bilsemBuildOptions(
+        { key: cfgKey(trueCfg), html: drawRocket(true, trueCfg), label: 'Tam eşleşen gölge' },
+        [
+          { key: cfgKey(decoy1), html: drawRocket(true, decoy1), label: 'Kanat farkı var' },
+          { key: cfgKey(decoy2), html: drawRocket(true, decoy2), label: 'Alt ateş sayısı farklı' },
+          { key: cfgKey(decoy3), html: drawRocket(true, decoy3), label: 'Tepe anteni farklı' }
+        ]
+      );
+
+      return {
+        family: 'silhouetteMatch',
+        typeBadge: '👤 Gölge Eşleştirme',
+        prompt: 'Yukarıdaki roketin BİREBİR aynı gölgesi hangisidir? (Kanat, anten ve alt çizgilere dikkat!)',
+        promptSvg,
+        options,
+        correctIndex,
+        explanation: `Roketin tüm ayrıntılarına bakalım: ${hasAntenna ? 'tepede anteni var' : 'tepede anteni yok'}, ${wings === 2 ? 'iki yanında kanat var' : 'tek yanında kanat var'} ve altında ${flames} tane alev çizgisi bulunuyor.`
+      };
+    }
+
+    const BILSEM_GENERATORS = {
+      matrix2x2: genBilsemMatrix2x2,
+      dotOrbit: genBilsemDotOrbit,
+      mirrorFlip: genBilsemMirrorFlip,
+      innerOuterSwap: genBilsemInnerOuterSwap,
+      oddPolygonCount: genBilsemOddPolygon,
+      symbolCipher: genBilsemSymbolCipher,
+      balanceScale: genBilsemBalanceScale,
+      missingQuadrant: genBilsemMissingQuadrant,
+      rotate90Shape: genBilsemRotate90,
+      lineOverlay: genBilsemLineOverlay,
+      cubeCount3D: genBilsemCubeCount3D,
+      gridPathMove: genBilsemGridPath,
+      podiumOrder: genBilsemPodiumOrder,
+      silhouetteMatch: genBilsemSilhouetteMatch
+    };
+
+    function buildBilsem10Questions(focusFamilies = null) {
+      const allKeys = Object.keys(BILSEM_GENERATORS);
+      let pickedKeys = [];
+      if (Array.isArray(focusFamilies) && focusFamilies.length > 0) {
+        // Önce yanlış yapılan soru tiplerinden üret (çeşitliliği koruyarak 10'a tamamla)
+        const uniqueWeak = [...new Set(focusFamilies.filter(k => BILSEM_GENERATORS[k]))];
+        while (pickedKeys.length < 10 && pickedKeys.length < uniqueWeak.length * 2) {
+          pickedKeys.push(...uniqueWeak);
+        }
+        pickedKeys = pickedKeys.slice(0, 10);
+        const remainingKeys = bilsemShuffle(allKeys.filter(k => !uniqueWeak.includes(k)));
+        while (pickedKeys.length < 10 && remainingKeys.length > 0) {
+          pickedKeys.push(remainingKeys.shift());
+        }
+        pickedKeys = bilsemShuffle(pickedKeys.slice(0, 10));
+      } else {
+        pickedKeys = bilsemSample(allKeys, 10);
+      }
+      return pickedKeys.map(k => BILSEM_GENERATORS[k]());
+    }
+
+    function startBilsemExam(focusWeak = false) {
+      const weak = focusWeak ? bilsemExamState.lastWeakFamilies : null;
+      bilsemExamState = {
+        questions: buildBilsem10Questions(weak),
+        qIndex: 0,
+        selectedOptionIdx: null,
+        answers: [],
+        finished: false,
+        lastWeakFamilies: bilsemExamState.lastWeakFamilies || []
+      };
+      if (currentMainTab === 'math_bilsem') {
+        renderBilsemExamUI();
+      }
+    }
+
+    function openBilsemExamScreen(forceNew = false) {
+      if (forceNew || !bilsemExamState.questions || bilsemExamState.questions.length === 0) {
+        startBilsemExam(false);
+      }
+      renderBilsemExamUI();
+    }
+
+    function selectBilsemOption(optIdx) {
+      recordActivity();
+      if (bilsemExamState.finished) return;
+      bilsemExamState.selectedOptionIdx = optIdx;
+      playGameAudio('click');
+      renderBilsemExamUI();
+    }
+
+    function confirmBilsemAnswerAndNext() {
+      recordActivity();
+      if (bilsemExamState.finished) return;
+      if (bilsemExamState.selectedOptionIdx === null) return;
+      const q = bilsemExamState.questions[bilsemExamState.qIndex];
+      const chosen = bilsemExamState.selectedOptionIdx;
+      const isCorrect = chosen === q.correctIndex;
+
+      bilsemExamState.answers.push({
+        question: q,
+        selectedIdx: chosen,
+        isCorrect
+      });
+
+      const optLabels = ['A', 'B', 'C', 'D'];
+      recordParentActivityLog(
+        'math_bilsem',
+        isCorrect,
+        `${q.typeBadge}: ${q.prompt}`,
+        isCorrect
+          ? `Doğru (${optLabels[chosen]}: ${q.options[chosen]?.label || ''})`
+          : `Seçilen: ${optLabels[chosen]} (${q.options[chosen]?.label || ''}) | Doğru: ${optLabels[q.correctIndex]} (${q.options[q.correctIndex]?.label || ''})`
+      );
+
+      bilsemExamState.qIndex++;
+      bilsemExamState.selectedOptionIdx = null;
+
+      if (bilsemExamState.qIndex >= bilsemExamState.questions.length) {
+        bilsemExamState.finished = true;
+        const correctCount = bilsemExamState.answers.filter(a => a.isCorrect).length;
+        const total = bilsemExamState.questions.length || 10;
+        const score100 = Math.round((correctCount / total) * 100);
+        const wrongOnes = bilsemExamState.answers.filter(a => !a.isCorrect);
+        bilsemExamState.lastWeakFamilies = wrongOnes.map(w => w.question.family);
+
+        if (score100 >= 70) {
+          if (typeof launchConfetti === 'function') launchConfetti();
+          playGameAudio('fanfare');
+        } else {
+          playGameAudio('star');
+        }
+        if (typeof awardStars === 'function') {
+          awardStars(Math.max(5, Math.round(score100 / 5)), 'BİLSEM Zeka & Mantık Sınavı');
+        }
+        recordParentMilestone(
+          'math_bilsem',
+          '🧠 BİLSEM Zeka & Mantık Sınavı (10 Soru)',
+          `${score100}/100 Puan • Doğru: ${correctCount}/${total} • Yanlış: ${wrongOnes.length}`
+        );
+        if (typeof recordLessonProgress === 'function') {
+          recordLessonProgress(
+            'math_bilsem',
+            score100,
+            `${score100}/100 Puan • Doğru: ${correctCount}/${total} • Yanlış: ${wrongOnes.length}`,
+            { subject: 'math', icon: '🧠', title: 'BİLSEM Zeka & Mantık Sınavı (10 Soru)' }
+          );
+        }
+      }
+      renderBilsemExamUI();
+    }
+
+    function renderBilsemExamUI() {
+      const topNavHtml = `
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="action-btn" style="background:#334155;color:#f8fafc;font-size:12px;font-weight:800;padding:8px 14px;" onclick="selectHomeSubject('math')">
+              ⬅️ Matematik Konularına Dön
+            </button>
+            <button class="action-btn" style="background:#1e293b;color:#cbd5e1;border:1px solid #475569;font-size:12px;font-weight:800;padding:8px 14px;" onclick="selectHomeSubject('home')">
+              🏠 Ana Menü
+            </button>
+          </div>
+          <button class="action-btn" style="background:#f43f5e;color:#fff;font-size:12px;font-weight:900;padding:8px 14px;" onclick="startBilsemExam(false)">
+            🎲 Yeni 10 Soru Oluştur
+          </button>
+        </div>
+      `;
+
+      // FİNAL EKRANI (100 ÜZERİNDEN PUAN + YANLIŞ YAPILAN SORULARIN ANALİZİ)
+      if (bilsemExamState.finished) {
+        const total = bilsemExamState.answers.length || 10;
+        const correctCount = bilsemExamState.answers.filter(a => a.isCorrect).length;
+        const wrongAnswers = bilsemExamState.answers
+          .map((a, idx) => ({ ...a, num: idx + 1 }))
+          .filter(a => !a.isCorrect);
+        const score100 = Math.round((correctCount / total) * 100);
+        const optLetters = ['A', 'B', 'C', 'D'];
+        const badgeColor = score100 >= 80 ? '#10b981' : (score100 >= 50 ? '#f59e0b' : '#f43f5e');
+        const messageText = score100 === 100
+          ? 'Muhteşem! 10 sorunun tamamını doğru çözüp 100 tam puan aldın!'
+          : (score100 >= 70
+              ? 'Çok güzel! Aşağıdan yanlış yaptığın soruların çözüm mantığına göz atabilirsin.'
+              : 'Harika bir antrenman! Yanlış yaptığın sorular aşağıda, mantığını okuyup tekrar dene!');
+
+        const wrongReviewHtml = wrongAnswers.length > 0 ? `
+          <div style="margin-top:18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <h3 style="font-size:17px;color:#fda4af;font-weight:900;margin:0;">
+                ❌ Yanlış Yaptığın Sorular (${wrongAnswers.length} Soru) — Mantığını İncele
+              </h3>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              ${wrongAnswers.map(w => {
+                const q = w.question;
+                const userOpt = q.options[w.selectedIdx];
+                const corrOpt = q.options[q.correctIndex];
+                return `
+                  <div class="card" style="margin-bottom:0;border:2px solid #f43f5e;background:rgba(15,23,42,0.95);padding:16px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                      <span style="background:#f43f5e;color:#fff;font-size:11px;font-weight:900;padding:3px 9px;border-radius:6px;">
+                        ${w.num}. Soru • ${q.typeBadge}
+                      </span>
+                      <button class="action-btn" style="background:#334155;color:#fde047;font-size:11px;padding:4px 10px;" onclick="speakBilsemExplanation(${w.num - 1})">
+                        🔊 Mantığı Dinle
+                      </button>
+                    </div>
+                    <div style="font-size:14px;color:#fff;font-weight:800;margin-bottom:10px;">${q.prompt}</div>
+                    <div style="background:rgba(30,41,59,0.75);border:1px solid #334155;border-radius:12px;padding:10px;margin-bottom:12px;">
+                      ${q.promptSvg}
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                      <div style="background:rgba(244,63,94,0.14);border:2px solid #f43f5e;border-radius:12px;padding:10px;text-align:center;">
+                        <div style="font-size:11px;font-weight:900;color:#fda4af;margin-bottom:6px;">❌ Senin Cevabın (${optLetters[w.selectedIdx]})</div>
+                        ${userOpt ? userOpt.html : ''}
+                      </div>
+                      <div style="background:rgba(16,185,129,0.14);border:2px solid #10b981;border-radius:12px;padding:10px;text-align:center;">
+                        <div style="font-size:11px;font-weight:900;color:#6ee7b7;margin-bottom:6px;">✅ Doğru Cevap (${optLetters[q.correctIndex]})</div>
+                        ${corrOpt ? corrOpt.html : ''}
+                      </div>
+                    </div>
+                    <div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.4);border-radius:10px;padding:10px;font-size:13px;color:#e2e8f0;line-height:1.45;">
+                      <strong style="color:#fde047;">💡 Çözüm Mantığı:</strong> ${q.explanation}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : `
+          <div style="margin-top:16px;background:rgba(16,185,129,0.15);border:2px solid #10b981;border-radius:14px;padding:16px;text-align:center;">
+            <div style="font-size:32px;margin-bottom:4px;">🏆🌟</div>
+            <div style="font-size:16px;font-weight:900;color:#6ee7b7;">Hiç Yanlışın Yok! BİLSEM Mantık Ustasısın!</div>
+          </div>
+        `;
+
+        document.getElementById('appContent').innerHTML = `
+          <div style="max-width:680px;margin:0 auto;padding-bottom:24px;">
+            ${topNavHtml}
+            <div class="card" style="border:2px solid ${badgeColor};background:linear-gradient(145deg, rgba(30,41,59,0.95), rgba(15,23,42,0.98));text-align:center;padding:24px;">
+              <div style="font-size:48px;margin-bottom:6px;">${score100 >= 80 ? '🏆' : (score100 >= 50 ? '🧠' : '💪')}</div>
+              <div style="display:inline-block;background:${badgeColor};color:#fff;font-size:11px;font-weight:900;padding:4px 12px;border-radius:999px;margin-bottom:8px;">
+                BİLSEM ZEKA &amp; MANTIK SINAVI SONUCU
+              </div>
+              <div style="font-size:42px;font-weight:900;color:#fde047;line-height:1.1;margin:4px 0;">
+                ${score100} <span style="font-size:20px;color:#cbd5e1;">/ 100 Puan</span>
+              </div>
+              <div style="font-size:14px;font-weight:800;color:#e2e8f0;margin-top:8px;">
+                ✅ Doğru: <strong style="color:#34d399;">${correctCount}</strong> &nbsp;•&nbsp;
+                ❌ Yanlış: <strong style="color:#fb7185;">${wrongAnswers.length}</strong> &nbsp;•&nbsp;
+                Toplam: <strong>${total} Soru</strong>
+              </div>
+              <p style="font-size:13px;color:#cbd5e1;margin:10px 0 18px;">${messageText}</p>
+              <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                ${wrongAnswers.length > 0 ? `
+                  <button class="action-btn" style="background:#f59e0b;color:#0f172a;font-weight:900;padding:11px 16px;font-size:13px;" onclick="startBilsemExam(true)">
+                    🎯 Yanlış Yaptığım Türlerden Yeni Sınav Başlat
+                  </button>
+                ` : ''}
+                <button class="action-btn" style="background:#f43f5e;color:#fff;font-weight:900;padding:11px 16px;font-size:13px;" onclick="startBilsemExam(false)">
+                  🎲 Yeni 10 Soruluk Karma Sınav Başlat
+                </button>
+              </div>
+            </div>
+            ${wrongReviewHtml}
+          </div>
+        `;
+        return;
+      }
+
+      // AKTİF TEKLİ SORU EKRANI (1 / 10)
+      const q = bilsemExamState.questions[bilsemExamState.qIndex];
+      const total = bilsemExamState.questions.length || 10;
+      const pctProgress = Math.round(((bilsemExamState.qIndex + 1) / total) * 100);
+      const optLetters = ['A', 'B', 'C', 'D'];
+      const hasPicked = bilsemExamState.selectedOptionIdx !== null;
+
+      document.getElementById('appContent').innerHTML = `
+        <div style="max-width:640px;margin:0 auto;padding-bottom:24px;">
+          ${topNavHtml}
+          <div class="card" style="border:2px solid #f43f5e;background:linear-gradient(145deg, rgba(30,41,59,0.96), rgba(15,23,42,0.98));padding:18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <span style="background:rgba(244,63,94,0.22);border:1px solid #f43f5e;color:#fecdd3;font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;">
+                ${q.typeBadge}
+              </span>
+              <span style="font-size:13px;font-weight:900;color:#fde047;">
+                Soru ${bilsemExamState.qIndex + 1} / ${total} • Her Soru 10 Puan
+              </span>
+            </div>
+
+            <div style="width:100%;height:8px;background:#0f172a;border-radius:999px;overflow:hidden;margin-bottom:14px;border:1px solid #334155;">
+              <div style="width:${pctProgress}%;height:100%;background:linear-gradient(90deg,#f43f5e,#f59e0b);transition:width 0.25s;"></div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+              <h3 style="font-size:16px;color:#fff;font-weight:900;margin:0;line-height:1.35;">${q.prompt}</h3>
+              <button class="sound-btn" style="width:36px;height:36px;flex-shrink:0;" onclick="speakBilsemPrompt()" title="Soruyu Sesli Dinle">🔊</button>
+            </div>
+
+            <!-- GÖRSEL SORU ALANI -->
+            <div style="background:rgba(15,23,42,0.85);border:1.5px solid #334155;border-radius:14px;padding:14px;margin-bottom:16px;">
+              ${q.promptSvg}
+            </div>
+
+            <!-- 4 ŞIK (A, B, C, D) -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+              ${q.options.map((opt, idx) => {
+                const isSel = bilsemExamState.selectedOptionIdx === idx;
+                return `
+                  <button onclick="selectBilsemOption(${idx})" style="position:relative;padding:12px 8px;border-radius:14px;border:2.5px solid ${isSel ? '#38bdf8' : '#334155'};background:${isSel ? 'rgba(56,189,248,0.18)' : '#0f172a'};cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:96px;transition:transform 0.12s,border-color 0.12s;${isSel ? 'box-shadow:0 0 18px rgba(56,189,248,0.35);transform:scale(1.02);' : ''}">
+                    <span style="position:absolute;top:6px;left:8px;background:${isSel ? '#38bdf8' : '#334155'};color:${isSel ? '#0f172a' : '#fff'};font-size:11px;font-weight:900;width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;">
+                      ${optLetters[idx]}
+                    </span>
+                    ${opt.html}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <button class="action-btn" onclick="confirmBilsemAnswerAndNext()" ${hasPicked ? '' : 'disabled'} style="width:100%;padding:13px;font-size:15px;font-weight:900;border-radius:12px;background:${hasPicked ? 'linear-gradient(135deg,#10b981,#059669)' : '#334155'};color:#fff;opacity:${hasPicked ? '1' : '0.55'};cursor:${hasPicked ? 'pointer' : 'not-allowed'};">
+              ${hasPicked
+                ? (bilsemExamState.qIndex + 1 === total ? '🏆 Sınavı Bitir ve Puanımı Gör (100 Puan)' : `✅ ${optLetters[bilsemExamState.selectedOptionIdx]} Şıkkını Onayla ve İlerle ➔`)
+                : '👆 Önce yukarıdan A, B, C veya D şıkkını seç'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function speakBilsemPrompt() {
+      const q = bilsemExamState.questions && bilsemExamState.questions[bilsemExamState.qIndex];
+      if (q && q.prompt && typeof speakTurkish === 'function') {
+        speakTurkish(q.prompt, 0.94);
+      }
+    }
+
+    function speakBilsemExplanation(answerIdx) {
+      const ans = bilsemExamState.answers && bilsemExamState.answers[answerIdx];
+      if (ans && ans.question && ans.question.explanation && typeof speakTurkish === 'function') {
+        speakTurkish(ans.question.explanation, 0.94);
+      }
+    }
+
+    /* ========================================================
        YENİ 2. SINIF MEB & TÜRKİYE YÜZYILI MAARİF MODELİ İNGİLİZCE KONULARI
        (9. Toys & Games, 10. Animals & Pets, 11. Fruits & Likes,
         12. Actions Can/Can't & Weather, 13. Maarif Speaking, 1-20 Numbers & Alphabet)
@@ -20002,7 +21353,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
        PWA, SAFARI & CHROME OTOMATİK GÜNCELLEME SİSTEMİ
        (Ana ekrana eklenen ikonların güncel sürümü otomatik alması için)
     ======================================================== */
-    const CURRENT_APP_VERSION = '4.5.0';
+    const CURRENT_APP_VERSION = '4.6.0';
     let swRegistration = null;
     let updateBannerDismissed = false;
 
