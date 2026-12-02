@@ -15826,8 +15826,8 @@
 
     /* ========================================================
        BİLSEM ZEKA, GÖRSEL ALGI & MANTIK DEĞERLENDİRME SINAVI
-       (14 Farklı Dinamik/Parametrik SVG Soru Ailesi • 10 Soruluk Sınav • 100 Puan
-        • Yanlış Analizi & Çözüm Mantığı + Yanlışlardan Tekrar Sınavı)
+       (22 Farklı Dinamik/Parametrik SVG Soru Ailesi • 6 Şıklı A-F • Beyaz Kağıt Kontrastı
+        • 10 Soruluk Sınav • 100 Puan • Yanlış Analizi & Çözüm Mantığı)
     ======================================================== */
     let bilsemExamState = {
       questions: [],
@@ -15874,13 +15874,18 @@
       return pts.join(' ');
     }
 
-    function bilsemDrawShapeSvg(type, cx, cy, r, fill, stroke, strokeW = 2.8) {
+    function bilsemDrawShapeSvg(type, cx, cy, r, fill, stroke, strokeW = 3) {
       if (type === 'circle' || type === 'dot') {
         return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"/>`;
       }
       if (type === 'square') {
-        const side = r * 1.75;
+        const side = r * 1.72;
         return `<rect x="${(cx - side / 2).toFixed(1)}" y="${(cy - side / 2).toFixed(1)}" width="${side.toFixed(1)}" height="${side.toFixed(1)}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"/>`;
+      }
+      if (type === 'rectangle') {
+        const w = r * 2.05;
+        const h = r * 1.32;
+        return `<rect x="${(cx - w / 2).toFixed(1)}" y="${(cy - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"/>`;
       }
       if (type === 'triangle') {
         return `<polygon points="${bilsemRegularPolygonPoints(3, cx, cy + r * 0.14, r * 1.15, -90)}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" stroke-linejoin="round"/>`;
@@ -15899,7 +15904,7 @@
       }
       if (type === 'cross') {
         const d = r * 0.78;
-        return `<g stroke="${stroke === 'none' ? fill : stroke}" stroke-width="${Math.max(3, strokeW * 1.2)}" stroke-linecap="round"><line x1="${cx - d}" y1="${cy}" x2="${cx + d}" y2="${cy}"/><line x1="${cx}" y1="${cy - d}" x2="${cx}" y2="${cy + d}"/></g>`;
+        return `<g stroke="${stroke === 'none' ? fill : stroke}" stroke-width="${Math.max(3.5, strokeW * 1.2)}" stroke-linecap="round"><line x1="${cx - d}" y1="${cy}" x2="${cx + d}" y2="${cy}"/><line x1="${cx}" y1="${cy - d}" x2="${cx}" y2="${cy + d}"/></g>`;
       }
       return '';
     }
@@ -15907,6 +15912,7 @@
     const BILSEM_SHAPE_TR = {
       circle: 'Daire',
       square: 'Kare',
+      rectangle: 'Dikdörtgen',
       triangle: 'Üçgen',
       diamond: 'Baklava',
       pentagon: 'Beşgen',
@@ -15916,9 +15922,10 @@
       cross: 'Artı'
     };
 
-    const BILSEM_PALETTE = ['#38bdf8', '#fde047', '#f43f5e', '#34d399', '#c084fc', '#fb923c'];
+    // Beyaz kağıt (#ffffff) üzerinde maksimum kontrast ve canlılık veren renk paleti
+    const BILSEM_PALETTE = ['#2563eb', '#e11d48', '#16a34a', '#d97706', '#9333ea', '#0891b2'];
 
-    function bilsemBuildOptions(correctOpt, decoyOpts) {
+    function bilsemBuildOptions(correctOpt, decoyOpts, targetCount = 6) {
       const seen = new Set([correctOpt.key]);
       const pool = [{ ...correctOpt, isCorrect: true }];
       for (const d of decoyOpts) {
@@ -15926,45 +15933,45 @@
           seen.add(d.key);
           pool.push({ ...d, isCorrect: false });
         }
-        if (pool.length === 4) break;
+        if (pool.length === targetCount) break;
       }
       const shuffled = bilsemShuffle(pool);
       const correctIndex = shuffled.findIndex(o => o.isCorrect);
       return { options: shuffled, correctIndex };
     }
 
-    // 1. 2x2 Şekil & İç Sembol Matrisi (Q1 / Q22 tarzı)
+    // 1. 2x2 Şekil & İç Sembol Matrisi
     function genBilsemMatrix2x2() {
-      const outers = bilsemSample(['circle', 'square', 'triangle', 'hexagon', 'diamond'], 2);
-      const inners = bilsemSample(['dot', 'star', 'triangle', 'square', 'cross'], 2);
+      const outers = bilsemSample(['circle', 'square', 'triangle', 'hexagon', 'diamond'], 3);
+      const inners = bilsemSample(['dot', 'star', 'triangle', 'square', 'cross'], 3);
       const [cOuter, cInner] = bilsemSample(BILSEM_PALETTE, 2);
 
-      const cellSvg = (o, i, size = 76) => `
+      const cellSvg = (o, i, size = 72) => `
         <svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px;display:block;margin:0 auto;">
-          <rect x="6" y="6" width="88" height="88" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
-          ${bilsemDrawShapeSvg(o, 50, 50, 31, 'rgba(255,255,255,0.04)', cOuter, 4)}
-          ${bilsemDrawShapeSvg(i, 50, 50, 12, cInner, cInner, 1.8)}
+          <rect x="4" y="4" width="92" height="92" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+          ${bilsemDrawShapeSvg(o, 50, 50, 32, '#f8fafc', cOuter, 4.2)}
+          ${bilsemDrawShapeSvg(i, 50, 50, 12.5, cInner, '#0f172a', 1.6)}
         </svg>`;
 
       const promptSvg = `
-        <svg viewBox="0 0 230 230" style="width:100%;max-width:230px;height:auto;display:block;margin:0 auto;">
-          <rect x="4" y="4" width="222" height="222" rx="18" fill="#0b1220" stroke="#475569" stroke-width="3"/>
-          <line x1="115" y1="8" x2="115" y2="222" stroke="#334155" stroke-width="2.5"/>
-          <line x1="8" y1="115" x2="222" y2="115" stroke="#334155" stroke-width="2.5"/>
+        <svg viewBox="0 0 230 230" style="width:100%;max-width:225px;height:auto;display:block;margin:0 auto;">
+          <rect x="4" y="4" width="222" height="222" rx="18" fill="#ffffff" stroke="#94a3b8" stroke-width="3"/>
+          <line x1="115" y1="8" x2="115" y2="222" stroke="#cbd5e1" stroke-width="2.5"/>
+          <line x1="8" y1="115" x2="222" y2="115" stroke="#cbd5e1" stroke-width="2.5"/>
           <g transform="translate(8,8)">
-            ${bilsemDrawShapeSvg(outers[0], 51, 51, 32, 'rgba(255,255,255,0.03)', cOuter, 4)}
-            ${bilsemDrawShapeSvg(inners[0], 51, 51, 12, cInner, cInner, 1.8)}
+            ${bilsemDrawShapeSvg(outers[0], 51, 51, 32, '#f8fafc', cOuter, 4.2)}
+            ${bilsemDrawShapeSvg(inners[0], 51, 51, 12.5, cInner, '#0f172a', 1.6)}
           </g>
           <g transform="translate(118,8)">
-            ${bilsemDrawShapeSvg(outers[1], 52, 51, 32, 'rgba(255,255,255,0.03)', cOuter, 4)}
-            ${bilsemDrawShapeSvg(inners[0], 52, 51, 12, cInner, cInner, 1.8)}
+            ${bilsemDrawShapeSvg(outers[1], 52, 51, 32, '#f8fafc', cOuter, 4.2)}
+            ${bilsemDrawShapeSvg(inners[0], 52, 51, 12.5, cInner, '#0f172a', 1.6)}
           </g>
           <g transform="translate(8,118)">
-            ${bilsemDrawShapeSvg(outers[0], 51, 52, 32, 'rgba(255,255,255,0.03)', cOuter, 4)}
-            ${bilsemDrawShapeSvg(inners[1], 51, 52, 12, cInner, cInner, 1.8)}
+            ${bilsemDrawShapeSvg(outers[0], 51, 52, 32, '#f8fafc', cOuter, 4.2)}
+            ${bilsemDrawShapeSvg(inners[1], 51, 52, 12.5, cInner, '#0f172a', 1.6)}
           </g>
-          <rect x="128" y="128" width="84" height="84" rx="14" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="6,4"/>
-          <text x="170" y="182" text-anchor="middle" fill="#fde047" font-size="38" font-weight="900">?</text>
+          <rect x="128" y="128" width="84" height="84" rx="14" fill="#fff1f2" stroke="#e11d48" stroke-width="2.8" stroke-dasharray="6,4"/>
+          <text x="170" y="182" text-anchor="middle" fill="#e11d48" font-size="38" font-weight="900">?</text>
         </svg>`;
 
       const { options, correctIndex } = bilsemBuildOptions(
@@ -15972,13 +15979,16 @@
         [
           { key: `${outers[0]}_${inners[1]}`, html: cellSvg(outers[0], inners[1]), label: `${BILSEM_SHAPE_TR[outers[0]]} içinde ${BILSEM_SHAPE_TR[inners[1]]}` },
           { key: `${outers[1]}_${inners[0]}`, html: cellSvg(outers[1], inners[0]), label: `${BILSEM_SHAPE_TR[outers[1]]} içinde ${BILSEM_SHAPE_TR[inners[0]]}` },
-          { key: `${outers[0]}_${inners[0]}`, html: cellSvg(outers[0], inners[0]), label: `${BILSEM_SHAPE_TR[outers[0]]} içinde ${BILSEM_SHAPE_TR[inners[0]]}` }
+          { key: `${outers[0]}_${inners[0]}`, html: cellSvg(outers[0], inners[0]), label: `${BILSEM_SHAPE_TR[outers[0]]} içinde ${BILSEM_SHAPE_TR[inners[0]]}` },
+          { key: `${outers[2]}_${inners[1]}`, html: cellSvg(outers[2], inners[1]), label: `${BILSEM_SHAPE_TR[outers[2]]} içinde ${BILSEM_SHAPE_TR[inners[1]]}` },
+          { key: `${outers[1]}_${inners[2]}`, html: cellSvg(outers[1], inners[2]), label: `${BILSEM_SHAPE_TR[outers[1]]} içinde ${BILSEM_SHAPE_TR[inners[2]]}` },
+          { key: `${outers[2]}_${inners[0]}`, html: cellSvg(outers[2], inners[0]), label: `${BILSEM_SHAPE_TR[outers[2]]} içinde ${BILSEM_SHAPE_TR[inners[0]]}` }
         ]
       );
 
       return {
         family: 'matrix2x2',
-        typeBadge: '🧩 Matris İlişkisi',
+        typeBadge: '🧩 2x2 Matris İlişkisi',
         prompt: 'Soru işareti (?) yerine hangi şekil gelmelidir?',
         promptSvg,
         options,
@@ -15987,55 +15997,161 @@
       };
     }
 
-    // 2. Köşelerde Dönen Nokta Örüntüsü (Q2 / Q16 tarzı)
+    // 2. 3x3 Sudoku Mantığı (Her Satır ve Sütunda 3 Farklı Şekil)
+    function genBilsemMatrix3x3() {
+      const shapes = bilsemSample(['circle', 'square', 'triangle', 'diamond', 'pentagon', 'star'], 4);
+      const colors = bilsemSample(BILSEM_PALETTE, 3);
+      const items = [
+        { shape: shapes[0], col: colors[0] },
+        { shape: shapes[1], col: colors[1] },
+        { shape: shapes[2], col: colors[2] }
+      ];
+      let grid = [
+        [0, 1, 2],
+        [1, 2, 0],
+        [2, 0, 1]
+      ];
+      const rowPerm = bilsemShuffle([0, 1, 2]);
+      const colPerm = bilsemShuffle([0, 1, 2]);
+      grid = rowPerm.map(r => colPerm.map(c => grid[r][c]));
+
+      const missR = Math.floor(Math.random() * 3);
+      const missC = Math.floor(Math.random() * 3);
+      const ansIdx = grid[missR][missC];
+      const ansItem = items[ansIdx];
+
+      const optTile = (sh, cl, size = 70) => `
+        <svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px;display:block;margin:0 auto;">
+          <rect x="5" y="5" width="90" height="90" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+          ${bilsemDrawShapeSvg(sh, 50, 50, 29, cl, '#0f172a', 2.6)}
+        </svg>`;
+
+      const cellsHtml = [];
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const isMiss = r === missR && c === missC;
+          const x = 10 + c * 74;
+          const y = 10 + r * 74;
+          if (isMiss) {
+            cellsHtml.push(`
+              <rect x="${x}" y="${y}" width="66" height="66" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="2.8" stroke-dasharray="5,4"/>
+              <text x="${x + 33}" y="${y + 44}" text-anchor="middle" fill="#e11d48" font-size="32" font-weight="900">?</text>
+            `);
+          } else {
+            const it = items[grid[r][c]];
+            cellsHtml.push(`
+              <rect x="${x}" y="${y}" width="66" height="66" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+              ${bilsemDrawShapeSvg(it.shape, x + 33, y + 33, 21, it.col, '#0f172a', 2.2)}
+            `);
+          }
+        }
+      }
+
+      const promptSvg = `
+        <svg viewBox="0 0 234 234" style="width:100%;max-width:225px;height:auto;display:block;margin:0 auto;">
+          <rect x="2" y="2" width="230" height="230" rx="16" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5"/>
+          ${cellsHtml.join('')}
+        </svg>`;
+
+      const decoyPairs = [];
+      for (const sh of [items[0].shape, items[1].shape, items[2].shape, shapes[3]]) {
+        for (const cl of colors) {
+          if (sh === ansItem.shape && cl === ansItem.col) continue;
+          decoyPairs.push({
+            key: `${sh}_${cl}`,
+            html: optTile(sh, cl),
+            label: BILSEM_SHAPE_TR[sh]
+          });
+        }
+      }
+      // Önce diğer 2 ana şekli mutlaka adaylara ekle, sonra karışık çeldiricilerle 6'ya tamamla
+      const otherMain = items.filter((_, i) => i !== ansIdx).map(it => ({
+        key: `${it.shape}_${it.col}`,
+        html: optTile(it.shape, it.col),
+        label: BILSEM_SHAPE_TR[it.shape]
+      }));
+
+      const { options, correctIndex } = bilsemBuildOptions(
+        { key: `${ansItem.shape}_${ansItem.col}`, html: optTile(ansItem.shape, ansItem.col), label: BILSEM_SHAPE_TR[ansItem.shape] },
+        [...otherMain, ...bilsemShuffle(decoyPairs)]
+      );
+
+      return {
+        family: 'matrix3x3',
+        typeBadge: '🔢 3x3 Şekil Sudokusu',
+        prompt: 'Her satır ve sütunda 3 farklı şekil bir kez kullanılmıştır. "?" yerine hangisi gelmelidir?',
+        promptSvg,
+        options,
+        correctIndex,
+        explanation: `${missR + 1}. satırda ve ${missC + 1}. sütunda diğer iki şekil zaten var. Eksik kalan şekil ve renk ${BILSEM_SHAPE_TR[ansItem.shape]} olduğu için "?" yerine o gelmelidir.`
+      };
+    }
+
+    // 3. Köşe & Kenarlarda Dönen Nokta Örüntüsü (8 Konumlu)
     function genBilsemDotOrbit() {
-      const dir = bilsemPick([1, -1]); // 1: saat yönü, -1: saat tersi
-      const startCorner = Math.floor(Math.random() * 4);
+      const dir = bilsemPick([1, -1]);
+      const stepSize = bilsemPick([1, 2]);
+      const startPos = Math.floor(Math.random() * 8);
       const outerType = bilsemPick(['square', 'circle']);
       const [cFrame, cDot] = bilsemSample(BILSEM_PALETTE, 2);
-      const cornerCoords = outerType === 'square'
-        ? [{ x: 30, y: 30, name: 'Sol-Üst' }, { x: 70, y: 30, name: 'Sağ-Üst' }, { x: 70, y: 70, name: 'Sağ-Alt' }, { x: 30, y: 70, name: 'Sol-Alt' }]
-        : [{ x: 50, y: 24, name: 'Üst' }, { x: 76, y: 50, name: 'Sağ' }, { x: 50, y: 76, name: 'Alt' }, { x: 24, y: 50, name: 'Sol' }];
 
-      const seq = [0, 1, 2, 3].map(step => (startCorner + dir * step + 16) % 4);
-      const boxSvg = (cIdx, size = 76) => {
-        const pt = cornerCoords[cIdx];
+      const coords = outerType === 'square'
+        ? [
+            { x: 28, y: 28, name: 'Sol-Üst' },
+            { x: 50, y: 28, name: 'Üst-Orta' },
+            { x: 72, y: 28, name: 'Sağ-Üst' },
+            { x: 72, y: 50, name: 'Sağ-Orta' },
+            { x: 72, y: 72, name: 'Sağ-Alt' },
+            { x: 50, y: 72, name: 'Alt-Orta' },
+            { x: 28, y: 72, name: 'Sol-Alt' },
+            { x: 28, y: 50, name: 'Sol-Orta' }
+          ]
+        : [0, 1, 2, 3, 4, 5, 6, 7].map(i => {
+            const rad = ((-90 + i * 45) * Math.PI) / 180;
+            const names = ['Üst', 'Sağ-Üst', 'Sağ', 'Sağ-Alt', 'Alt', 'Sol-Alt', 'Sol', 'Sol-Üst'];
+            return { x: +(50 + 26 * Math.cos(rad)).toFixed(1), y: +(50 + 26 * Math.sin(rad)).toFixed(1), name: names[i] };
+          });
+
+      const seq = [0, 1, 2, 3].map(s => (startPos + dir * stepSize * s + 64) % 8);
+      const boxSvg = (pIdx, size = 70) => {
+        const pt = coords[pIdx];
         return `
           <svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px;display:block;margin:0 auto;">
-            <rect x="6" y="6" width="88" height="88" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
-            ${bilsemDrawShapeSvg(outerType, 50, 50, 32, 'rgba(255,255,255,0.03)', cFrame, 3.2)}
-            <circle cx="${pt.x}" cy="${pt.y}" r="8.5" fill="${cDot}" stroke="#fff" stroke-width="1.5"/>
+            <rect x="4" y="4" width="92" height="92" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+            ${bilsemDrawShapeSvg(outerType, 50, 50, 33, '#f8fafc', cFrame, 3.5)}
+            <circle cx="${pt.x}" cy="${pt.y}" r="8.5" fill="${cDot}" stroke="#0f172a" stroke-width="2"/>
           </svg>`;
       };
 
       const promptSvg = `
         <div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;">
           ${[0, 1, 2].map(i => `
-            <div style="width:68px;">${boxSvg(seq[i], 68)}</div>
-            <span style="color:#94a3b8;font-weight:900;font-size:18px;">➔</span>
+            <div style="width:66px;">${boxSvg(seq[i], 66)}</div>
+            <span style="color:#0f172a;font-weight:900;font-size:18px;">➔</span>
           `).join('')}
-          <div style="width:68px;height:68px;border-radius:12px;background:rgba(244,63,94,0.12);border:2.5px dashed #f43f5e;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#fde047;">?</div>
+          <div style="width:66px;height:66px;border-radius:12px;background:#fff1f2;border:2.8px dashed #e11d48;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#e11d48;">?</div>
         </div>`;
 
       const ansIdx = seq[3];
+      const wrongPos = bilsemShuffle([0, 1, 2, 3, 4, 5, 6, 7].filter(p => p !== ansIdx)).slice(0, 5);
       const { options, correctIndex } = bilsemBuildOptions(
-        { key: `c_${ansIdx}`, html: boxSvg(ansIdx), label: `${cornerCoords[ansIdx].name} noktası` },
-        [0, 1, 2, 3].filter(c => c !== ansIdx).map(c => ({ key: `c_${c}`, html: boxSvg(c), label: `${cornerCoords[c].name} noktası` }))
+        { key: `c_${ansIdx}`, html: boxSvg(ansIdx), label: `${coords[ansIdx].name} noktası` },
+        wrongPos.map(p => ({ key: `c_${p}`, html: boxSvg(p), label: `${coords[p].name} noktası` }))
       );
 
-      const dirLabel = dir === 1 ? 'saat yönünde (sağa doğru dönerek)' : 'saat yönünün tersine (sola doğru dönerek)';
+      const dirLabel = dir === 1 ? 'saat yönünde (sağa doğru)' : 'saat yönünün tersine (sola doğru)';
       return {
         family: 'dotOrbit',
         typeBadge: '🔴 Nokta Hareketi',
-        prompt: 'Noktanın hareket kuralına göre "?" yerine hangisi gelmelidir?',
+        prompt: 'Noktanın dönme kuralına göre "?" yerine hangisi gelmelidir?',
         promptSvg,
         options,
         correctIndex,
-        explanation: `Nokta her adımda ${dirLabel} bir köşe ilerliyor. Sırasıyla ${cornerCoords[seq[0]].name} ➔ ${cornerCoords[seq[1]].name} ➔ ${cornerCoords[seq[2]].name} gittiğine göre 4. adımda ${cornerCoords[ansIdx].name} konumuna gelmelidir.`
+        explanation: `Nokta her adımda ${dirLabel} ${stepSize === 1 ? '1 konum' : '2 konum'} ilerliyor. Sırasıyla ${coords[seq[0]].name} ➔ ${coords[seq[1]].name} ➔ ${coords[seq[2]].name} gittiğine göre 4. adımda ${coords[ansIdx].name} konumuna gelmelidir.`
       };
     }
 
-    // 3. Dikey Ayna & Yatay Su Yansıması (Q3 / Q17 tarzı)
+    // 4. Dikey Ayna & Yatay Su Yansıması (Beyaz Kağıt + Koyu Çizgili Renkli Çizim)
     function genBilsemMirrorFlip() {
       const axis = bilsemPick(['vertical', 'horizontal']);
       const motif = bilsemPick(['fish', 'house', 'flag', 'boat']);
@@ -16044,59 +16160,60 @@
       const drawMotifInner = (m) => {
         if (m === 'fish') {
           return `
-            <ellipse cx="48" cy="50" rx="22" ry="15" fill="${cMain}" stroke="#fff" stroke-width="2.5"/>
-            <polygon points="68,50 86,36 86,64" fill="${cAccent}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
-            <circle cx="35" cy="46" r="4" fill="#0f172a"/>
-            <path d="M44 35 L52 24 L58 36" fill="${cAccent}" stroke="#fff" stroke-width="2"/>`;
+            <ellipse cx="46" cy="50" rx="23" ry="15" fill="${cMain}" stroke="#0f172a" stroke-width="2.6"/>
+            <polygon points="67,50 86,35 86,65" fill="${cAccent}" stroke="#0f172a" stroke-width="2.6" stroke-linejoin="round"/>
+            <circle cx="33" cy="46" r="4.2" fill="#0f172a"/>
+            <path d="M43 35 L52 22 L59 36" fill="${cAccent}" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>`;
         }
         if (m === 'house') {
           return `
-            <polygon points="50,18 20,46 80,46" fill="${cAccent}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
-            <rect x="63" y="21" width="9" height="16" fill="#fb7185" stroke="#fff" stroke-width="2"/>
-            <rect x="26" y="46" width="48" height="34" rx="3" fill="${cMain}" stroke="#fff" stroke-width="2.5"/>
-            <rect x="44" y="60" width="13" height="20" fill="#0f172a" stroke="#fff" stroke-width="2"/>
-            <circle cx="36" cy="58" r="5" fill="#fde047"/>`;
+            <polygon points="50,17 19,46 81,46" fill="${cAccent}" stroke="#0f172a" stroke-width="2.6" stroke-linejoin="round"/>
+            <rect x="63" y="20" width="9" height="17" fill="#e11d48" stroke="#0f172a" stroke-width="2.2"/>
+            <rect x="26" y="46" width="48" height="35" rx="3" fill="${cMain}" stroke="#0f172a" stroke-width="2.6"/>
+            <rect x="44" y="60" width="13" height="21" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+            <circle cx="35" cy="58" r="5" fill="#fde047" stroke="#0f172a" stroke-width="2"/>`;
         }
         if (m === 'flag') {
           return `
-            <rect x="26" y="20" width="7" height="62" rx="3" fill="#e2e8f0"/>
-            <polygon points="33,22 80,36 33,50" fill="${cMain}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
-            <circle cx="48" cy="36" r="6" fill="${cAccent}"/>`;
+            <rect x="25" y="18" width="7" height="64" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.8"/>
+            <polygon points="32,20 82,35 32,50" fill="${cMain}" stroke="#0f172a" stroke-width="2.6" stroke-linejoin="round"/>
+            <circle cx="48" cy="35" r="6" fill="${cAccent}" stroke="#0f172a" stroke-width="2"/>`;
         }
         // boat
         return `
-          <polygon points="20,62 80,62 68,80 32,80" fill="${cMain}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
-          <rect x="47" y="22" width="5" height="40" fill="#e2e8f0"/>
-          <polygon points="52,24 80,54 52,54" fill="${cAccent}" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
-          <circle cx="40" cy="71" r="4" fill="#fde047"/>`;
+          <polygon points="18,62 82,62 69,80 31,80" fill="${cMain}" stroke="#0f172a" stroke-width="2.6" stroke-linejoin="round"/>
+          <rect x="47" y="21" width="5.5" height="41" fill="#334155"/>
+          <polygon points="52.5,23 81,55 52.5,55" fill="${cAccent}" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="38" cy="71" r="4.5" fill="#fde047" stroke="#0f172a" stroke-width="1.8"/>`;
       };
 
-      const renderTransformed = (transformStr, size = 78) => `
+      const renderTransformed = (transformStr, size = 72) => `
         <svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px;display:block;margin:0 auto;">
-          <rect x="4" y="4" width="92" height="92" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
+          <rect x="4" y="4" width="92" height="92" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
           <g transform="${transformStr}">${drawMotifInner(motif)}</g>
         </svg>`;
 
       const promptSvg = axis === 'vertical'
         ? `<svg viewBox="0 0 220 110" style="width:100%;max-width:220px;height:auto;display:block;margin:0 auto;">
-             <rect x="4" y="4" width="94" height="102" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
+             <rect x="4" y="4" width="94" height="102" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5"/>
              <g transform="translate(2,5)">${drawMotifInner(motif)}</g>
-             <line x1="110" y1="8" x2="110" y2="102" stroke="#38bdf8" stroke-width="3.5" stroke-dasharray="7,5"/>
-             <rect x="122" y="4" width="94" height="102" rx="14" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="6,4"/>
-             <text x="169" y="68" text-anchor="middle" fill="#fde047" font-size="40" font-weight="900">?</text>
+             <line x1="110" y1="8" x2="110" y2="102" stroke="#2563eb" stroke-width="3.5" stroke-dasharray="7,5"/>
+             <rect x="122" y="4" width="94" height="102" rx="14" fill="#fff1f2" stroke="#e11d48" stroke-width="2.8" stroke-dasharray="6,4"/>
+             <text x="169" y="68" text-anchor="middle" fill="#e11d48" font-size="40" font-weight="900">?</text>
            </svg>`
         : `<svg viewBox="0 0 130 210" style="width:100%;max-width:130px;height:auto;display:block;margin:0 auto;">
-             <rect x="14" y="4" width="102" height="90" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
+             <rect x="14" y="4" width="102" height="90" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5"/>
              <g transform="translate(15,0)">${drawMotifInner(motif)}</g>
-             <line x1="10" y1="105" x2="120" y2="105" stroke="#38bdf8" stroke-width="3.5" stroke-dasharray="7,5"/>
-             <rect x="14" y="116" width="102" height="90" rx="14" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="6,4"/>
-             <text x="65" y="174" text-anchor="middle" fill="#fde047" font-size="38" font-weight="900">?</text>
+             <line x1="10" y1="105" x2="120" y2="105" stroke="#2563eb" stroke-width="3.5" stroke-dasharray="7,5"/>
+             <rect x="14" y="116" width="102" height="90" rx="14" fill="#fff1f2" stroke="#e11d48" stroke-width="2.8" stroke-dasharray="6,4"/>
+             <text x="65" y="174" text-anchor="middle" fill="#e11d48" font-size="38" font-weight="900">?</text>
            </svg>`;
 
       const tfFlipX = 'translate(100,0) scale(-1,1)';
       const tfFlipY = 'translate(0,100) scale(1,-1)';
       const tfOrig = 'translate(0,0)';
       const tfRot90 = 'rotate(90 50 50)';
+      const tfRot270 = 'rotate(270 50 50)';
       const tfRotBoth = 'translate(100,100) scale(-1,-1)';
 
       const correctTf = axis === 'vertical' ? tfFlipX : tfFlipY;
@@ -16105,8 +16222,10 @@
         { key: 'correct', html: renderTransformed(correctTf), label: axis === 'vertical' ? 'Sağ-Sol Ayna Yansıması' : 'Üst-Alt Su Yansıması' },
         [
           { key: 'orig', html: renderTransformed(tfOrig), label: 'Aynen duruyor (yanlış)' },
-          { key: 'wrongAxis', html: renderTransformed(wrongAxisTf), label: 'Ters eksende dönmüş' },
-          { key: 'rot90', html: renderTransformed(motif === 'fish' && axis === 'vertical' ? tfRot90 : tfRotBoth), label: 'Farklı yöne dönmüş' }
+          { key: 'wrongAxis', html: renderTransformed(wrongAxisTf), label: 'Ters eksende yansımış' },
+          { key: 'rot90', html: renderTransformed(tfRot90), label: '90° saat yönünde dönmüş' },
+          { key: 'rot270', html: renderTransformed(tfRot270), label: '90° sola dönmüş' },
+          { key: 'rotBoth', html: renderTransformed(tfRotBoth), label: '180° ters dönmüş' }
         ]
       );
 
@@ -16125,30 +16244,30 @@
       };
     }
 
-    // 4. İç-Dış Şekil Değiştirme Analojisi (Q4 tarzı)
+    // 5. İç-Dış Şekil Değiştirme Analojisi
     function genBilsemInnerOuterSwap() {
-      const shapes = bilsemSample(['triangle', 'circle', 'square', 'star', 'diamond', 'hexagon'], 4);
-      const [sA, sB, sC, sD] = shapes;
+      const shapes = bilsemSample(['triangle', 'circle', 'square', 'star', 'diamond', 'hexagon'], 5);
+      const [sA, sB, sC, sD, sE] = shapes;
       const [c1, c2] = bilsemSample(BILSEM_PALETTE, 2);
 
-      const pairBox = (outer, inner, col, size = 76) => `
+      const pairBox = (outer, inner, col, size = 70) => `
         <svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px;display:block;margin:0 auto;">
-          <rect x="6" y="6" width="88" height="88" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
-          ${bilsemDrawShapeSvg(outer, 50, 50, 32, 'none', col, 4)}
-          ${bilsemDrawShapeSvg(inner, 50, 50, 14, col, '#fff', 1.5)}
+          <rect x="4" y="4" width="92" height="92" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+          ${bilsemDrawShapeSvg(outer, 50, 50, 32, '#f8fafc', col, 4.2)}
+          ${bilsemDrawShapeSvg(inner, 50, 50, 13.5, col, '#0f172a', 1.8)}
         </svg>`;
 
       const promptSvg = `
         <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
           <div style="display:flex;align-items:center;gap:10px;">
-            ${pairBox(sA, sB, c1, 66)}
-            <span style="color:#fde047;font-size:22px;font-weight:900;">➔</span>
-            ${pairBox(sB, sA, c1, 66)}
+            ${pairBox(sA, sB, c1, 64)}
+            <span style="color:#0f172a;font-size:22px;font-weight:900;">➔</span>
+            ${pairBox(sB, sA, c1, 64)}
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
-            ${pairBox(sC, sD, c2, 66)}
-            <span style="color:#fde047;font-size:22px;font-weight:900;">➔</span>
-            <div style="width:66px;height:66px;border-radius:12px;background:rgba(244,63,94,0.12);border:2.5px dashed #f43f5e;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fde047;">?</div>
+            ${pairBox(sC, sD, c2, 64)}
+            <span style="color:#0f172a;font-size:22px;font-weight:900;">➔</span>
+            <div style="width:64px;height:64px;border-radius:12px;background:#fff1f2;border:2.8px dashed #e11d48;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#e11d48;">?</div>
           </div>
         </div>`;
 
@@ -16157,7 +16276,9 @@
         [
           { key: `${sC}_${sD}`, html: pairBox(sC, sD, c2), label: `Dışta ${BILSEM_SHAPE_TR[sC]}, içte ${BILSEM_SHAPE_TR[sD]}` },
           { key: `${sD}_${sA}`, html: pairBox(sD, sA, c2), label: `Dışta ${BILSEM_SHAPE_TR[sD]}, içte ${BILSEM_SHAPE_TR[sA]}` },
-          { key: `${sB}_${sC}`, html: pairBox(sB, sC, c2), label: `Dışta ${BILSEM_SHAPE_TR[sB]}, içte ${BILSEM_SHAPE_TR[sC]}` }
+          { key: `${sB}_${sC}`, html: pairBox(sB, sC, c2), label: `Dışta ${BILSEM_SHAPE_TR[sB]}, içte ${BILSEM_SHAPE_TR[sC]}` },
+          { key: `${sD}_${sE}`, html: pairBox(sD, sE, c2), label: `Dışta ${BILSEM_SHAPE_TR[sD]}, içte ${BILSEM_SHAPE_TR[sE]}` },
+          { key: `${sE}_${sC}`, html: pairBox(sE, sC, c2), label: `Dışta ${BILSEM_SHAPE_TR[sE]}, içte ${BILSEM_SHAPE_TR[sC]}` }
         ]
       );
 
@@ -16168,23 +16289,26 @@
         promptSvg,
         options,
         correctIndex,
-        explanation: `Üst satırda dıştaki ${BILSEM_SHAPE_TR[sA]} ile içteki ${BILSEM_SHAPE_TR[sB]} yer değiştirdi. Alt satırda da dışta ${BILSEM_SHAPE_TR[sC]} ve içte ${BILSEM_SHAPE_TR[sD]} yer değiştirmeli: Dışta içi boş ${BILSEM_SHAPE_TR[sD]}, içinde ise dolu ${BILSEM_SHAPE_TR[sC]} olmalıdır!`
+        explanation: `Üst satırda dıştaki ${BILSEM_SHAPE_TR[sA]} ile içteki ${BILSEM_SHAPE_TR[sB]} yer değiştirdi. Alt satırda da dışta ${BILSEM_SHAPE_TR[sC]} ve içte ${BILSEM_SHAPE_TR[sD]} yer değiştirmeli: Dışta ${BILSEM_SHAPE_TR[sD]}, içinde ise dolu ${BILSEM_SHAPE_TR[sC]} olmalıdır!`
       };
     }
 
-    // 5. Farklı Olanı Bul: Kenar Sayısı = İç Nokta/Şekiller (Q5 / Q12 tarzı)
+    // 6. Farklı Olanı Bul: Kenar Sayısı = İç Nokta/Şekiller (6 Şıklı)
     function genBilsemOddPolygon() {
       const polys = [
         { type: 'triangle', sides: 3, name: 'Üçgen' },
         { type: 'square', sides: 4, name: 'Kare' },
+        { type: 'rectangle', sides: 4, name: 'Dikdörtgen' },
+        { type: 'diamond', sides: 4, name: 'Baklava' },
         { type: 'pentagon', sides: 5, name: 'Beşgen' },
         { type: 'hexagon', sides: 6, name: 'Altıgen' }
       ];
-      const oddIdx = Math.floor(Math.random() * 4);
+      const oddIdx = Math.floor(Math.random() * 6);
       const innerType = bilsemPick(['dot', 'star']);
       const [cPoly, cIn] = bilsemSample(BILSEM_PALETTE, 2);
       const dotPos = {
-        3: [[50, 42], [41, 58], [59, 58]],
+        2: [[42, 50], [58, 50]],
+        3: [[50, 41], [41, 58], [59, 58]],
         4: [[40, 40], [60, 40], [40, 60], [60, 60]],
         5: [[50, 34], [36, 46], [64, 46], [41, 63], [59, 63]],
         6: [[40, 35], [60, 35], [34, 50], [66, 50], [40, 65], [60, 65]],
@@ -16197,13 +16321,13 @@
           : p.sides;
         const pts = dotPos[count] || dotPos[p.sides];
         const svg = `
-          <svg viewBox="0 0 100 100" style="width:78px;height:78px;display:block;margin:0 auto;">
-            <rect x="5" y="5" width="90" height="90" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
-            ${bilsemDrawShapeSvg(p.type, 50, 50, 37, 'rgba(255,255,255,0.03)', cPoly, 3.2)}
-            ${pts.map(([x, y]) => bilsemDrawShapeSvg(innerType, x, y, 4.6, cIn, cIn, 1)).join('')}
+          <svg viewBox="0 0 100 100" style="width:72px;height:72px;display:block;margin:0 auto;">
+            <rect x="4" y="4" width="92" height="92" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+            ${bilsemDrawShapeSvg(p.type, 50, 50, 36, '#f8fafc', cPoly, 3.4)}
+            ${pts.map(([x, y]) => bilsemDrawShapeSvg(innerType, x, y, 4.6, cIn, '#0f172a', 1.2)).join('')}
           </svg>`;
         return {
-          key: `poly_${p.sides}_${count}`,
+          key: `poly_${p.type}_${count}`,
           html: svg,
           label: `${p.name} (${count} şekil)`,
           isOdd: idx === oddIdx,
@@ -16220,15 +16344,74 @@
       return {
         family: 'oddPolygonCount',
         typeBadge: '🔍 Farklı Olanı Bul',
-        prompt: 'Aşağıdaki şekillerden kuralı bozan (FARKLI olan) hangisidir?',
-        promptSvg: `<div style="padding:10px 14px;border-radius:12px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);font-size:13px;color:#e2e8f0;font-weight:800;text-align:center;">💡 İpucu: Şekillerin <strong>kenar sayısı</strong> ile içindeki <strong>küçük şekillerin sayısını</strong> tek tek say!</div>`,
+        prompt: 'Aşağıdaki 6 şekilden kuralı bozan (FARKLI olan) hangisidir?',
+        promptSvg: `<div style="padding:10px 14px;border-radius:12px;background:#eff6ff;border:2px solid #93c5fd;font-size:13px;color:#0f172a;font-weight:800;text-align:center;">💡 İpucu: Şekillerin <strong>kenar sayısı</strong> ile içindeki <strong>küçük şekillerin sayısını</strong> tek tek say!</div>`,
         options: shuffled,
         correctIndex,
-        explanation: `Diğer üç şekilde kenar sayısı ile içindeki nesne sayısı eşittir (Üçgende 3, Karede 4, Beşgende 5, Altıgende 6 gibi). Ancak ${oddCard.name} (${oddCard.sides} kenarlı) içinde ${oddCard.count} tane olduğu için farklıdır!`
+        explanation: `Diğer 5 şekilde kenar sayısı ile içindeki nesne sayısı eşittir (Üçgende 3, 4 kenarlılarda 4, Beşgende 5, Altıgende 6 gibi). Ancak ${oddCard.name} (${oddCard.sides} kenarlı) içinde ${oddCard.count} tane olduğu için farklıdır!`
       };
     }
 
-    // 6. Sembol - Sayı Şifre Çözme (Q6 & Q13 tarzı)
+    // 7. Görsel İlişki Farklı Olanı Bul (İç/Dış Konum veya Ok Yönü)
+    function genBilsemOddOneVisual() {
+      const shapes = bilsemSample(['circle', 'square', 'triangle', 'diamond', 'pentagon', 'hexagon'], 6);
+      const oddIdx = Math.floor(Math.random() * 6);
+      const modeInside = Math.random() < 0.55;
+      const normalInside = Math.random() < 0.5;
+      const normalDir = bilsemPick(['right', 'up']);
+      const [cShape, cMark] = bilsemSample(BILSEM_PALETTE, 2);
+
+      const cards = shapes.map((sh, idx) => {
+        const isOdd = idx === oddIdx;
+        let innerMark = '';
+        if (modeInside) {
+          const isIn = isOdd ? !normalInside : normalInside;
+          innerMark = isIn
+            ? `<circle cx="50" cy="50" r="7.5" fill="${cMark}" stroke="#0f172a" stroke-width="2"/>`
+            : `<circle cx="82" cy="18" r="7.5" fill="${cMark}" stroke="#0f172a" stroke-width="2"/>`;
+        } else {
+          const dir = isOdd ? (normalDir === 'right' ? 'left' : 'down') : normalDir;
+          const rot = dir === 'right' ? 90 : (dir === 'left' ? 270 : (dir === 'up' ? 0 : 180));
+          innerMark = `
+            <g transform="rotate(${rot} 50 50)">
+              <line x1="50" y1="62" x2="50" y2="39" stroke="${cMark}" stroke-width="4.5" stroke-linecap="round"/>
+              <polygon points="50,31 41,44 59,44" fill="${cMark}" stroke="#0f172a" stroke-width="1.5"/>
+            </g>`;
+        }
+        return {
+          key: `oddvis_${sh}_${isOdd ? 'odd' : 'norm'}`,
+          html: `
+            <svg viewBox="0 0 100 100" style="width:72px;height:72px;display:block;margin:0 auto;">
+              <rect x="4" y="4" width="92" height="92" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+              ${bilsemDrawShapeSvg(sh, 50, 50, 31, '#f8fafc', cShape, 3.6)}
+              ${innerMark}
+            </svg>`,
+          label: `${BILSEM_SHAPE_TR[sh]}${isOdd ? ' (Farklı)' : ''}`,
+          isOdd,
+          shapeName: BILSEM_SHAPE_TR[sh]
+        };
+      });
+
+      const oddCard = cards[oddIdx];
+      const shuffled = bilsemShuffle(cards);
+      const correctIndex = shuffled.findIndex(c => c.isOdd);
+
+      const ruleText = modeInside
+        ? (normalInside ? '5 kartta nokta şeklin İÇİNDE, sadece 1 kartta DIŞINDA' : '5 kartta nokta şeklin DIŞINDA, sadece 1 kartta İÇİNDE')
+        : (normalDir === 'right' ? '5 kartta ok SAĞA bakıyor, sadece 1 kartta SOLA bakıyor' : '5 kartta ok YUKARI bakıyor, sadece 1 kartta AŞAĞI bakıyor');
+
+      return {
+        family: 'oddOneVisual',
+        typeBadge: '🎯 Kuralı Bozanı Bul',
+        prompt: 'Şekiller farklı olsa da 5 tanesi aynı kurala uyuyor. Kuralı bozan (FARKLI olan) hangisidir?',
+        promptSvg: `<div style="padding:10px 14px;border-radius:12px;background:#fef3c7;border:2px solid #f59e0b;font-size:13px;color:#0f172a;font-weight:800;text-align:center;">🔎 İpucu: Dış şeklin ne olduğuna değil, içindeki <strong>${modeInside ? 'noktanın konumuna' : 'okun gösterdiği yöne'}</strong> dikkat et!</div>`,
+        options: shuffled,
+        correctIndex,
+        explanation: `${ruleText}! Bu yüzden ${oddCard.shapeName} kartı kuralı bozar ve doğru cevaptır.`
+      };
+    }
+
+    // 8. Sembol - Sayı Şifre Çözme (6 Şıklı)
     function genBilsemSymbolCipher() {
       const symbolPool = bilsemSample([
         { sym: '☀️', name: 'Güneş' },
@@ -16240,8 +16423,6 @@
       ], 4);
       const nums = bilsemSample([1, 2, 3, 4, 5, 6, 7, 8, 9], 4);
       const map = symbolPool.map((item, i) => ({ ...item, num: nums[i] }));
-      const orderIdx = [0, 1, 2, 3].map(() => Math.floor(Math.random() * 4));
-      // En az 3 farklı sembol kullan
       const seqIdx = bilsemShuffle([0, 1, 2, 3]);
       const seq = seqIdx.map(idx => map[idx]);
       const modeSymToNum = Math.random() < 0.55;
@@ -16249,32 +16430,38 @@
       const legendHtml = `
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;">
           ${map.map(m => `
-            <div style="background:#0f172a;border:1.5px solid #334155;border-radius:10px;padding:6px 4px;text-align:center;">
+            <div style="background:#f8fafc;border:2px solid #cbd5e1;border-radius:10px;padding:6px 4px;text-align:center;">
               <div style="font-size:22px;line-height:1.1;">${m.sym}</div>
-              <div style="font-size:14px;font-weight:900;color:#fde047;margin-top:2px;">= ${m.num}</div>
+              <div style="font-size:14px;font-weight:900;color:#0f172a;margin-top:2px;">= ${m.num}</div>
             </div>
           `).join('')}
         </div>`;
 
+      const permOrders = [
+        [1, 0, 2, 3],
+        [0, 2, 1, 3],
+        [0, 1, 3, 2],
+        [3, 2, 1, 0],
+        [1, 2, 3, 0],
+        [2, 0, 3, 1]
+      ];
+
       if (modeSymToNum) {
-        const correctCode = seq.map(s => s.num).join(' - ');
+        const correctCode = seq.map(s => s.num).join('-');
         const promptSvg = `${legendHtml}
-          <div style="background:rgba(244,63,94,0.12);border:2px solid #f43f5e;border-radius:12px;padding:10px;text-align:center;font-size:24px;font-weight:900;color:#fff;letter-spacing:2px;">
-            ${seq.map(s => s.sym).join('  ')} = <span style="color:#fde047;">?</span>
+          <div style="background:#fff1f2;border:2px solid #e11d48;border-radius:12px;padding:10px;text-align:center;font-size:24px;font-weight:900;color:#0f172a;letter-spacing:2px;">
+            ${seq.map(s => s.sym).join('  ')} = <span style="color:#e11d48;">?</span>
           </div>`;
 
-        const d1 = [seq[1].num, seq[0].num, seq[2].num, seq[3].num].join(' - ');
-        const d2 = [seq[0].num, seq[2].num, seq[1].num, seq[3].num].join(' - ');
-        const d3 = [seq[3].num, seq[2].num, seq[1].num, seq[0].num].join(' - ');
-        const textBox = txt => `<div style="font-size:18px;font-weight:900;color:#fff;padding:10px 4px;letter-spacing:1px;">${txt}</div>`;
+        const textBox = txt => `<div style="font-size:17px;font-weight:900;color:#0f172a;padding:12px 4px;letter-spacing:0.5px;">${txt}</div>`;
+        const decoys = permOrders.map(ord => {
+          const s = ord.map(i => seq[i].num).join('-');
+          return { key: s, html: textBox(s), label: s };
+        });
 
         const { options, correctIndex } = bilsemBuildOptions(
           { key: correctCode, html: textBox(correctCode), label: correctCode },
-          [
-            { key: d1, html: textBox(d1), label: d1 },
-            { key: d2, html: textBox(d2), label: d2 },
-            { key: d3, html: textBox(d3), label: d3 }
-          ]
+          decoys
         );
         return {
           family: 'symbolCipher',
@@ -16288,22 +16475,19 @@
       } else {
         const codeStr = seq.map(s => s.num).join(' - ');
         const promptSvg = `${legendHtml}
-          <div style="background:rgba(56,189,248,0.12);border:2px solid #38bdf8;border-radius:12px;padding:10px;text-align:center;font-size:22px;font-weight:900;color:#fde047;">
-            ${codeStr} = <span style="color:#fff;">?</span>
+          <div style="background:#eff6ff;border:2px solid #2563eb;border-radius:12px;padding:10px;text-align:center;font-size:22px;font-weight:900;color:#1e3a8a;">
+            ${codeStr} = <span style="color:#e11d48;">?</span>
           </div>`;
-        const symBox = arr => `<div style="font-size:22px;padding:8px 2px;letter-spacing:2px;">${arr.map(x => x.sym).join(' ')}</div>`;
+        const symBox = arr => `<div style="font-size:21px;padding:10px 2px;letter-spacing:1.5px;color:#0f172a;">${arr.map(x => x.sym).join(' ')}</div>`;
         const k0 = seq.map(s => s.sym).join('');
-        const v1 = [seq[1], seq[0], seq[2], seq[3]];
-        const v2 = [seq[0], seq[2], seq[1], seq[3]];
-        const v3 = [seq[3], seq[2], seq[1], seq[0]];
+        const decoys = permOrders.map(ord => {
+          const arr = ord.map(i => seq[i]);
+          return { key: arr.map(s => s.sym).join(''), html: symBox(arr), label: arr.map(s => s.name).join('-') };
+        });
 
         const { options, correctIndex } = bilsemBuildOptions(
           { key: k0, html: symBox(seq), label: seq.map(s => s.name).join('-') },
-          [
-            { key: v1.map(s => s.sym).join(''), html: symBox(v1), label: v1.map(s => s.name).join('-') },
-            { key: v2.map(s => s.sym).join(''), html: symBox(v2), label: v2.map(s => s.name).join('-') },
-            { key: v3.map(s => s.sym).join(''), html: symBox(v3), label: v3.map(s => s.name).join('-') }
-          ]
+          decoys
         );
         return {
           family: 'symbolCipher',
@@ -16317,7 +16501,7 @@
       }
     }
 
-    // 7. Terazi Denklem Mantığı (Q7 tarzı)
+    // 9. Terazi Denklem Mantığı (6 Şıklı)
     function genBilsemBalanceScale() {
       const sets = [
         { a: '🍓', aTr: 'Çilek', b: '🍎', bTr: 'Elma', c: '🍌', cTr: 'Muz' },
@@ -16325,29 +16509,29 @@
         { a: '🚗', aTr: 'Araba', b: '⚽', bTr: 'Top', c: '🚀', cTr: 'Roket' }
       ];
       const s = bilsemPick(sets);
-      const k = bilsemPick([2, 3]); // 1 A = k B
-      const m = bilsemPick([1, 2]); // 1 C = 1 A + m B
+      const k = bilsemPick([2, 3]);
+      const m = bilsemPick([1, 2]);
       const ans = k + m;
 
       const scaleRow = (leftIcons, rightIcons, highlight = false) => `
-        <div style="background:#0f172a;border:1.5px solid ${highlight ? '#f43f5e' : '#334155'};border-radius:12px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <div style="flex:1;text-align:center;font-size:20px;background:rgba(255,255,255,0.04);border-radius:8px;padding:4px;">${leftIcons}</div>
-          <div style="font-size:18px;font-weight:900;color:#fde047;">⚖️ =</div>
-          <div style="flex:1.4;text-align:center;font-size:20px;background:rgba(255,255,255,0.04);border-radius:8px;padding:4px;">${rightIcons}</div>
+        <div style="background:${highlight ? '#fff1f2' : '#f8fafc'};border:2px solid ${highlight ? '#e11d48' : '#cbd5e1'};border-radius:12px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="flex:1;text-align:center;font-size:20px;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:4px;">${leftIcons}</div>
+          <div style="font-size:17px;font-weight:900;color:#0f172a;">⚖️ =</div>
+          <div style="flex:1.4;text-align:center;font-size:20px;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:4px;">${rightIcons}</div>
         </div>`;
 
       const promptSvg = `
         <div style="display:flex;flex-direction:column;gap:6px;max-width:300px;margin:0 auto;">
           ${scaleRow(s.a, s.b.repeat(k))}
           ${scaleRow(s.c, s.a + ' ' + s.b.repeat(m))}
-          ${scaleRow(s.c, `<span style="color:#fde047;font-weight:900;">? tane ${s.b}</span>`, true)}
+          ${scaleRow(s.c, `<span style="color:#e11d48;font-weight:900;">? tane ${s.b}</span>`, true)}
         </div>`;
 
-      const candCounts = bilsemShuffle([ans - 1, ans + 1, ans + 2].filter(n => n >= 1));
-      if (candCounts.length < 3) candCounts.push(ans + 3);
+      const allCounts = [1, 2, 3, 4, 5, 6, 7].filter(n => n !== ans);
+      const candCounts = bilsemSample(allCounts, 5);
       const makeOpt = n => ({
         key: `n_${n}`,
-        html: `<div style="font-size:20px;line-height:1.25;">${s.b.repeat(n)}</div><div style="font-size:12px;color:#fde047;font-weight:900;margin-top:2px;">${n} adet ${s.bTr}</div>`,
+        html: `<div style="font-size:18px;line-height:1.25;">${s.b.repeat(n)}</div><div style="font-size:12px;color:#0f172a;font-weight:900;margin-top:2px;">${n} adet ${s.bTr}</div>`,
         label: `${n} ${s.bTr}`
       });
 
@@ -16367,38 +16551,39 @@
       };
     }
 
-    // 8. 4 Parçalı Simetrik Desen Tamamlama (Q8 tarzı)
+    // 10. 4 Parçalı Simetrik Desen Tamamlama (6 Şıklı)
     function genBilsemMissingQuadrant() {
-      const missingQ = Math.floor(Math.random() * 4); // 0:TL, 1:TR, 2:BL, 3:BR
-      const variant = Math.floor(Math.random() * 3); // farklı simetrik desen tipleri
-      const [cLine, cAccent] = bilsemSample(['#38bdf8', '#fde047', '#f43f5e', '#34d399'], 2);
+      const missingQ = Math.floor(Math.random() * 4);
+      const variant = Math.floor(Math.random() * 3);
+      const [cLine, cAccent] = bilsemSample(['#2563eb', '#e11d48', '#16a34a', '#9333ea'], 2);
 
-      // Merkez (50,50) etrafında tam simetrik desen çiz
-      const fullPattern = () => {
+      const fullPattern = (withDots = true) => {
         if (variant === 0) {
           return `
-            <line x1="10" y1="10" x2="90" y2="90" stroke="${cLine}" stroke-width="3.2"/>
-            <line x1="90" y1="10" x2="10" y2="90" stroke="${cLine}" stroke-width="3.2"/>
-            <circle cx="50" cy="50" r="26" fill="none" stroke="${cAccent}" stroke-width="3"/>
-            <circle cx="26" cy="26" r="4.5" fill="${cAccent}"/>
-            <circle cx="74" cy="26" r="4.5" fill="${cAccent}"/>
-            <circle cx="26" cy="74" r="4.5" fill="${cAccent}"/>
-            <circle cx="74" cy="74" r="4.5" fill="${cAccent}"/>`;
+            <line x1="10" y1="10" x2="90" y2="90" stroke="${cLine}" stroke-width="3.6"/>
+            <line x1="90" y1="10" x2="10" y2="90" stroke="${cLine}" stroke-width="3.6"/>
+            <circle cx="50" cy="50" r="26" fill="none" stroke="${cAccent}" stroke-width="3.2"/>
+            ${withDots ? `
+              <circle cx="25" cy="25" r="5" fill="${cAccent}" stroke="#0f172a" stroke-width="1.2"/>
+              <circle cx="75" cy="25" r="5" fill="${cAccent}" stroke="#0f172a" stroke-width="1.2"/>
+              <circle cx="25" cy="75" r="5" fill="${cAccent}" stroke="#0f172a" stroke-width="1.2"/>
+              <circle cx="75" cy="75" r="5" fill="${cAccent}" stroke="#0f172a" stroke-width="1.2"/>` : ''}`;
         }
         if (variant === 1) {
           return `
-            <polygon points="50,14 86,50 50,86 14,50" fill="none" stroke="${cLine}" stroke-width="3.2"/>
-            <line x1="10" y1="10" x2="90" y2="90" stroke="${cAccent}" stroke-width="2.6"/>
-            <line x1="90" y1="10" x2="10" y2="90" stroke="${cAccent}" stroke-width="2.6"/>
-            <rect x="33" y="33" width="34" height="34" fill="none" stroke="${cLine}" stroke-width="2.5"/>`;
+            <polygon points="50,14 86,50 50,86 14,50" fill="none" stroke="${cLine}" stroke-width="3.6"/>
+            <line x1="10" y1="10" x2="90" y2="90" stroke="${cAccent}" stroke-width="3"/>
+            <line x1="90" y1="10" x2="10" y2="90" stroke="${cAccent}" stroke-width="3"/>
+            ${withDots ? `<rect x="33" y="33" width="34" height="34" fill="none" stroke="${cLine}" stroke-width="2.8"/>` : ''}`;
         }
         return `
-          <circle cx="50" cy="50" r="32" fill="none" stroke="${cLine}" stroke-width="3.2"/>
-          <polygon points="50,24 76,50 50,76 24,50" fill="none" stroke="${cAccent}" stroke-width="3"/>
-          <circle cx="22" cy="22" r="5" fill="${cLine}"/>
-          <circle cx="78" cy="22" r="5" fill="${cLine}"/>
-          <circle cx="22" cy="78" r="5" fill="${cLine}"/>
-          <circle cx="78" cy="78" r="5" fill="${cLine}"/>`;
+          <circle cx="50" cy="50" r="32" fill="none" stroke="${cLine}" stroke-width="3.6"/>
+          <polygon points="50,24 76,50 50,76 24,50" fill="none" stroke="${cAccent}" stroke-width="3.2"/>
+          ${withDots ? `
+            <circle cx="22" cy="22" r="5" fill="${cLine}" stroke="#0f172a" stroke-width="1.2"/>
+            <circle cx="78" cy="22" r="5" fill="${cLine}" stroke="#0f172a" stroke-width="1.2"/>
+            <circle cx="22" cy="78" r="5" fill="${cLine}" stroke="#0f172a" stroke-width="1.2"/>
+            <circle cx="78" cy="78" r="5" fill="${cLine}" stroke="#0f172a" stroke-width="1.2"/>` : ''}`;
       };
 
       const qBoxes = [
@@ -16410,27 +16595,30 @@
       const mq = qBoxes[missingQ];
       const promptSvg = `
         <svg viewBox="0 0 100 100" style="width:165px;height:165px;display:block;margin:0 auto;">
-          <rect x="10" y="10" width="80" height="80" fill="#0f172a" stroke="#64748b" stroke-width="2.5"/>
-          ${fullPattern()}
+          <rect x="10" y="10" width="80" height="80" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+          ${fullPattern(true)}
           <line x1="50" y1="10" x2="50" y2="90" stroke="#94a3b8" stroke-width="1.5"/>
           <line x1="10" y1="50" x2="90" y2="50" stroke="#94a3b8" stroke-width="1.5"/>
-          <rect x="${mq.x}" y="${mq.y}" width="40" height="40" fill="#1e1b4b" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="4,3"/>
-          <text x="${mq.x + 20}" y="${mq.y + 27}" text-anchor="middle" fill="#fde047" font-size="22" font-weight="900">?</text>
+          <rect x="${mq.x}" y="${mq.y}" width="40" height="40" fill="#fff1f2" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="4,3"/>
+          <text x="${mq.x + 20}" y="${mq.y + 27}" text-anchor="middle" fill="#e11d48" font-size="22" font-weight="900">?</text>
         </svg>`;
 
-      // İlgili çeyrek görünümü + diğer 3 farklı çeyrek (her çeyreğin açısı farklıdır!)
-      const quadOptSvg = (qIdx, rotExtra = 0) => {
+      const quadOptSvg = (qIdx, withDots = true, rotExtra = 0) => {
         const qb = qBoxes[qIdx];
         return `
-          <svg viewBox="${qb.x} ${qb.y} 40 40" style="width:74px;height:74px;display:block;margin:0 auto;border-radius:10px;background:#0f172a;border:2px solid #334155;">
-            <g transform="rotate(${rotExtra} ${qb.x + 20} ${qb.y + 20})">${fullPattern()}</g>
+          <svg viewBox="${qb.x} ${qb.y} 40 40" style="width:70px;height:70px;display:block;margin:0 auto;border-radius:10px;background:#ffffff;border:2px solid #cbd5e1;">
+            <g transform="rotate(${rotExtra} ${qb.x + 20} ${qb.y + 20})">${fullPattern(withDots)}</g>
           </svg>`;
       };
 
       const wrongQuads = [0, 1, 2, 3].filter(q => q !== missingQ);
       const { options, correctIndex } = bilsemBuildOptions(
-        { key: `q_${missingQ}`, html: quadOptSvg(missingQ, 0), label: `${mq.name} parçası` },
-        wrongQuads.map(wq => ({ key: `q_${wq}`, html: quadOptSvg(wq, 0), label: `${qBoxes[wq].name} yönlü parça` }))
+        { key: `q_${missingQ}_full`, html: quadOptSvg(missingQ, true, 0), label: `${mq.name} parçası` },
+        [
+          ...wrongQuads.map(wq => ({ key: `q_${wq}_full`, html: quadOptSvg(wq, true, 0), label: `${qBoxes[wq].name} yönlü parça` })),
+          { key: `q_${missingQ}_nodot`, html: quadOptSvg(missingQ, false, 0), label: 'Eksik çizgili parça' },
+          { key: `q_${wrongQuads[0]}_nodot`, html: quadOptSvg(wrongQuads[0], false, 0), label: 'Farklı yön eksik parça' }
+        ]
       );
 
       return {
@@ -16440,11 +16628,11 @@
         promptSvg,
         options,
         correctIndex,
-        explanation: `Desen merkez noktaya göre tam simetriktir. Çizgilerin ve noktaların merkezden dışa doğru nasıl devam ettiğine baktığımızda ${mq.name} köşesindeki eğimi tamamlayan parça doğru olur.`
+        explanation: `Desen merkez noktaya göre tam simetriktir. Çizgilerin ve iç detayların merkezden dışa doğru nasıl devam ettiğine baktığımızda ${mq.name} köşesindeki eğimi ve ayrıntıyı tamamlayan parça doğru olur.`
       };
     }
 
-    // 9. 90° Saat Yönü / Saat Tersi Döndürme (Q10 / Q24 tarzı)
+    // 11. 90° Saat Yönü / Saat Tersi Döndürme (6 Şıklı)
     function genBilsemRotate90() {
       const dir = bilsemPick([90, -90]);
       const dirText = dir === 90 ? '90° ↻' : '90° ↺';
@@ -16453,20 +16641,20 @@
       const startAngle = bilsemPick([0, 90, 180, 270]);
       const [c1, c2] = bilsemSample(BILSEM_PALETTE, 2);
 
-      const drawRotShape = (type, angle, col, size = 76) => {
+      const drawRotShape = (type, angle, col, size = 70) => {
         let body = '';
         if (type === 'arrow') {
-          body = `<line x1="50" y1="74" x2="50" y2="28" stroke="${col}" stroke-width="7" stroke-linecap="round"/><polygon points="50,18 34,38 66,38" fill="${col}"/>`;
+          body = `<line x1="50" y1="74" x2="50" y2="28" stroke="${col}" stroke-width="7.5" stroke-linecap="round"/><polygon points="50,17 34,38 66,38" fill="${col}" stroke="#0f172a" stroke-width="1.8"/>`;
         } else if (type === 'flag') {
-          body = `<line x1="34" y1="80" x2="34" y2="22" stroke="#e2e8f0" stroke-width="5.5" stroke-linecap="round"/><polygon points="36,23 76,37 36,51" fill="${col}"/>`;
+          body = `<line x1="34" y1="80" x2="34" y2="22" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round"/><polygon points="36,23 76,37 36,51" fill="${col}" stroke="#0f172a" stroke-width="2"/>`;
         } else if (type === 'lshape') {
-          body = `<path d="M34 24 L34 72 L70 72" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="24" r="6" fill="#fde047"/>`;
+          body = `<path d="M34 24 L34 72 L70 72" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="24" r="6.5" fill="#fde047" stroke="#0f172a" stroke-width="2"/>`;
         } else {
-          body = `<polygon points="50,18 66,52 34,52" fill="${col}"/><rect x="42" y="52" width="16" height="24" rx="3" fill="#e2e8f0"/><polygon points="34,52 24,70 42,66" fill="#f43f5e"/><polygon points="66,52 76,70 58,66" fill="#f43f5e"/>`;
+          body = `<polygon points="50,18 66,52 34,52" fill="${col}" stroke="#0f172a" stroke-width="2"/><rect x="42" y="52" width="16" height="24" rx="3" fill="#cbd5e1" stroke="#0f172a" stroke-width="2"/><polygon points="34,52 24,70 42,66" fill="#e11d48" stroke="#0f172a" stroke-width="1.8"/><polygon points="66,52 76,70 58,66" fill="#e11d48" stroke="#0f172a" stroke-width="1.8"/>`;
         }
         return `
           <svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px;display:block;margin:0 auto;">
-            <rect x="6" y="6" width="88" height="88" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
+            <rect x="4" y="4" width="92" height="92" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
             <g transform="rotate(${angle} 50 50)">${body}</g>
           </svg>`;
       };
@@ -16478,20 +16666,21 @@
       const promptSvg = `
         <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
           <div style="display:flex;align-items:center;gap:8px;">
-            ${drawRotShape('arrow', exAngle, c1, 64)}
-            <div style="background:#1e293b;border:1.5px solid #38bdf8;color:#fde047;font-size:12px;font-weight:900;padding:4px 8px;border-radius:999px;">➔ ${dirText}</div>
-            ${drawRotShape('arrow', exRes, c1, 64)}
+            ${drawRotShape('arrow', exAngle, c1, 60)}
+            <div style="background:#eff6ff;border:2px solid #2563eb;color:#1e3a8a;font-size:12px;font-weight:900;padding:4px 8px;border-radius:999px;">➔ ${dirText}</div>
+            ${drawRotShape('arrow', exRes, c1, 60)}
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
-            ${drawRotShape(shape, startAngle, c2, 64)}
-            <div style="background:#1e293b;border:1.5px solid #f43f5e;color:#fde047;font-size:12px;font-weight:900;padding:4px 8px;border-radius:999px;">➔ ${dirText}</div>
-            <div style="width:64px;height:64px;border-radius:12px;background:rgba(244,63,94,0.12);border:2.5px dashed #f43f5e;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fde047;">?</div>
+            ${drawRotShape(shape, startAngle, c2, 60)}
+            <div style="background:#fff1f2;border:2px solid #e11d48;color:#be123c;font-size:12px;font-weight:900;padding:4px 8px;border-radius:999px;">➔ ${dirText}</div>
+            <div style="width:60px;height:60px;border-radius:12px;background:#fff1f2;border:2.8px dashed #e11d48;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#e11d48;">?</div>
           </div>
         </div>`;
 
+      const decoyAngles = [0, 90, 180, 270, 45, 135].filter(a => a !== ansAngle);
       const { options, correctIndex } = bilsemBuildOptions(
         { key: `ang_${ansAngle}`, html: drawRotShape(shape, ansAngle, c2), label: `${ansAngle}° dönüş` },
-        [0, 90, 180, 270].filter(a => a !== ansAngle).map(a => ({ key: `ang_${a}`, html: drawRotShape(shape, a, c2), label: `${a}° dönüş` }))
+        decoyAngles.map(a => ({ key: `ang_${a}`, html: drawRotShape(shape, a, c2), label: `${a}° dönüş` }))
       );
 
       return {
@@ -16505,65 +16694,77 @@
       };
     }
 
-    // 10. Şekil Toplama / Çizgi Birleştirme (Q11 & Q18 tarzı)
+    // 12. Şekil Toplama / Çizgi Birleştirme (6 Şıklı)
     function genBilsemLineOverlay() {
       const combos = [
         {
           desc: 'sol-sağ köşegenleri',
-          p1: '<line x1="20" y1="20" x2="80" y2="80" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>',
-          p2: '<line x1="80" y1="20" x2="20" y2="80" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>',
-          d1: '<line x1="50" y1="18" x2="50" y2="82" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/><line x1="18" y1="50" x2="82" y2="50" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>',
-          d2: '<line x1="20" y1="20" x2="80" y2="80" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/><line x1="18" y1="50" x2="82" y2="50" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>',
-          d3: '<rect x="24" y="24" width="52" height="52" fill="none" stroke="#34d399" stroke-width="5"/>'
+          p1: '<line x1="20" y1="20" x2="80" y2="80" stroke="#2563eb" stroke-width="5.5" stroke-linecap="round"/>',
+          p2: '<line x1="80" y1="20" x2="20" y2="80" stroke="#e11d48" stroke-width="5.5" stroke-linecap="round"/>',
+          decoys: [
+            '<line x1="50" y1="18" x2="50" y2="82" stroke="#2563eb" stroke-width="5.5" stroke-linecap="round"/><line x1="18" y1="50" x2="82" y2="50" stroke="#e11d48" stroke-width="5.5" stroke-linecap="round"/>',
+            '<line x1="20" y1="20" x2="80" y2="80" stroke="#2563eb" stroke-width="5.5" stroke-linecap="round"/><line x1="18" y1="50" x2="82" y2="50" stroke="#e11d48" stroke-width="5.5" stroke-linecap="round"/>',
+            '<rect x="24" y="24" width="52" height="52" fill="none" stroke="#16a34a" stroke-width="5"/>',
+            '<line x1="80" y1="20" x2="20" y2="80" stroke="#e11d48" stroke-width="5.5" stroke-linecap="round"/><line x1="50" y1="18" x2="50" y2="82" stroke="#2563eb" stroke-width="5.5" stroke-linecap="round"/>',
+            '<polygon points="50,20 80,76 20,76" fill="none" stroke="#9333ea" stroke-width="5" stroke-linejoin="round"/>'
+          ]
         },
         {
           desc: 'dikey ve yatay çizgileri',
-          p1: '<line x1="50" y1="18" x2="50" y2="82" stroke="#38bdf8" stroke-width="5.5" stroke-linecap="round"/>',
-          p2: '<line x1="18" y1="50" x2="82" y2="50" stroke="#fde047" stroke-width="5.5" stroke-linecap="round"/>',
-          d1: '<line x1="20" y1="20" x2="80" y2="80" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/><line x1="80" y1="20" x2="20" y2="80" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>',
-          d2: '<line x1="50" y1="18" x2="50" y2="82" stroke="#38bdf8" stroke-width="5.5" stroke-linecap="round"/><line x1="20" y1="20" x2="80" y2="80" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>',
-          d3: '<line x1="24" y1="24" x2="76" y2="24" stroke="#34d399" stroke-width="5.5" stroke-linecap="round"/><line x1="24" y1="76" x2="76" y2="76" stroke="#34d399" stroke-width="5.5" stroke-linecap="round"/>'
+          p1: '<line x1="50" y1="18" x2="50" y2="82" stroke="#2563eb" stroke-width="5.5" stroke-linecap="round"/>',
+          p2: '<line x1="18" y1="50" x2="82" y2="50" stroke="#e11d48" stroke-width="5.5" stroke-linecap="round"/>',
+          decoys: [
+            '<line x1="20" y1="20" x2="80" y2="80" stroke="#2563eb" stroke-width="5.5" stroke-linecap="round"/><line x1="80" y1="20" x2="20" y2="80" stroke="#e11d48" stroke-width="5.5" stroke-linecap="round"/>',
+            '<line x1="50" y1="18" x2="50" y2="82" stroke="#2563eb" stroke-width="5.5" stroke-linecap="round"/><line x1="20" y1="20" x2="80" y2="80" stroke="#e11d48" stroke-width="5.5" stroke-linecap="round"/>',
+            '<line x1="24" y1="24" x2="76" y2="24" stroke="#16a34a" stroke-width="5.5" stroke-linecap="round"/><line x1="24" y1="76" x2="76" y2="76" stroke="#16a34a" stroke-width="5.5" stroke-linecap="round"/>',
+            '<line x1="24" y1="24" x2="24" y2="76" stroke="#2563eb" stroke-width="5.5" stroke-linecap="round"/><line x1="76" y1="24" x2="76" y2="76" stroke="#e11d48" stroke-width="5.5" stroke-linecap="round"/>',
+            '<circle cx="50" cy="50" r="26" fill="none" stroke="#d97706" stroke-width="5"/>'
+          ]
         },
         {
           desc: 'iki yarım L köşesini',
-          p1: '<polyline points="74,24 24,24 24,74" fill="none" stroke="#38bdf8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>',
-          p2: '<polyline points="24,74 74,74 74,24" fill="none" stroke="#fde047" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>',
-          d1: '<polyline points="74,24 24,24 24,74" fill="none" stroke="#38bdf8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="24" y1="24" x2="74" y2="74" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>',
-          d2: '<line x1="50" y1="18" x2="50" y2="82" stroke="#38bdf8" stroke-width="5.5" stroke-linecap="round"/><line x1="18" y1="50" x2="82" y2="50" stroke="#fde047" stroke-width="5.5" stroke-linecap="round"/>',
-          d3: '<polygon points="50,20 80,76 20,76" fill="none" stroke="#f43f5e" stroke-width="5" stroke-linejoin="round"/>'
+          p1: '<polyline points="74,24 24,24 24,74" fill="none" stroke="#2563eb" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>',
+          p2: '<polyline points="24,74 74,74 74,24" fill="none" stroke="#e11d48" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>',
+          decoys: [
+            '<polyline points="74,24 24,24 24,74" fill="none" stroke="#2563eb" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="24" y1="24" x2="74" y2="74" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/>',
+            '<line x1="50" y1="18" x2="50" y2="82" stroke="#2563eb" stroke-width="5.5" stroke-linecap="round"/><line x1="18" y1="50" x2="82" y2="50" stroke="#e11d48" stroke-width="5.5" stroke-linecap="round"/>',
+            '<polygon points="50,20 80,76 20,76" fill="none" stroke="#9333ea" stroke-width="5" stroke-linejoin="round"/>',
+            '<polyline points="24,24 74,24 74,74" fill="none" stroke="#2563eb" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="24" y1="74" x2="74" y2="24" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/>',
+            '<circle cx="50" cy="50" r="28" fill="none" stroke="#16a34a" stroke-width="5"/>'
+          ]
         },
         {
           desc: 'yukarı ve aşağı üçgenleri',
-          p1: '<polygon points="50,20 78,68 22,68" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linejoin="round"/>',
-          p2: '<polygon points="50,80 78,32 22,32" fill="none" stroke="#fde047" stroke-width="4.5" stroke-linejoin="round"/>',
-          d1: '<rect x="24" y="24" width="52" height="52" fill="none" stroke="#38bdf8" stroke-width="4.5"/><line x1="24" y1="24" x2="76" y2="76" stroke="#fde047" stroke-width="4.5"/>',
-          d2: '<polygon points="50,20 78,68 22,68" fill="none" stroke="#38bdf8" stroke-width="4.5"/><line x1="50" y1="20" x2="50" y2="80" stroke="#fde047" stroke-width="4.5"/>',
-          d3: '<circle cx="50" cy="50" r="28" fill="none" stroke="#34d399" stroke-width="4.5"/><line x1="22" y1="50" x2="78" y2="50" stroke="#fde047" stroke-width="4.5"/>'
+          p1: '<polygon points="50,20 78,68 22,68" fill="none" stroke="#2563eb" stroke-width="4.8" stroke-linejoin="round"/>',
+          p2: '<polygon points="50,80 78,32 22,32" fill="none" stroke="#e11d48" stroke-width="4.8" stroke-linejoin="round"/>',
+          decoys: [
+            '<rect x="24" y="24" width="52" height="52" fill="none" stroke="#2563eb" stroke-width="4.8"/><line x1="24" y1="24" x2="76" y2="76" stroke="#e11d48" stroke-width="4.8"/>',
+            '<polygon points="50,20 78,68 22,68" fill="none" stroke="#2563eb" stroke-width="4.8"/><line x1="50" y1="20" x2="50" y2="80" stroke="#e11d48" stroke-width="4.8"/>',
+            '<circle cx="50" cy="50" r="28" fill="none" stroke="#16a34a" stroke-width="4.8"/><line x1="22" y1="50" x2="78" y2="50" stroke="#e11d48" stroke-width="4.8"/>',
+            '<polygon points="50,80 78,32 22,32" fill="none" stroke="#e11d48" stroke-width="4.8"/><line x1="50" y1="20" x2="50" y2="80" stroke="#2563eb" stroke-width="4.8"/>',
+            '<polygon points="50,18 82,50 50,82 18,50" fill="none" stroke="#9333ea" stroke-width="4.8" stroke-linejoin="round"/>'
+          ]
         }
       ];
       const item = bilsemPick(combos);
-      const wrapBox = (inner, size = 76) => `
+      const wrapBox = (inner, size = 70) => `
         <svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px;display:block;margin:0 auto;">
-          <rect x="6" y="6" width="88" height="88" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
+          <rect x="4" y="4" width="92" height="92" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
           ${inner}
         </svg>`;
 
       const promptSvg = `
         <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
-          ${wrapBox(item.p1, 70)}
-          <span style="font-size:26px;font-weight:900;color:#34d399;">+</span>
-          ${wrapBox(item.p2, 70)}
-          <span style="font-size:26px;font-weight:900;color:#fde047;">=</span>
-          <div style="width:70px;height:70px;border-radius:12px;background:rgba(244,63,94,0.12);border:2.5px dashed #f43f5e;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#fde047;">?</div>
+          ${wrapBox(item.p1, 66)}
+          <span style="font-size:26px;font-weight:900;color:#16a34a;">+</span>
+          ${wrapBox(item.p2, 66)}
+          <span style="font-size:26px;font-weight:900;color:#0f172a;">=</span>
+          <div style="width:66px;height:66px;border-radius:12px;background:#fff1f2;border:2.8px dashed #e11d48;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#e11d48;">?</div>
         </div>`;
 
       const { options, correctIndex } = bilsemBuildOptions(
         { key: 'merged', html: wrapBox(item.p1 + item.p2), label: 'Birleşmiş şekil' },
-        [
-          { key: 'd1', html: wrapBox(item.d1), label: 'Farklı çizgiler 1' },
-          { key: 'd2', html: wrapBox(item.d2), label: 'Farklı çizgiler 2' },
-          { key: 'd3', html: wrapBox(item.d3), label: 'Farklı çizgiler 3' }
-        ]
+        item.decoys.map((dSvg, idx) => ({ key: `d_${idx}`, html: wrapBox(dSvg), label: `Farklı çizim ${idx + 1}` }))
       );
 
       return {
@@ -16573,13 +16774,87 @@
         promptSvg,
         options,
         correctIndex,
-        explanation: `Soldaki mavi çizgiler ile ortadaki sarı çizgileri hiç değiştirmeden aynı kutuda üst üste birleştiririz; ikisinin de tüm çizgileri bir arada görünür.`
+        explanation: `Soldaki mavi çizgiler ile ortadaki kırmızı çizgileri hiç değiştirmeden aynı kutuda üst üste birleştiririz; ikisinin de tüm çizgileri bir arada görünür.`
       };
     }
 
-    // 11. 3D Birim Küp Sayma (Q20 tarzı)
+    // 13. Şekil Çıkarma (Büyük Şekil − Parça = ?)
+    function genBilsemShapeSubtract() {
+      const puzzles = [
+        {
+          desc: 'Kareden içindeki artıyı çıkarınca sadece kare kalır',
+          full: '<rect x="22" y="22" width="56" height="56" fill="none" stroke="#0f172a" stroke-width="4.5"/><line x1="50" y1="22" x2="50" y2="78" stroke="#2563eb" stroke-width="4.2"/><line x1="22" y1="50" x2="78" y2="50" stroke="#2563eb" stroke-width="4.2"/>',
+          sub: '<line x1="50" y1="22" x2="50" y2="78" stroke="#e11d48" stroke-width="4.5"/><line x1="22" y1="50" x2="78" y2="50" stroke="#e11d48" stroke-width="4.5"/>',
+          ans: '<rect x="22" y="22" width="56" height="56" fill="none" stroke="#0f172a" stroke-width="4.8"/>',
+          decoys: [
+            '<rect x="22" y="22" width="56" height="56" fill="none" stroke="#0f172a" stroke-width="4.5"/><line x1="50" y1="22" x2="50" y2="78" stroke="#0f172a" stroke-width="4.2"/>',
+            '<rect x="22" y="22" width="56" height="56" fill="none" stroke="#0f172a" stroke-width="4.5"/><line x1="22" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="4.2"/>',
+            '<line x1="50" y1="22" x2="50" y2="78" stroke="#0f172a" stroke-width="4.5"/><line x1="22" y1="50" x2="78" y2="50" stroke="#0f172a" stroke-width="4.5"/>',
+            '<rect x="22" y="22" width="56" height="56" fill="none" stroke="#0f172a" stroke-width="4.5"/><line x1="22" y1="22" x2="78" y2="78" stroke="#0f172a" stroke-width="4.2"/>',
+            '<circle cx="50" cy="50" r="28" fill="none" stroke="#0f172a" stroke-width="4.8"/>'
+          ]
+        },
+        {
+          desc: 'Daire ve kareden kareyi çıkarınca sadece daire kalır',
+          full: '<circle cx="50" cy="50" r="30" fill="none" stroke="#0f172a" stroke-width="4.5"/><rect x="33" y="33" width="34" height="34" fill="none" stroke="#2563eb" stroke-width="4.2"/>',
+          sub: '<rect x="33" y="33" width="34" height="34" fill="none" stroke="#e11d48" stroke-width="4.5"/>',
+          ans: '<circle cx="50" cy="50" r="30" fill="none" stroke="#0f172a" stroke-width="4.8"/>',
+          decoys: [
+            '<rect x="33" y="33" width="34" height="34" fill="none" stroke="#0f172a" stroke-width="4.8"/>',
+            '<circle cx="50" cy="50" r="30" fill="none" stroke="#0f172a" stroke-width="4.5"/><circle cx="50" cy="50" r="11" fill="#0f172a"/>',
+            '<circle cx="50" cy="50" r="30" fill="none" stroke="#0f172a" stroke-width="4.5"/><line x1="20" y1="50" x2="80" y2="50" stroke="#0f172a" stroke-width="4.2"/>',
+            '<polygon points="50,20 80,76 20,76" fill="none" stroke="#0f172a" stroke-width="4.8"/>',
+            '<circle cx="50" cy="50" r="30" fill="none" stroke="#0f172a" stroke-width="4.5"/><rect x="33" y="33" width="34" height="34" fill="none" stroke="#0f172a" stroke-width="4.2"/>'
+          ]
+        },
+        {
+          desc: 'Çarpı ve artıdan çarpıyı çıkarınca sadece artı kalır',
+          full: '<line x1="22" y1="22" x2="78" y2="78" stroke="#2563eb" stroke-width="4.8" stroke-linecap="round"/><line x1="78" y1="22" x2="22" y2="78" stroke="#2563eb" stroke-width="4.8" stroke-linecap="round"/><line x1="50" y1="18" x2="50" y2="82" stroke="#0f172a" stroke-width="4.8" stroke-linecap="round"/><line x1="18" y1="50" x2="82" y2="50" stroke="#0f172a" stroke-width="4.8" stroke-linecap="round"/>',
+          sub: '<line x1="22" y1="22" x2="78" y2="78" stroke="#e11d48" stroke-width="4.8" stroke-linecap="round"/><line x1="78" y1="22" x2="22" y2="78" stroke="#e11d48" stroke-width="4.8" stroke-linecap="round"/>',
+          ans: '<line x1="50" y1="18" x2="50" y2="82" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/><line x1="18" y1="50" x2="82" y2="50" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>',
+          decoys: [
+            '<line x1="22" y1="22" x2="78" y2="78" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/><line x1="78" y1="22" x2="22" y2="78" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>',
+            '<line x1="50" y1="18" x2="50" y2="82" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>',
+            '<line x1="18" y1="50" x2="82" y2="50" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>',
+            '<line x1="50" y1="18" x2="50" y2="82" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/><line x1="22" y1="22" x2="78" y2="78" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>',
+            '<rect x="24" y="24" width="52" height="52" fill="none" stroke="#0f172a" stroke-width="4.8"/>'
+          ]
+        }
+      ];
+      const item = bilsemPick(puzzles);
+      const wrapBox = (inner, size = 70) => `
+        <svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px;display:block;margin:0 auto;">
+          <rect x="4" y="4" width="92" height="92" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+          ${inner}
+        </svg>`;
+
+      const promptSvg = `
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
+          ${wrapBox(item.full, 66)}
+          <span style="font-size:28px;font-weight:900;color:#e11d48;">−</span>
+          ${wrapBox(item.sub, 66)}
+          <span style="font-size:26px;font-weight:900;color:#0f172a;">=</span>
+          <div style="width:66px;height:66px;border-radius:12px;background:#fff1f2;border:2.8px dashed #e11d48;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#e11d48;">?</div>
+        </div>`;
+
+      const { options, correctIndex } = bilsemBuildOptions(
+        { key: 'ans', html: wrapBox(item.ans), label: 'Kalan şekil' },
+        item.decoys.map((dSvg, idx) => ({ key: `dec_${idx}`, html: wrapBox(dSvg), label: `Yanlış parça ${idx + 1}` }))
+      );
+
+      return {
+        family: 'shapeSubtract',
+        typeBadge: '➖ Şekil Çıkarma',
+        prompt: 'İlk şekilden ortadaki çizgileri çıkarıp silersek geriye hangi şekil kalır?',
+        promptSvg,
+        options,
+        correctIndex,
+        explanation: `Soldaki bütün şeklin içinden ortadaki kırmızı çizgileri sildiğimizi düşünelim: ${item.desc}.`
+      };
+    }
+
+    // 14. 3D Birim Küp Sayma (Beyaz Kağıt + 6 Şık)
     function genBilsemCubeCount3D() {
-      // Arkadan öne doğru azalan yükseklik matrisleri (görünüm net ve belirsizliği sıfır!)
       const layouts = [
         [[2, 1], [1, 1]],
         [[3, 1], [1, 1]],
@@ -16611,12 +16886,11 @@
         const leftPts = `${cx - dx},${cy - dz + dy} ${cx},${cy - dz + 2 * dy} ${cx},${cy + 2 * dy} ${cx - dx},${cy + dy}`;
         const rightPts = `${cx},${cy - dz + 2 * dy} ${cx + dx},${cy - dz + dy} ${cx + dx},${cy + dy} ${cx},${cy + 2 * dy}`;
         return `
-          <polygon points="${leftPts}" fill="#0284c7" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>
-          <polygon points="${rightPts}" fill="#0369a1" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>
-          <polygon points="${topPts}" fill="#38bdf8" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>`;
+          <polygon points="${leftPts}" fill="#3b82f6" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="${rightPts}" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="${topPts}" fill="#93c5fd" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>`;
       };
 
-      // Painter's algorithm: arkadan öne (r + c artan sırada), alttan üste (z artan sırada)
       const cubesSvg = [];
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -16629,12 +16903,14 @@
 
       const promptSvg = `
         <svg viewBox="0 0 230 165" style="width:100%;max-width:230px;height:auto;display:block;margin:0 auto;">
-          <rect x="6" y="4" width="218" height="157" rx="16" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
+          <rect x="6" y="4" width="218" height="157" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
           ${cubesSvg.join('')}
         </svg>`;
 
-      const decoys = bilsemShuffle([totalCubes - 2, totalCubes - 1, totalCubes + 1, totalCubes + 2].filter(n => n >= 3)).slice(0, 3);
-      const numCard = n => `<div style="font-size:24px;font-weight:900;color:#fff;padding:10px 4px;">${n} Küp</div>`;
+      const candidateNums = [totalCubes - 3, totalCubes - 2, totalCubes - 1, totalCubes + 1, totalCubes + 2, totalCubes + 3, totalCubes + 4]
+        .filter(n => n >= 3 && n !== totalCubes);
+      const decoys = bilsemSample(candidateNums, 5);
+      const numCard = n => `<div style="font-size:22px;font-weight:900;color:#0f172a;padding:12px 4px;">${n} Küp</div>`;
 
       const { options, correctIndex } = bilsemBuildOptions(
         { key: `c_${totalCubes}`, html: numCard(totalCubes), label: `${totalCubes} küp` },
@@ -16642,11 +16918,7 @@
       );
 
       const colBreakdown = [];
-      grid.forEach((rowArr, rIdx) => {
-        rowArr.forEach((h, cIdx) => {
-          if (h > 0) colBreakdown.push(h);
-        });
-      });
+      grid.forEach(rowArr => rowArr.forEach(h => { if (h > 0) colBreakdown.push(h); }));
 
       return {
         family: 'cubeCount3D',
@@ -16659,7 +16931,91 @@
       };
     }
 
-    // 12. Harita / Izgara Üzerinde Yön Kodlama (Q23 tarzı)
+    // 15. 3D Yapının Üstten (Kuşbakışı) Görünümü
+    function genBilsemTopView3D() {
+      const masks = [
+        [[1, 1, 0], [1, 0, 0]],
+        [[1, 1, 1], [1, 0, 0]],
+        [[1, 1, 1], [0, 0, 1]],
+        [[1, 1, 0], [0, 1, 1]],
+        [[1, 0, 1], [1, 1, 0]],
+        [[0, 1, 1], [1, 1, 0]],
+        [[1, 1, 0], [1, 1, 1]],
+        [[0, 1, 0], [1, 1, 1]]
+      ];
+      const idxCorrect = Math.floor(Math.random() * masks.length);
+      const baseMask = masks[idxCorrect];
+      // Bazı karelere yükseklik (2 kat) ekleyelim ama üstten görünümü aynı kalsın
+      const heightGrid = baseMask.map((row, r) => row.map((v, c) => (v === 1 ? (r === 0 && c === 1 ? 2 : 1) : 0)));
+
+      const dx = 22;
+      const dy = 12;
+      const dz = 22;
+      const ox = 115;
+      const oy = 104;
+      const drawCube = (gx, gy, gz) => {
+        const cx = ox + (gx - gy) * dx;
+        const cy = oy + (gx + gy) * dy - gz * dz;
+        const topPts = `${cx},${cy - dz} ${cx + dx},${cy - dz + dy} ${cx},${cy - dz + 2 * dy} ${cx - dx},${cy - dz + dy}`;
+        const leftPts = `${cx - dx},${cy - dz + dy} ${cx},${cy - dz + 2 * dy} ${cx},${cy + 2 * dy} ${cx - dx},${cy + dy}`;
+        const rightPts = `${cx},${cy - dz + 2 * dy} ${cx + dx},${cy - dz + dy} ${cx + dx},${cy + dy} ${cx},${cy + 2 * dy}`;
+        return `
+          <polygon points="${leftPts}" fill="#16a34a" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="${rightPts}" fill="#15803d" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <polygon points="${topPts}" fill="#86efac" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>`;
+      };
+
+      const cubesSvg = [];
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 3; c++) {
+          for (let z = 0; z < heightGrid[r][c]; z++) {
+            cubesSvg.push(drawCube(c, r, z));
+          }
+        }
+      }
+
+      const promptSvg = `
+        <svg viewBox="0 0 230 155" style="width:100%;max-width:230px;height:auto;display:block;margin:0 auto;">
+          <rect x="6" y="4" width="218" height="147" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+          <text x="115" y="23" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">⬇️ KUŞBAKIŞI (ÜSTTEN BAK)</text>
+          ${cubesSvg.join('')}
+        </svg>`;
+
+      const renderTopGrid = (m) => {
+        const cells = [];
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 3; c++) {
+            const x = 14 + c * 25;
+            const y = 26 + r * 25;
+            cells.push(`<rect x="${x}" y="${y}" width="22" height="22" rx="4" fill="${m[r][c] ? '#16a34a' : '#f1f5f9'}" stroke="#0f172a" stroke-width="2"/>`);
+          }
+        }
+        return `
+          <svg viewBox="0 0 100 100" style="width:72px;height:72px;display:block;margin:0 auto;">
+            <rect x="4" y="4" width="92" height="92" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+            ${cells.join('')}
+          </svg>`;
+      };
+
+      const maskKey = m => m.map(r => r.join('')).join('_');
+      const otherMasks = bilsemShuffle(masks.filter((_, i) => i !== idxCorrect)).slice(0, 5);
+      const { options, correctIndex } = bilsemBuildOptions(
+        { key: maskKey(baseMask), html: renderTopGrid(baseMask), label: 'Doğru üst görünüm' },
+        otherMasks.map((m, i) => ({ key: maskKey(m), html: renderTopGrid(m), label: `Farklı görünüm ${i + 1}` }))
+      );
+
+      return {
+        family: 'topView3D',
+        typeBadge: '🦅 Üstten Görünüm',
+        prompt: 'Bu küp yapısına TAM TEPEDEN (kuşbakışı) bakarsak hangi kareler yeşil görünür?',
+        promptSvg,
+        options,
+        correctIndex,
+        explanation: `Üstten bakıldığında sadece küplerin kapladığı taban kareleri görünür (üst üste 2 küp olsa bile tek yeşil kare görünür). Ön ve arka sıradaki dolu karelere göre doğru ızgarayı seçeriz.`
+      };
+    }
+
+    // 16. Harita / Izgara Üzerinde Yön Kodlama (6 Şıklı)
     function genBilsemGridPath() {
       const size = 3;
       const icons = bilsemSample(['🍓', '🍄', '🌸', '🧀', '🍏', '⭐', '🦋', '🚀', '🎈'], 9);
@@ -16695,20 +17051,20 @@
           ${icons.map((ic, idx) => {
             const isStart = idx === sr * size + sc;
             return `
-              <div style="position:relative;width:56px;height:56px;border-radius:10px;background:${isStart ? 'rgba(16,185,129,0.22)' : '#0f172a'};border:2px solid ${isStart ? '#10b981' : '#334155'};display:flex;align-items:center;justify-content:center;font-size:26px;">
+              <div style="position:relative;width:56px;height:56px;border-radius:10px;background:${isStart ? '#dcfce7' : '#f8fafc'};border:2px solid ${isStart ? '#16a34a' : '#cbd5e1'};display:flex;align-items:center;justify-content:center;font-size:26px;">
                 ${ic}
-                ${isStart ? `<span style="position:absolute;top:-7px;left:50%;transform:translateX(-50%);background:#10b981;color:#0f172a;font-size:8px;font-weight:900;padding:1px 5px;border-radius:4px;">BAŞLA</span>` : ''}
+                ${isStart ? `<span style="position:absolute;top:-7px;left:50%;transform:translateX(-50%);background:#16a34a;color:#ffffff;font-size:8px;font-weight:900;padding:1px 5px;border-radius:4px;">BAŞLA</span>` : ''}
               </div>`;
           }).join('')}
         </div>`;
 
       const arrowsBar = `
-        <div style="background:rgba(244,63,94,0.12);border:2px solid #f43f5e;border-radius:12px;padding:8px 12px;text-align:center;font-size:22px;font-weight:900;color:#fde047;">
-          ${steps.map(s => s.arrow).join(' ')} = ?
+        <div style="background:#fff1f2;border:2px solid #e11d48;border-radius:12px;padding:8px 12px;text-align:center;font-size:22px;font-weight:900;color:#0f172a;">
+          ${steps.map(s => s.arrow).join(' ')} = <span style="color:#e11d48;">?</span>
         </div>`;
 
-      const otherEmojis = bilsemSample(icons.filter(e => e !== targetEmoji), 3);
-      const emojiCard = e => `<div style="font-size:32px;padding:6px;">${e}</div>`;
+      const otherEmojis = bilsemSample(icons.filter(e => e !== targetEmoji), 5);
+      const emojiCard = e => `<div style="font-size:32px;padding:8px;">${e}</div>`;
 
       const { options, correctIndex } = bilsemBuildOptions(
         { key: targetEmoji, html: emojiCard(targetEmoji), label: targetEmoji },
@@ -16726,30 +17082,30 @@
       };
     }
 
-    // 13. Sıralama & Podyum Mantığı (Q14 tarzı)
+    // 17. Sıralama & Podyum Mantığı (6 Kişilik, 6 Şıklı)
     function genBilsemPodiumOrder() {
-      const names = bilsemSample(['Bartu', 'Yamaç', 'Asya', 'Kuzey', 'Ece', 'Can', 'Selin', 'Mert'], 5);
-      const missingStep = bilsemPick([1, 2, 3, 4]); // 0-indexed (2., 3., 4. veya 5. basamak)
-      const colors = ['#f59e0b', '#38bdf8', '#10b981', '#a855f7', '#ec4899'];
+      const names = bilsemSample(['Bartu', 'Yamaç', 'Asya', 'Kuzey', 'Ece', 'Can', 'Selin', 'Mert'], 6);
+      const missingStep = bilsemPick([1, 2, 3, 4, 5]);
+      const colors = ['#f59e0b', '#38bdf8', '#4ade80', '#c084fc', '#f472b6', '#2dd4bf'];
 
       const cluesHtml = `
         <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:10px;">
-          ${[0, 1, 2, 3].map(i => `
-            <span style="background:#0f172a;border:1.5px solid #475569;color:#e2e8f0;font-size:12px;font-weight:900;padding:4px 9px;border-radius:8px;">
+          ${[0, 1, 2, 3, 4].map(i => `
+            <span style="background:#f8fafc;border:1.8px solid #94a3b8;color:#0f172a;font-size:12px;font-weight:900;padding:4px 8px;border-radius:8px;">
               ${names[i]} &gt; ${names[i + 1]}
             </span>
           `).join('')}
         </div>`;
 
       const podiumHtml = `
-        <div style="display:flex;align-items:flex-end;justify-content:center;gap:6px;height:110px;padding:6px;background:#0f172a;border-radius:12px;border:1.5px solid #334155;">
+        <div style="display:flex;align-items:flex-end;justify-content:center;gap:5px;height:112px;padding:6px;background:#f8fafc;border-radius:12px;border:2px solid #cbd5e1;">
           ${names.map((nm, idx) => {
-            const h = 84 - idx * 13;
+            const h = 84 - idx * 11;
             const isMiss = idx === missingStep;
             return `
-              <div style="width:52px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;">
-                <div style="font-size:11px;font-weight:900;color:${isMiss ? '#fde047' : '#fff'};margin-bottom:3px;">${isMiss ? '❓' : nm}</div>
-                <div style="width:100%;height:${h}px;background:${isMiss ? 'rgba(244,63,94,0.28)' : colors[idx]};border:${isMiss ? '2px dashed #f43f5e' : 'none'};border-radius:6px 6px 2px 2px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:${isMiss ? '#fde047' : '#0f172a'};">
+              <div style="width:45px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;">
+                <div style="font-size:10.5px;font-weight:900;color:${isMiss ? '#e11d48' : '#0f172a'};margin-bottom:3px;">${isMiss ? '❓' : nm}</div>
+                <div style="width:100%;height:${h}px;background:${isMiss ? '#fff1f2' : colors[idx]};border:${isMiss ? '2px dashed #e11d48' : '1.5px solid #0f172a'};border-radius:6px 6px 2px 2px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:${isMiss ? '#e11d48' : '#0f172a'};">
                   ${idx + 1}.
                 </div>
               </div>`;
@@ -16757,8 +17113,8 @@
         </div>`;
 
       const ansName = names[missingStep];
-      const otherNames = bilsemSample(names.filter(n => n !== ansName), 3);
-      const nameCard = nm => `<div style="font-size:18px;font-weight:900;color:#fff;padding:10px 4px;">🏅 ${nm}</div>`;
+      const otherNames = bilsemSample(names.filter(n => n !== ansName), 5);
+      const nameCard = nm => `<div style="font-size:17px;font-weight:900;color:#0f172a;padding:12px 4px;">🏅 ${nm}</div>`;
 
       const { options, correctIndex } = bilsemBuildOptions(
         { key: ansName, html: nameCard(ansName), label: ansName },
@@ -16776,85 +17132,462 @@
       };
     }
 
-    // 14. Gölge / Silüet Eşleştirme (Q21 tarzı)
+    // 18. Gölge / Silüet Eşleştirme (Beyaz Fon Üzerinde Çok Net Siyah Silüet • 3 Farklı Tema • 6 Şıklı)
     function genBilsemSilhouetteMatch() {
-      const wings = bilsemPick([2, 1]); // 2 yan kanat mı
-      const flames = bilsemPick([3, 2]); // 3 ateş mi 2 ateş mi
-      const hasAntenna = Math.random() < 0.5;
-      const winCount = bilsemPick([1, 2]);
-      const [cBody, cWing] = bilsemSample(['#38bdf8', '#f43f5e', '#fde047', '#34d399'], 2);
+      const theme = bilsemPick(['rocket', 'robot', 'castle']);
+      const [cBody, cWing] = bilsemSample(['#2563eb', '#e11d48', '#16a34a', '#d97706'], 2);
 
-      const drawRocket = (isShadow, cfg) => {
-        const fillBody = isShadow ? '#020617' : cBody;
-        const fillWing = isShadow ? '#020617' : cWing;
-        const strokeCol = isShadow ? '#94a3b8' : '#ffffff';
-        const winCol = isShadow ? '#475569' : '#0f172a';
-        const flameCol = isShadow ? '#020617' : '#f97316';
+      if (theme === 'rocket') {
+        const wings = bilsemPick([2, 1]);
+        const flames = bilsemPick([3, 2, 1]);
+        const hasAntenna = Math.random() < 0.5;
+        const winCount = bilsemPick([1, 2]);
+
+        const drawRocket = (isShadow, cfg) => {
+          const fillBody = isShadow ? '#0f172a' : cBody;
+          const fillWing = isShadow ? '#0f172a' : cWing;
+          const strokeCol = '#0f172a';
+          const winCol = '#ffffff';
+          const flameCol = isShadow ? '#0f172a' : '#f97316';
+          return `
+            <svg viewBox="0 0 100 100" style="width:74px;height:74px;display:block;margin:0 auto;">
+              <rect x="4" y="4" width="92" height="92" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+              ${cfg.hasAntenna ? `<line x1="50" y1="9" x2="50" y2="19" stroke="${strokeCol}" stroke-width="3.2"/><circle cx="50" cy="8.5" r="3.8" fill="${fillWing}" stroke="${strokeCol}" stroke-width="1.5"/>` : ''}
+              <path d="M50 17 C64 29 66 54 62 70 L38 70 C34 54 36 29 50 17 Z" fill="${fillBody}" stroke="${strokeCol}" stroke-width="2.4"/>
+              <polygon points="37,50 19,70 37,68" fill="${fillWing}" stroke="${strokeCol}" stroke-width="2.2" stroke-linejoin="round"/>
+              ${cfg.wings === 2 ? `<polygon points="63,50 81,70 63,68" fill="${fillWing}" stroke="${strokeCol}" stroke-width="2.2" stroke-linejoin="round"/>` : ''}
+              <circle cx="50" cy="39" r="5.5" fill="${winCol}" stroke="${strokeCol}" stroke-width="2"/>
+              ${cfg.winCount === 2 ? `<circle cx="50" cy="55" r="4.5" fill="${winCol}" stroke="${strokeCol}" stroke-width="2"/>` : ''}
+              ${cfg.flames === 3
+                ? `<rect x="39" y="72" width="4.5" height="14" rx="2" fill="${flameCol}"/><rect x="47.7" y="72" width="4.5" height="18" rx="2" fill="${flameCol}"/><rect x="56.5" y="72" width="4.5" height="14" rx="2" fill="${flameCol}"/>`
+                : (cfg.flames === 2
+                  ? `<rect x="42" y="72" width="5" height="16" rx="2" fill="${flameCol}"/><rect x="53" y="72" width="5" height="16" rx="2" fill="${flameCol}"/>`
+                  : `<rect x="47" y="72" width="6" height="17" rx="2" fill="${flameCol}"/>`)}
+            </svg>`;
+        };
+
+        const trueCfg = { wings, flames, hasAntenna, winCount };
+        const altFlames = [1, 2, 3].filter(f => f !== flames);
+        const decoys = [
+          { ...trueCfg, wings: wings === 2 ? 1 : 2 },
+          { ...trueCfg, flames: altFlames[0] },
+          { ...trueCfg, flames: altFlames[1] },
+          { ...trueCfg, hasAntenna: !hasAntenna },
+          { ...trueCfg, winCount: winCount === 2 ? 1 : 2 },
+          { ...trueCfg, wings: wings === 2 ? 1 : 2, hasAntenna: !hasAntenna }
+        ];
+        const cfgKey = c => `rk_${c.wings}_${c.flames}_${c.hasAntenna}_${c.winCount}`;
+        const promptSvg = `<div style="transform:scale(1.22);margin:10px 0;">${drawRocket(false, trueCfg)}</div>`;
+        const { options, correctIndex } = bilsemBuildOptions(
+          { key: cfgKey(trueCfg), html: drawRocket(true, trueCfg), label: 'Tam eşleşen roket gölgesi' },
+          decoys.map((d, i) => ({ key: cfgKey(d), html: drawRocket(true, d), label: `Farklı roket ${i + 1}` }))
+        );
+        return {
+          family: 'silhouetteMatch',
+          typeBadge: '👤 Gölge Eşleştirme',
+          prompt: 'Yukarıdaki roketin BİREBİR aynı gölgesi hangisidir? (Kanat, anten, pencere ve alt alevlere dikkat!)',
+          promptSvg,
+          options,
+          correctIndex,
+          explanation: `Roketin tüm ayrıntılarına bakalım: ${hasAntenna ? 'tepede anteni var' : 'tepede anteni yok'}, ${wings === 2 ? 'iki yanında kanat var' : 'tek yanında kanat var'}, ortada ${winCount} penceresi ve altında ${flames} alev çizgisi bulunuyor.`
+        };
+      }
+
+      if (theme === 'robot') {
+        const antennas = bilsemPick([1, 2]);
+        const eyes = bilsemPick([1, 2]);
+        const armsUp = Math.random() < 0.5;
+        const legs = bilsemPick([2, 3]);
+
+        const drawRobot = (isShadow, cfg) => {
+          const fillBody = isShadow ? '#0f172a' : cBody;
+          const fillAcc = isShadow ? '#0f172a' : cWing;
+          const eyeCol = '#ffffff';
+          return `
+            <svg viewBox="0 0 100 100" style="width:74px;height:74px;display:block;margin:0 auto;">
+              <rect x="4" y="4" width="92" height="92" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+              ${cfg.antennas === 1
+                ? `<line x1="50" y1="10" x2="50" y2="20" stroke="#0f172a" stroke-width="3"/><circle cx="50" cy="9" r="3.5" fill="${fillAcc}" stroke="#0f172a" stroke-width="1.5"/>`
+                : `<line x1="40" y1="10" x2="42" y2="20" stroke="#0f172a" stroke-width="3"/><circle cx="39" cy="9" r="3.2" fill="${fillAcc}" stroke="#0f172a" stroke-width="1.5"/><line x1="60" y1="10" x2="58" y2="20" stroke="#0f172a" stroke-width="3"/><circle cx="61" cy="9" r="3.2" fill="${fillAcc}" stroke="#0f172a" stroke-width="1.5"/>`}
+              <rect x="33" y="20" width="34" height="22" rx="6" fill="${fillBody}" stroke="#0f172a" stroke-width="2.2"/>
+              ${cfg.eyes === 2
+                ? `<circle cx="42" cy="31" r="4" fill="${eyeCol}" stroke="#0f172a" stroke-width="1.4"/><circle cx="58" cy="31" r="4" fill="${eyeCol}" stroke="#0f172a" stroke-width="1.4"/>`
+                : `<circle cx="50" cy="31" r="5" fill="${eyeCol}" stroke="#0f172a" stroke-width="1.4"/>`}
+              <rect x="29" y="44" width="42" height="28" rx="6" fill="${fillAcc}" stroke="#0f172a" stroke-width="2.2"/>
+              ${cfg.armsUp
+                ? `<path d="M29 50 L16 36 L20 32 L29 44" fill="${fillBody}" stroke="#0f172a" stroke-width="2"/><path d="M71 50 L84 36 L80 32 L71 44" fill="${fillBody}" stroke="#0f172a" stroke-width="2"/>`
+                : `<path d="M29 50 L16 66 L21 69 L29 57" fill="${fillBody}" stroke="#0f172a" stroke-width="2"/><path d="M71 50 L84 66 L79 69 L71 57" fill="${fillBody}" stroke="#0f172a" stroke-width="2"/>`}
+              ${cfg.legs === 2
+                ? `<rect x="37" y="72" width="7" height="16" rx="2" fill="${fillBody}" stroke="#0f172a" stroke-width="1.8"/><rect x="56" y="72" width="7" height="16" rx="2" fill="${fillBody}" stroke="#0f172a" stroke-width="1.8"/>`
+                : `<rect x="33" y="72" width="6" height="16" rx="2" fill="${fillBody}" stroke="#0f172a" stroke-width="1.8"/><rect x="47" y="72" width="6" height="16" rx="2" fill="${fillBody}" stroke="#0f172a" stroke-width="1.8"/><rect x="61" y="72" width="6" height="16" rx="2" fill="${fillBody}" stroke="#0f172a" stroke-width="1.8"/>`}
+            </svg>`;
+        };
+
+        const trueCfg = { antennas, eyes, armsUp, legs };
+        const decoys = [
+          { ...trueCfg, antennas: antennas === 1 ? 2 : 1 },
+          { ...trueCfg, eyes: eyes === 1 ? 2 : 1 },
+          { ...trueCfg, armsUp: !armsUp },
+          { ...trueCfg, legs: legs === 2 ? 3 : 2 },
+          { ...trueCfg, armsUp: !armsUp, eyes: eyes === 1 ? 2 : 1 },
+          { ...trueCfg, antennas: antennas === 1 ? 2 : 1, legs: legs === 2 ? 3 : 2 }
+        ];
+        const cfgKey = c => `rb_${c.antennas}_${c.eyes}_${c.armsUp}_${c.legs}`;
+        const promptSvg = `<div style="transform:scale(1.22);margin:10px 0;">${drawRobot(false, trueCfg)}</div>`;
+        const { options, correctIndex } = bilsemBuildOptions(
+          { key: cfgKey(trueCfg), html: drawRobot(true, trueCfg), label: 'Tam eşleşen robot gölgesi' },
+          decoys.map((d, i) => ({ key: cfgKey(d), html: drawRobot(true, d), label: `Farklı robot ${i + 1}` }))
+        );
+        return {
+          family: 'silhouetteMatch',
+          typeBadge: '🤖 Robot Gölgesi',
+          prompt: 'Yukarıdaki robotun BİREBİR aynı gölgesi hangisidir? (Anten, göz, kol ve ayaklara dikkat!)',
+          promptSvg,
+          options,
+          correctIndex,
+          explanation: `Robotta ${antennas} anten, ${eyes} göz, kolları ${armsUp ? 'yukarıda' : 'aşağıda'} ve altında ${legs} ayak bulunuyor.`
+        };
+      }
+
+      // castle
+      const towers = bilsemPick([2, 3]);
+      const midFlag = Math.random() < 0.5;
+      const archDoor = Math.random() < 0.5;
+      const winCount = bilsemPick([2, 3]);
+
+      const drawCastle = (isShadow, cfg) => {
+        const wall = isShadow ? '#0f172a' : cBody;
+        const roof = isShadow ? '#0f172a' : cWing;
+        const cut = '#ffffff';
         return `
-          <svg viewBox="0 0 100 100" style="width:78px;height:78px;display:block;margin:0 auto;">
-            <rect x="4" y="4" width="92" height="92" rx="14" fill="${isShadow ? '#1e293b' : '#0f172a'}" stroke="#334155" stroke-width="2.5"/>
-            ${cfg.hasAntenna ? `<line x1="50" y1="8" x2="50" y2="18" stroke="${strokeCol}" stroke-width="3"/><circle cx="50" cy="8" r="3.5" fill="${fillWing}"/>` : ''}
-            <path d="M50 16 C64 28 66 54 62 70 L38 70 C34 54 36 28 50 16 Z" fill="${fillBody}" stroke="${strokeCol}" stroke-width="2.2"/>
-            <polygon points="37,50 20,70 37,68" fill="${fillWing}" stroke="${strokeCol}" stroke-width="2"/>
-            ${cfg.wings === 2 ? `<polygon points="63,50 80,70 63,68" fill="${fillWing}" stroke="${strokeCol}" stroke-width="2"/>` : ''}
-            <circle cx="50" cy="39" r="5.5" fill="${winCol}" stroke="${strokeCol}" stroke-width="1.5"/>
-            ${cfg.winCount === 2 ? `<circle cx="50" cy="54" r="4.5" fill="${winCol}" stroke="${strokeCol}" stroke-width="1.5"/>` : ''}
-            ${cfg.flames === 3
-              ? `<rect x="40" y="72" width="4" height="14" rx="2" fill="${flameCol}"/><rect x="48" y="72" width="4" height="18" rx="2" fill="${flameCol}"/><rect x="56" y="72" width="4" height="14" rx="2" fill="${flameCol}"/>`
-              : `<rect x="43" y="72" width="5" height="16" rx="2" fill="${flameCol}"/><rect x="52" y="72" width="5" height="16" rx="2" fill="${flameCol}"/>`}
+          <svg viewBox="0 0 100 100" style="width:74px;height:74px;display:block;margin:0 auto;">
+            <rect x="4" y="4" width="92" height="92" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+            <rect x="20" y="44" width="60" height="38" fill="${wall}" stroke="#0f172a" stroke-width="2.2"/>
+            <rect x="16" y="34" width="16" height="48" fill="${wall}" stroke="#0f172a" stroke-width="2.2"/>
+            <polygon points="14,34 24,18 34,34" fill="${roof}" stroke="#0f172a" stroke-width="2"/>
+            <rect x="68" y="34" width="16" height="48" fill="${wall}" stroke="#0f172a" stroke-width="2.2"/>
+            <polygon points="66,34 76,18 86,34" fill="${roof}" stroke="#0f172a" stroke-width="2"/>
+            ${cfg.towers === 3 ? `<rect x="42" y="26" width="16" height="22" fill="${wall}" stroke="#0f172a" stroke-width="2"/><polygon points="40,26 50,12 60,26" fill="${roof}" stroke="#0f172a" stroke-width="2"/>` : ''}
+            ${cfg.midFlag ? `<line x1="50" y1="8" x2="50" y2="26" stroke="#0f172a" stroke-width="2.4"/><polygon points="50,8 62,13 50,18" fill="${roof}" stroke="#0f172a" stroke-width="1.5"/>` : ''}
+            ${cfg.archDoor
+              ? `<path d="M43 82 L43 66 A7 7 0 0 1 57 66 L57 82 Z" fill="${cut}" stroke="#0f172a" stroke-width="2"/>`
+              : `<rect x="43" y="62" width="14" height="20" fill="${cut}" stroke="#0f172a" stroke-width="2"/>`}
+            <circle cx="24" cy="48" r="3.5" fill="${cut}" stroke="#0f172a" stroke-width="1.5"/>
+            <circle cx="76" cy="48" r="3.5" fill="${cut}" stroke="#0f172a" stroke-width="1.5"/>
+            ${cfg.winCount === 3 ? `<circle cx="50" cy="49" r="3.5" fill="${cut}" stroke="#0f172a" stroke-width="1.5"/>` : ''}
           </svg>`;
       };
 
-      const trueCfg = { wings, flames, hasAntenna, winCount };
-      const decoy1 = { ...trueCfg, wings: wings === 2 ? 1 : 2 };
-      const decoy2 = { ...trueCfg, flames: flames === 3 ? 2 : 3 };
-      const decoy3 = { ...trueCfg, hasAntenna: !hasAntenna };
-
-      const promptSvg = `<div style="transform:scale(1.25);margin:10px 0;">${drawRocket(false, trueCfg)}</div>`;
-      const cfgKey = c => `${c.wings}_${c.flames}_${c.hasAntenna}_${c.winCount}`;
-
+      const trueCfg = { towers, midFlag, archDoor, winCount };
+      const decoys = [
+        { ...trueCfg, towers: towers === 2 ? 3 : 2 },
+        { ...trueCfg, midFlag: !midFlag },
+        { ...trueCfg, archDoor: !archDoor },
+        { ...trueCfg, winCount: winCount === 2 ? 3 : 2 },
+        { ...trueCfg, towers: towers === 2 ? 3 : 2, archDoor: !archDoor },
+        { ...trueCfg, midFlag: !midFlag, winCount: winCount === 2 ? 3 : 2 }
+      ];
+      const cfgKey = c => `cs_${c.towers}_${c.midFlag}_${c.archDoor}_${c.winCount}`;
+      const promptSvg = `<div style="transform:scale(1.22);margin:10px 0;">${drawCastle(false, trueCfg)}</div>`;
       const { options, correctIndex } = bilsemBuildOptions(
-        { key: cfgKey(trueCfg), html: drawRocket(true, trueCfg), label: 'Tam eşleşen gölge' },
-        [
-          { key: cfgKey(decoy1), html: drawRocket(true, decoy1), label: 'Kanat farkı var' },
-          { key: cfgKey(decoy2), html: drawRocket(true, decoy2), label: 'Alt ateş sayısı farklı' },
-          { key: cfgKey(decoy3), html: drawRocket(true, decoy3), label: 'Tepe anteni farklı' }
-        ]
+        { key: cfgKey(trueCfg), html: drawCastle(true, trueCfg), label: 'Tam eşleşen kale gölgesi' },
+        decoys.map((d, i) => ({ key: cfgKey(d), html: drawCastle(true, d), label: `Farklı kale ${i + 1}` }))
       );
-
       return {
         family: 'silhouetteMatch',
-        typeBadge: '👤 Gölge Eşleştirme',
-        prompt: 'Yukarıdaki roketin BİREBİR aynı gölgesi hangisidir? (Kanat, anten ve alt çizgilere dikkat!)',
+        typeBadge: '🏰 Kale Gölgesi',
+        prompt: 'Yukarıdaki kalenin BİREBİR aynı gölgesi hangisidir? (Kule, bayrak, kapı ve pencerelere dikkat!)',
         promptSvg,
         options,
         correctIndex,
-        explanation: `Roketin tüm ayrıntılarına bakalım: ${hasAntenna ? 'tepede anteni var' : 'tepede anteni yok'}, ${wings === 2 ? 'iki yanında kanat var' : 'tek yanında kanat var'} ve altında ${flames} tane alev çizgisi bulunuyor.`
+        explanation: `Kalede ${towers} kule, ortada ${midFlag ? 'bayrak var' : 'bayrak yok'}, ${archDoor ? 'yuvarlak kemerli kapı' : 'dikdörtgen kapı'} ve ${winCount} yuvarlak pencere vardır.`
+      };
+    }
+
+    // 19. Sayı Örüntüsü Treni (6 Şıklı)
+    function genBilsemNumberPattern() {
+      const steps = bilsemPick([2, 3, 4, 5, -2, -3]);
+      const start = steps > 0 ? bilsemPick([3, 5, 7, 9, 11, 14, 16]) : bilsemPick([28, 32, 36, 40, 45]);
+      const seq = [0, 1, 2, 3, 4].map(i => start + i * steps);
+      const missIdx = bilsemPick([3, 4]);
+      const ans = seq[missIdx];
+
+      const promptSvg = `
+        <div style="display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;">
+          ${seq.map((val, idx) => {
+            const isMiss = idx === missIdx;
+            return `
+              <div style="min-width:48px;height:52px;padding:0 8px;border-radius:12px;background:${isMiss ? '#fff1f2' : '#eff6ff'};border:2.5px ${isMiss ? 'dashed #e11d48' : 'solid #2563eb'};display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;color:${isMiss ? '#e11d48' : '#0f172a'};">
+                ${isMiss ? '?' : val}
+              </div>
+              ${idx < 4 ? `<span style="color:#0f172a;font-weight:900;font-size:15px;">➔</span>` : ''}`;
+          }).join('')}
+        </div>`;
+
+      const candNums = [ans - 3, ans - 2, ans - 1, ans + 1, ans + 2, ans + 3, ans + 4].filter(n => n > 0 && n !== ans);
+      const decoys = bilsemSample(candNums, 5);
+      const numCard = n => `<div style="font-size:24px;font-weight:900;color:#0f172a;padding:10px 4px;">${n}</div>`;
+
+      const { options, correctIndex } = bilsemBuildOptions(
+        { key: `n_${ans}`, html: numCard(ans), label: `${ans}` },
+        decoys.map(n => ({ key: `n_${n}`, html: numCard(n), label: `${n}` }))
+      );
+
+      const stepTxt = steps > 0 ? `${steps} artarak` : `${Math.abs(steps)} azalarak`;
+      return {
+        family: 'numberPattern',
+        typeBadge: '🚂 Sayı Örüntüsü',
+        prompt: 'Sayıların ilerleme kuralına göre "?" yerine hangi sayı gelmelidir?',
+        promptSvg,
+        options,
+        correctIndex,
+        explanation: `Sayılar soldan sağa her adımda ${stepTxt} ilerliyor (${seq.slice(0, 3).join(', ')}...). Bu kurala göre "?" yerine ${ans} gelmelidir.`
+      };
+    }
+
+    // 20. Kağıt Katlama & Delik Açma Simetrisi (6 Şıklı)
+    function genBilsemPaperFoldPunch() {
+      const foldAxis = bilsemPick(['vertical', 'horizontal']);
+      // Tek veya çift asimetrik delik (unfolded koordinatlar)
+      const punchConfigs = foldAxis === 'vertical'
+        ? [
+            { holesHalf: [[26, 28]], ansHoles: [[26, 28], [74, 28]], desc: 'üst kenara yakın tek delik, açılınca sağ-sol üstte 2 delik olur' },
+            { holesHalf: [[26, 72]], ansHoles: [[26, 72], [74, 72]], desc: 'alt kenara yakın tek delik, açılınca sağ-sol altta 2 delik olur' },
+            { holesHalf: [[34, 30], [34, 70]], ansHoles: [[34, 30], [66, 30], [34, 70], [66, 70]], desc: 'katlı kağıtta üst ve alt 2 delik, açılınca 4 köşeye yakın 4 delik olur' }
+          ]
+        : [
+            { holesHalf: [[28, 28]], ansHoles: [[28, 28], [28, 72]], desc: 'sol üstte tek delik, aşağı açılınca solda üst-alt 2 delik olur' },
+            { holesHalf: [[72, 28]], ansHoles: [[72, 28], [72, 72]], desc: 'sağ üstte tek delik, aşağı açılınca sağda üst-alt 2 delik olur' },
+            { holesHalf: [[28, 34], [72, 34]], ansHoles: [[28, 34], [72, 34], [28, 66], [72, 66]], desc: 'üst yarıda 2 delik, açılınca 4 köşeye yakın 4 delik olur' }
+          ];
+      const cfg = bilsemPick(punchConfigs);
+
+      const sheetSvg = (holes, showFold = true, halfOnly = false, size = 70) => {
+        const clipRect = halfOnly
+          ? (foldAxis === 'vertical'
+              ? `<rect x="10" y="10" width="40" height="80" fill="#eff6ff" stroke="#0f172a" stroke-width="2.5"/>`
+              : `<rect x="10" y="10" width="80" height="40" fill="#eff6ff" stroke="#0f172a" stroke-width="2.5"/>`)
+          : `<rect x="10" y="10" width="80" height="80" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>`;
+        const foldLine = showFold
+          ? (foldAxis === 'vertical'
+              ? `<line x1="50" y1="10" x2="50" y2="90" stroke="#2563eb" stroke-width="2" stroke-dasharray="4,3"/>`
+              : `<line x1="10" y1="50" x2="90" y2="50" stroke="#2563eb" stroke-width="2" stroke-dasharray="4,3"/>`)
+          : '';
+        const dots = holes.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6.5" fill="#0f172a"/>`).join('');
+        return `
+          <svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px;display:block;margin:0 auto;">
+            <rect x="2" y="2" width="96" height="96" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+            ${clipRect}
+            ${foldLine}
+            ${dots}
+          </svg>`;
+      };
+
+      const promptSvg = `
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;">
+          ${sheetSvg([], true, false, 62)}
+          <span style="font-size:18px;font-weight:900;color:#2563eb;">➔</span>
+          ${sheetSvg(cfg.holesHalf, false, true, 62)}
+          <span style="font-size:18px;font-weight:900;color:#0f172a;">➔</span>
+          <div style="width:62px;height:62px;border-radius:12px;background:#fff1f2;border:2.8px dashed #e11d48;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#e11d48;">?</div>
+        </div>`;
+
+      const decoyPatterns = [
+        [[26, 28]],
+        [[74, 72]],
+        [[26, 28], [74, 72]],
+        [[74, 28], [26, 72]],
+        [[26, 28], [74, 28]],
+        [[26, 72], [74, 72]],
+        [[28, 28], [28, 72]],
+        [[72, 28], [72, 72]],
+        [[50, 50]],
+        [[34, 30], [66, 30], [34, 70], [66, 70]]
+      ];
+      const patKey = pts => pts.map(p => p.join(',')).sort().join('|');
+      const ansKey = patKey(cfg.ansHoles);
+
+      const { options, correctIndex } = bilsemBuildOptions(
+        { key: ansKey, html: sheetSvg(cfg.ansHoles, true, false, 70), label: 'Doğru açık kağıt' },
+        bilsemShuffle(decoyPatterns).map(p => ({
+          key: patKey(p),
+          html: sheetSvg(p, true, false, 70),
+          label: `${p.length} delikli desen`
+        }))
+      );
+
+      return {
+        family: 'paperFoldPunch',
+        typeBadge: '✂️ Kağıt Katlama',
+        prompt: `Kare kağıt ${foldAxis === 'vertical' ? 'ortadan ikiye yanlamasına' : 'ortadan ikiye yukarıdan aşağı'} katlanıp deliniyor. Kağıdı tekrar açtığımızda hangisi oluşur?`,
+        promptSvg,
+        options,
+        correctIndex,
+        explanation: `Katlı kağıdı deldiğimizde açılan yarıda da tam ayna simetriği oluşur: ${cfg.desc}.`
+      };
+    }
+
+    // 21. Saat İlerleme Örüntüsü (6 Şıklı)
+    function genBilsemClockRotation() {
+      const stepMin = bilsemPick([30, 60, 15]);
+      const startTotal = bilsemPick([60, 90, 120, 150, 180, 210, 240, 300]); // dakika (1:00..5:00)
+      const seqMins = [0, 1, 2, 3].map(i => (startTotal + i * stepMin) % 720);
+      const ansMin = seqMins[3];
+
+      const fmtClock = totalM => {
+        const hh = Math.floor(totalM / 60) || 12;
+        const mm = totalM % 60;
+        return `${hh}:${mm < 10 ? '0' + mm : mm}`;
+      };
+
+      const drawClock = (totalM, size = 70) => {
+        const minAngle = (totalM % 60) * 6;
+        const hourAngle = ((totalM % 720) / 60) * 30;
+        const ticks = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(a => {
+          const rad = ((a - 90) * Math.PI) / 180;
+          const x1 = (50 + 34 * Math.cos(rad)).toFixed(1);
+          const y1 = (50 + 34 * Math.sin(rad)).toFixed(1);
+          const x2 = (50 + 39 * Math.cos(rad)).toFixed(1);
+          const y2 = (50 + 39 * Math.sin(rad)).toFixed(1);
+          return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#475569" stroke-width="${a % 90 === 0 ? 2.6 : 1.5}"/>`;
+        }).join('');
+        return `
+          <svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px;display:block;margin:0 auto;">
+            <rect x="4" y="4" width="92" height="92" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+            <circle cx="50" cy="50" r="40" fill="#f8fafc" stroke="#0f172a" stroke-width="2.8"/>
+            ${ticks}
+            <line x1="50" y1="50" x2="50" y2="27" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" transform="rotate(${hourAngle} 50 50)"/>
+            <line x1="50" y1="50" x2="50" y2="17" stroke="#e11d48" stroke-width="2.8" stroke-linecap="round" transform="rotate(${minAngle} 50 50)"/>
+            <circle cx="50" cy="50" r="3.8" fill="#0f172a"/>
+          </svg>`;
+      };
+
+      const promptSvg = `
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;">
+          ${[0, 1, 2].map(i => `
+            <div style="width:66px;">${drawClock(seqMins[i], 66)}</div>
+            <span style="color:#0f172a;font-weight:900;font-size:17px;">➔</span>
+          `).join('')}
+          <div style="width:66px;height:66px;border-radius:12px;background:#fff1f2;border:2.8px dashed #e11d48;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#e11d48;">?</div>
+        </div>`;
+
+      const candOffsets = [-60, -30, -15, 15, 30, 45, 60, 90];
+      const decoyTimes = candOffsets.map(off => (ansMin + off + 720) % 720).filter(m => m !== ansMin);
+      const { options, correctIndex } = bilsemBuildOptions(
+        { key: `clk_${ansMin}`, html: drawClock(ansMin), label: `Saat ${fmtClock(ansMin)}` },
+        bilsemShuffle(decoyTimes).map(m => ({ key: `clk_${m}`, html: drawClock(m), label: `Saat ${fmtClock(m)}` }))
+      );
+
+      return {
+        family: 'clockRotation',
+        typeBadge: '⏰ Saat Örüntüsü',
+        prompt: 'Saatlerin ilerleme kuralına göre "?" yerine hangi saat gelmelidir?',
+        promptSvg,
+        options,
+        correctIndex,
+        explanation: `Saat her adımda ${stepMin} dakika (${seqMins.slice(0, 3).map(fmtClock).join(' ➔ ')}) ileri gidiyor. Sonraki saat ${fmtClock(ansMin)} olmalıdır.`
+      };
+    }
+
+    // 22. Domino Taşı Mantığı (Üst & Alt Noktalar Ayrı Kural • 6 Şıklı)
+    function genBilsemDominoLogic() {
+      const topStep = bilsemPick([1, -1, 0]);
+      const botStep = bilsemPick([1, -1, 2]);
+      const topStart = topStep >= 0 ? bilsemPick([1, 2]) : bilsemPick([5, 6]);
+      const botStart = botStep === 2 ? 1 : (botStep > 0 ? bilsemPick([1, 2, 3]) : bilsemPick([4, 5, 6]));
+
+      const tops = [0, 1, 2, 3].map(i => Math.max(1, Math.min(6, topStart + i * topStep)));
+      const bots = [0, 1, 2, 3].map(i => Math.max(1, Math.min(6, botStart + i * botStep)));
+      const ansT = tops[3];
+      const ansB = bots[3];
+
+      const pipCoords = {
+        1: [[50, 26]],
+        2: [[36, 18], [64, 34]],
+        3: [[36, 18], [50, 26], [64, 34]],
+        4: [[36, 18], [64, 18], [36, 34], [64, 34]],
+        5: [[36, 18], [64, 18], [50, 26], [36, 34], [64, 34]],
+        6: [[36, 16], [64, 16], [36, 26], [64, 26], [36, 36], [64, 36]]
+      };
+
+      const drawDomino = (t, b, size = 68) => {
+        const topDots = (pipCoords[t] || []).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.2" fill="#2563eb"/>`).join('');
+        const botDots = (pipCoords[b] || []).map(([x, y]) => `<circle cx="${x}" cy="${y + 48}" r="4.2" fill="#e11d48"/>`).join('');
+        return `
+          <svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px;display:block;margin:0 auto;">
+            <rect x="22" y="4" width="56" height="92" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="2.8"/>
+            <line x1="25" y1="50" x2="75" y2="50" stroke="#0f172a" stroke-width="2.5"/>
+            ${topDots}
+            ${botDots}
+          </svg>`;
+      };
+
+      const promptSvg = `
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;">
+          ${[0, 1, 2].map(i => `
+            <div style="width:62px;">${drawDomino(tops[i], bots[i], 62)}</div>
+            <span style="color:#0f172a;font-weight:900;font-size:17px;">➔</span>
+          `).join('')}
+          <div style="width:52px;height:74px;border-radius:10px;background:#fff1f2;border:2.8px dashed #e11d48;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#e11d48;">?</div>
+        </div>`;
+
+      const decoyPairs = [];
+      for (let dt = -2; dt <= 2; dt++) {
+        for (let db = -2; db <= 2; db++) {
+          const nt = Math.max(1, Math.min(6, ansT + dt));
+          const nb = Math.max(1, Math.min(6, ansB + db));
+          if (nt === ansT && nb === ansB) continue;
+          decoyPairs.push([nt, nb]);
+        }
+      }
+      if (ansB !== ansT) decoyPairs.unshift([ansB, ansT]);
+
+      const { options, correctIndex } = bilsemBuildOptions(
+        { key: `${ansT}_${ansB}`, html: drawDomino(ansT, ansB), label: `Üst ${ansT}, Alt ${ansB}` },
+        decoyPairs.map(([t, b]) => ({ key: `${t}_${b}`, html: drawDomino(t, b), label: `Üst ${t}, Alt ${b}` }))
+      );
+
+      const ruleDesc = (s, name) => s === 0 ? `${name} hep ${topStart} kalıyor` : (s > 0 ? `${name} +${s} artıyor` : `${name} ${s} azalıyor`);
+      return {
+        family: 'dominoLogic',
+        typeBadge: '🁣 Domino Mantığı',
+        prompt: 'Domino taşlarındaki üst (mavi) ve alt (kırmızı) nokta kuralına göre "?" yerine hangisi gelmelidir?',
+        promptSvg,
+        options,
+        correctIndex,
+        explanation: `Üstteki mavi noktalar (${tops.slice(0, 3).join(', ')}) kuralına göre ${ruleDesc(topStep, 'üstte')}, alttaki kırmızı noktalar (${bots.slice(0, 3).join(', ')}) ise ${ruleDesc(botStep, 'altta')}. Doğru taş: Üst ${ansT}, Alt ${ansB}!`
       };
     }
 
     const BILSEM_GENERATORS = {
       matrix2x2: genBilsemMatrix2x2,
+      matrix3x3: genBilsemMatrix3x3,
       dotOrbit: genBilsemDotOrbit,
       mirrorFlip: genBilsemMirrorFlip,
       innerOuterSwap: genBilsemInnerOuterSwap,
       oddPolygonCount: genBilsemOddPolygon,
+      oddOneVisual: genBilsemOddOneVisual,
       symbolCipher: genBilsemSymbolCipher,
       balanceScale: genBilsemBalanceScale,
       missingQuadrant: genBilsemMissingQuadrant,
       rotate90Shape: genBilsemRotate90,
       lineOverlay: genBilsemLineOverlay,
+      shapeSubtract: genBilsemShapeSubtract,
       cubeCount3D: genBilsemCubeCount3D,
+      topView3D: genBilsemTopView3D,
       gridPathMove: genBilsemGridPath,
       podiumOrder: genBilsemPodiumOrder,
-      silhouetteMatch: genBilsemSilhouetteMatch
+      silhouetteMatch: genBilsemSilhouetteMatch,
+      numberPattern: genBilsemNumberPattern,
+      paperFoldPunch: genBilsemPaperFoldPunch,
+      clockRotation: genBilsemClockRotation,
+      dominoLogic: genBilsemDominoLogic
     };
 
     function buildBilsem10Questions(focusFamilies = null) {
       const allKeys = Object.keys(BILSEM_GENERATORS);
       let pickedKeys = [];
       if (Array.isArray(focusFamilies) && focusFamilies.length > 0) {
-        // Önce yanlış yapılan soru tiplerinden üret (çeşitliliği koruyarak 10'a tamamla)
         const uniqueWeak = [...new Set(focusFamilies.filter(k => BILSEM_GENERATORS[k]))];
         while (pickedKeys.length < 10 && pickedKeys.length < uniqueWeak.length * 2) {
           pickedKeys.push(...uniqueWeak);
@@ -16915,7 +17648,7 @@
         isCorrect
       });
 
-      const optLabels = ['A', 'B', 'C', 'D'];
+      const optLabels = ['A', 'B', 'C', 'D', 'E', 'F'];
       recordParentActivityLog(
         'math_bilsem',
         isCorrect,
@@ -16987,7 +17720,7 @@
           .map((a, idx) => ({ ...a, num: idx + 1 }))
           .filter(a => !a.isCorrect);
         const score100 = Math.round((correctCount / total) * 100);
-        const optLetters = ['A', 'B', 'C', 'D'];
+        const optLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
         const badgeColor = score100 >= 80 ? '#10b981' : (score100 >= 50 ? '#f59e0b' : '#f43f5e');
         const messageText = score100 === 100
           ? 'Muhteşem! 10 sorunun tamamını doğru çözüp 100 tam puan aldın!'
@@ -17008,7 +17741,7 @@
                 const userOpt = q.options[w.selectedIdx];
                 const corrOpt = q.options[q.correctIndex];
                 return `
-                  <div class="card" style="margin-bottom:0;border:2px solid #f43f5e;background:rgba(15,23,42,0.95);padding:16px;">
+                  <div class="card" style="margin-bottom:0;border:2px solid #f43f5e;background:#0f172a;padding:16px;">
                     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
                       <span style="background:#f43f5e;color:#fff;font-size:11px;font-weight:900;padding:3px 9px;border-radius:6px;">
                         ${w.num}. Soru • ${q.typeBadge}
@@ -17018,21 +17751,21 @@
                       </button>
                     </div>
                     <div style="font-size:14px;color:#fff;font-weight:800;margin-bottom:10px;">${q.prompt}</div>
-                    <div style="background:rgba(30,41,59,0.75);border:1px solid #334155;border-radius:12px;padding:10px;margin-bottom:12px;">
+                    <div style="background:#ffffff;border:2px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:12px;">
                       ${q.promptSvg}
                     </div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-                      <div style="background:rgba(244,63,94,0.14);border:2px solid #f43f5e;border-radius:12px;padding:10px;text-align:center;">
-                        <div style="font-size:11px;font-weight:900;color:#fda4af;margin-bottom:6px;">❌ Senin Cevabın (${optLetters[w.selectedIdx]})</div>
+                      <div style="background:#ffffff;border:3px solid #e11d48;border-radius:12px;padding:10px;text-align:center;">
+                        <div style="font-size:11px;font-weight:900;color:#be123c;margin-bottom:6px;">❌ Senin Cevabın (${optLetters[w.selectedIdx]})</div>
                         ${userOpt ? userOpt.html : ''}
                       </div>
-                      <div style="background:rgba(16,185,129,0.14);border:2px solid #10b981;border-radius:12px;padding:10px;text-align:center;">
-                        <div style="font-size:11px;font-weight:900;color:#6ee7b7;margin-bottom:6px;">✅ Doğru Cevap (${optLetters[q.correctIndex]})</div>
+                      <div style="background:#ffffff;border:3px solid #16a34a;border-radius:12px;padding:10px;text-align:center;">
+                        <div style="font-size:11px;font-weight:900;color:#15803d;margin-bottom:6px;">✅ Doğru Cevap (${optLetters[q.correctIndex]})</div>
                         ${corrOpt ? corrOpt.html : ''}
                       </div>
                     </div>
-                    <div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.4);border-radius:10px;padding:10px;font-size:13px;color:#e2e8f0;line-height:1.45;">
-                      <strong style="color:#fde047;">💡 Çözüm Mantığı:</strong> ${q.explanation}
+                    <div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:10px;font-size:13px;color:#0f172a;line-height:1.45;">
+                      <strong style="color:#1d4ed8;">💡 Çözüm Mantığı:</strong> ${q.explanation}
                     </div>
                   </div>
                 `;
@@ -17080,11 +17813,11 @@
         return;
       }
 
-      // AKTİF TEKLİ SORU EKRANI (1 / 10)
+      // AKTİF TEKLİ SORU EKRANI (1 / 10 • 6 ŞIK A-F • BEYAZ KAĞIT KONTRASTI)
       const q = bilsemExamState.questions[bilsemExamState.qIndex];
       const total = bilsemExamState.questions.length || 10;
       const pctProgress = Math.round(((bilsemExamState.qIndex + 1) / total) * 100);
-      const optLetters = ['A', 'B', 'C', 'D'];
+      const optLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
       const hasPicked = bilsemExamState.selectedOptionIdx !== null;
 
       document.getElementById('appContent').innerHTML = `
@@ -17109,18 +17842,18 @@
               <button class="sound-btn" style="width:36px;height:36px;flex-shrink:0;" onclick="speakBilsemPrompt()" title="Soruyu Sesli Dinle">🔊</button>
             </div>
 
-            <!-- GÖRSEL SORU ALANI -->
-            <div style="background:rgba(15,23,42,0.85);border:1.5px solid #334155;border-radius:14px;padding:14px;margin-bottom:16px;">
+            <!-- GÖRSEL SORU ALANI (NET BEYAZ KAĞIT ZEMİN) -->
+            <div style="background:#ffffff;border:2.5px solid #cbd5e1;border-radius:14px;padding:14px;margin-bottom:16px;color:#0f172a;">
               ${q.promptSvg}
             </div>
 
-            <!-- 4 ŞIK (A, B, C, D) -->
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+            <!-- 6 ŞIK (A, B, C, D, E, F • BEYAZ KAĞIT KONTRASTI) -->
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;">
               ${q.options.map((opt, idx) => {
                 const isSel = bilsemExamState.selectedOptionIdx === idx;
                 return `
-                  <button onclick="selectBilsemOption(${idx})" style="position:relative;padding:12px 8px;border-radius:14px;border:2.5px solid ${isSel ? '#38bdf8' : '#334155'};background:${isSel ? 'rgba(56,189,248,0.18)' : '#0f172a'};cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:96px;transition:transform 0.12s,border-color 0.12s;${isSel ? 'box-shadow:0 0 18px rgba(56,189,248,0.35);transform:scale(1.02);' : ''}">
-                    <span style="position:absolute;top:6px;left:8px;background:${isSel ? '#38bdf8' : '#334155'};color:${isSel ? '#0f172a' : '#fff'};font-size:11px;font-weight:900;width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;">
+                  <button onclick="selectBilsemOption(${idx})" style="position:relative;padding:12px 8px 10px;border-radius:14px;border:3px solid ${isSel ? '#2563eb' : '#cbd5e1'};background:${isSel ? '#eff6ff' : '#ffffff'};cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:94px;transition:transform 0.12s,border-color 0.12s;${isSel ? 'box-shadow:0 0 16px rgba(59,130,246,0.45);transform:scale(1.02);' : ''}">
+                    <span style="position:absolute;top:6px;left:7px;background:${isSel ? '#2563eb' : '#0f172a'};color:#ffffff;font-size:11px;font-weight:900;width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;">
                       ${optLetters[idx]}
                     </span>
                     ${opt.html}
@@ -17132,7 +17865,7 @@
             <button class="action-btn" onclick="confirmBilsemAnswerAndNext()" ${hasPicked ? '' : 'disabled'} style="width:100%;padding:13px;font-size:15px;font-weight:900;border-radius:12px;background:${hasPicked ? 'linear-gradient(135deg,#10b981,#059669)' : '#334155'};color:#fff;opacity:${hasPicked ? '1' : '0.55'};cursor:${hasPicked ? 'pointer' : 'not-allowed'};">
               ${hasPicked
                 ? (bilsemExamState.qIndex + 1 === total ? '🏆 Sınavı Bitir ve Puanımı Gör (100 Puan)' : `✅ ${optLetters[bilsemExamState.selectedOptionIdx]} Şıkkını Onayla ve İlerle ➔`)
-                : '👆 Önce yukarıdan A, B, C veya D şıkkını seç'}
+                : '👆 Önce yukarıdan A, B, C, D, E veya F şıkkını seç'}
             </button>
           </div>
         </div>
@@ -21353,7 +22086,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
        PWA, SAFARI & CHROME OTOMATİK GÜNCELLEME SİSTEMİ
        (Ana ekrana eklenen ikonların güncel sürümü otomatik alması için)
     ======================================================== */
-    const CURRENT_APP_VERSION = '4.6.0';
+    const CURRENT_APP_VERSION = '4.7.0';
     let swRegistration = null;
     let updateBannerDismissed = false;
 

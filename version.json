@@ -1,5 +1,5 @@
 {
-  "version": "4.6.0",
+  "version": "4.7.0",
   "releaseDate": "2026-12-02",
-  "notes": "Yeni BİLSEM Zeka & Mantık Sınavı (v4.6.0): Matematik dersinin en üstüne 14 farklı görsel mantık türünden her seferinde yepyeni 10 soru üreten BİLSEM Değerlendirme Sınavı eklendi! Tekli soru akışı, 100 üzerinden puanlama, finalde yanlış yapılan soruların çözüm mantığıyla incelenmesi ve yanlış türlerden tekrar sınavı desteği getirildi."
+  "notes": "BİLSEM Sınavı Görsel Kontrast ve Soru Çeşitliliği Güncellemesi (v4.7.0): Tüm soru görselleri, gölgeler ve şık kutuları yüksek kontrastlı beyaz kağıt zemine alındı; soru türleri 22 farklı mantık ailesine ve her soru 6 şıkka (A-F) çıkarıldı."
 }
