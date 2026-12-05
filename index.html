@@ -49,22 +49,32 @@
       display: flex;
       flex-direction: column;
       padding-bottom: 24px;
+      overscroll-behavior-y: contain;
     }
 
-    #copyCodeBtn,
-    #downloadHtmlBtn,
-    [id*="copyCode"],
-    [id*="downloadHtml"],
-    .copy-btn,
-    .dl-btn {
-      display: none !important;
-      visibility: hidden !important;
-      pointer-events: none !important;
-      opacity: 0 !important;
-      width: 0 !important;
-      height: 0 !important;
-      margin: 0 !important;
-      padding: 0 !important;
+    button, .action-btn, .option-btn, .nav-tab, .subject-pill-btn,
+    .rhythm-bubble-choice, .sound-btn, .card[onclick] {
+      touch-action: manipulation;
+    }
+
+    .card[onclick] {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .card[onclick]:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.45);
+      }
+    }
+    .card[onclick]:active {
+      transform: scale(0.99);
+    }
+
+    .action-btn {
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .action-btn:active {
+      transform: scale(0.97);
     }
 
     header {
@@ -346,26 +356,6 @@
       text-align: center;
     }
 
-    .quiz-question-box {
-      margin: 16px 0;
-    }
-
-    .quiz-prompt {
-      font-size: 14px;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .quiz-word {
-      font-size: 26px;
-      font-weight: 800;
-      color: #38bdf8;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-    }
-
     .options-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -519,17 +509,6 @@
     @keyframes bounceIcon {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-6px); }
-    }
-
-    .rhythm-hero-banner {
-      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #db2777 100%);
-      border: 2px solid #f472b6;
-      border-radius: 20px;
-      padding: 20px;
-      margin-bottom: 18px;
-      box-shadow: 0 12px 28px rgba(124, 58, 237, 0.35);
-      position: relative;
-      overflow: hidden;
     }
 
     .rhythm-mode-switch {
@@ -710,19 +689,6 @@
       -webkit-text-fill-color: transparent;
     }
 
-    .rhythm-visual-cluster {
-      display: inline-flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 3px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 10px;
-      padding: 6px 8px;
-      margin: 6px 0;
-      font-size: 16px;
-    }
-
     .rhythm-mult-badge {
       display: inline-block;
       background: rgba(99, 102, 241, 0.2);
@@ -871,36 +837,6 @@
       filter: grayscale(0.85);
     }
 
-    .speed-choice-btn {
-      padding: 16px 12px;
-      font-size: 24px;
-      font-weight: 900;
-      border-radius: 16px;
-      border: 3px solid #38bdf8;
-      background: #1e293b;
-      color: #fff;
-      cursor: pointer;
-      transition: transform 0.1s;
-    }
-    .speed-choice-btn:active {
-      transform: scale(0.95);
-    }
-
-    .listen-match-tile {
-      background: #1e293b;
-      border: 3px solid var(--border);
-      border-radius: 20px;
-      padding: 24px 16px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .listen-match-tile:hover {
-      border-color: #38bdf8;
-      transform: translateY(-4px);
-      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.25);
-    }
-
     .whatsapp-share-btn {
       background: linear-gradient(135deg, #25d366, #128c7e);
       color: #fff;
@@ -920,11 +856,6 @@
       transform: translateY(-2px);
     }
 
-    .rocket-launch-anim {
-      font-size: 64px;
-      display: inline-block;
-      animation: rocketFly 1.2s ease-in-out infinite alternate;
-    }
     @keyframes rocketFly {
       from { transform: translateY(0) rotate(-5deg); }
       to { transform: translateY(-20px) rotate(5deg); }
@@ -1285,8 +1216,8 @@
         <button id="installAppFooterBtn" onclick="triggerPwaInstallPrompt(true)" class="action-btn" style="display:none;background:#10b981;color:#fff;font-size:11px;padding:7px 12px;font-weight:900;" title="Telefonunuza uygulama olarak ekleyin">
           📲 Ana Ekrana Ekle
         </button>
-        <button onclick="manualCheckForUpdates(true)" class="action-btn" style="background:#06b6d4;color:#0f172a;font-size:11px;padding:7px 12px;font-weight:900;" title="Önbelleği temizle ve son sürümü yükle">
-          🔄 Sürümü Yenile (v4.2.0)
+        <button id="footerRefreshVersionBtn" onclick="manualCheckForUpdates(true)" class="action-btn" style="background:#06b6d4;color:#0f172a;font-size:11px;padding:7px 12px;font-weight:900;" title="Önbelleği temizle ve son sürümü yükle">
+          🔄 Sürümü Yenile (v4.10.0)
         </button>
         <button onclick="switchMainTab('fun_games')" class="action-btn" style="background:#8b5cf6;color:#fff;font-size:11px;padding:7px 12px;font-weight:900;">
           🎈 Oyun &amp; Düello
@@ -1385,6 +1316,7 @@
        ⚠️ KURAL: Yeni eklenen rozetler DAİMA bu dizinin EN ÜSTÜNE (0. sıraya) eklenir!
     ======================================================== */
     const BADGE_DEFINITIONS = [
+      { id: 'eng_classroom_champion', title: "İngilizce Sınıf & Mantık Şampiyonu", icon: '🇬🇧📝', desc: "100 puanlık dinamik İngilizce Sınavını başarıyla tamamladı!", color: '#0ea5e9' },
       { id: 'speed_reader_star', title: "Süper Okuyucu & Kaşif", icon: '⚡', desc: "Hikaye okuma süresi ve anlama testinde harika puanlar elde etti!", color: '#38bdf8' },
       { id: 'book_worm_star', title: "Kitap Kurdu & Anlama Yıldızı", icon: '📖', desc: "Türkçe hikaye kitabını okudu ve anlama sınavını başarıyla çözdü!", color: '#f59e0b' },
       { id: 'duel_champion', title: "Oyun & Düello Şampiyonu", icon: '🏅', desc: "Balon Patlatma, 60 Saniye veya 2 Kişilik Düello yarışmasını tamamladı!", color: '#ec4899' },
@@ -1513,84 +1445,8 @@
     }
 
     /* ========================================================
-       GITHUB İÇİN KODU KOPYALAMA YARDIMCISI & REHBER MODAL
+       PANOYA KOPYALAMA YARDIMCISI (YEDEK KODU İÇİN)
     ======================================================== */
-    function copyFullHtmlCodeManual() {
-      recordActivity();
-      try {
-        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        navigator.clipboard.writeText(fullHtml).then(() => {
-          showGitHubCopySuccessModal();
-        }).catch(() => {
-          showGitHubCopySuccessModal();
-        });
-      } catch (e) {
-        showGitHubCopySuccessModal();
-      }
-    }
-
-    function showGitHubCopySuccessModal() {
-      const existing = document.getElementById('ghModal');
-      if (existing) existing.remove();
-      const modal = document.createElement('div');
-      modal.id = 'ghModal';
-      modal.className = 'rhythm-choice-modal-overlay';
-      modal.innerHTML = `
-        <div class="card" style="max-width:550px;width:92%;border:2px solid #38bdf8;background:#0f172a;box-shadow:0 12px 36px rgba(0,0,0,0.85);text-align:left;">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;">
-            <span style="font-size:32px;">📋</span>
-            <div>
-              <h3 style="font-size:18px;color:#fff;margin:0;font-weight:900;">HTML Kodu Kopyalandı!</h3>
-              <p style="font-size:12px;color:#38bdf8;margin:0;">GitHub Güncelleme ve Önbellek Rehberi</p>
-            </div>
-          </div>
-          <div style="font-size:13px;color:#cbd5e1;line-height:1.6;margin-bottom:16px;">
-            <p style="margin-bottom:8px;"><strong>1. GitHub'a Yapıştırma:</strong> GitHub reponuzdaki (örn. <code>ingilizce2/index.html</code>) dosyasını düzenleme moduna alıp eski kodları silin ve panodaki yeni kodu yapıştırın (<strong>Ctrl + V</strong>). Ardından <em>Commit changes</em> deyin.</p>
-            <p style="margin-bottom:8px;"><strong>2. GitHub Pages Dağıtımı:</strong> GitHub'ın yeni sayfayı yayına alması genellikle <strong>1 - 2 dakika</strong> sürer.</p>
-            <p style="margin-bottom:8px;background:rgba(245,158,11,0.12);border-left:3px solid #f59e0b;padding:8px 10px;border-radius:6px;color:#fde047;">
-              <strong>⚠️ Tarayıcı Önbelleği:</strong> Sayfayı açtığınızda eski sürüm görünüyorsa klavyeden <strong>Ctrl + Shift + R</strong> (veya <strong>Ctrl + F5</strong>) tuşlarına basarak tarayıcı önbelleğini yenileyin.
-            </p>
-          </div>
-          <div style="text-align:center;">
-            <button class="action-btn" style="background:#10b981;font-size:13px;padding:10px 24px;font-weight:900;" onclick="document.getElementById('ghModal').remove()">
-              Anladım, Kapat ✓
-            </button>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(modal);
-    }
-
-    
-    /* ========================================================
-       COPY CODE & DOWNLOAD HTML HELPERS
-    ======================================================== */
-    function copyFullHtmlCode() {
-      recordActivity();
-      const currentDocHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const copyBtn = document.getElementById('copyCodeBtn');
-
-      function showSuccess() {
-        if (copyBtn) {
-          copyBtn.textContent = '✅ Kod Kopyalandı!';
-          copyBtn.style.background = '#10b981';
-          setTimeout(() => {
-            copyBtn.textContent = '📋 Kodu Kopyala';
-            copyBtn.style.background = '#2563eb';
-          }, 3000);
-        }
-        alert('🎉 Tüm 6 ünite ve 20 sorulu sınavı içeren eksiksiz index.html kodu panonuza kopyalandı! İstediğiniz yere (Not Defteri / VS Code / GitHub) yapıştırabilirsiniz.');
-      }
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(currentDocHtml).then(showSuccess).catch(() => {
-          fallbackCopyText(currentDocHtml, showSuccess);
-        });
-      } else {
-        fallbackCopyText(currentDocHtml, showSuccess);
-      }
-    }
-
     function fallbackCopyText(text, callback) {
       const ta = document.createElement('textarea');
       ta.value = text;
@@ -1600,31 +1456,9 @@
       ta.select();
       try {
         document.execCommand('copy');
-        callback();
-      } catch (err) {
-        alert('Panoya kopyalanamadı. Lütfen "HTML İndir" butonunu kullanarak doğrudan dosyayı indirin.');
-      }
+        if (callback) callback();
+      } catch (err) {}
       document.body.removeChild(ta);
-    }
-
-    function downloadHtmlFile() {
-      recordActivity();
-      const currentDocHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const blob = new Blob([currentDocHtml], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'index.html';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      const dlBtn = document.getElementById('downloadHtmlBtn');
-      if (dlBtn) {
-        dlBtn.textContent = '✅ İndirildi!';
-        setTimeout(() => { dlBtn.textContent = '⬇️ HTML İndir'; }, 2500);
-      }
     }
 
     /* ========================================================
@@ -1655,6 +1489,7 @@
 
     // ⚠️ KURAL: Yeni kategori eklendiğinde DAİMA bu nesnenin EN ÜSTÜNE (ilk anahtar) eklenir!
     const PARENT_CATEGORY_LABELS = {
+      eng_classroom_exam: { title: '🇬🇧📝 İngilizce 100 Puanlı Dinamik Sınav', color: '#0ea5e9' },
       turkish_reading: { title: '📖 Türkçe Okuma & Anlama Kitapları', color: '#f59e0b' },
       math_bilsem: { title: '🧠 BİLSEM Zeka & Mantık Sınavı', color: '#f43f5e' },
       math_data_graphs: { title: '📊 Tablo ve Grafik Okuma', color: '#6366f1' },
@@ -1713,6 +1548,7 @@
       { id: 'rhythm_3', subject: 'math', icon: '🍓', title: '3\'er Ritmik Sayma', subtitle: '3\'ten 30\'a İleri & Geri', color: '#ec4899', openAction: "selectRhythmStepAndOpen(3,'practice')" },
 
       // İNGİLİZCE KONU VE ÜNİTELER (EN SON EKLENENLER EN ÜSTTE)
+      { id: 'eng_classroom_exam', subject: 'english', icon: '🇬🇧📝', title: 'İngilizce 100 Puanlı Dinamik Sınav', subtitle: 'Sınıf Eşyaları, 1-20 Sayılar, This/These & Diyaloglar', color: '#0ea5e9', openAction: "startEngClassroomExam();switchMainTab('eng_classroom_exam')" },
       { id: 'eng_maarif_dialogues', subject: 'english', icon: '🗣️🔤', title: '13. Ünite: Maarif Konuşma & Alfabe', subtitle: 'Diyaloglar, 1-20 & A-Z Testi', color: '#8b5cf6', openAction: "openEngExtraTopic('eng_maarif_dialogues','lesson')" },
       { id: 'eng_actions_weather', subject: 'english', icon: '🚴☀️', title: '12. Ünite: Actions & Weather', subtitle: 'Can/Can\'t & Hava Durumu', color: '#06b6d4', openAction: "openEngExtraTopic('eng_actions_weather','lesson')" },
       { id: 'eng_fruits_food', subject: 'english', icon: '🍓🍎', title: '11. Ünite: Fruits, Food & Likes', subtitle: 'Yiyecekler & I like/don\'t like', color: '#ec4899', openAction: "openEngExtraTopic('eng_fruits_food','lesson')" },
@@ -1795,12 +1631,28 @@
       }
     }
 
+    let _lessonRecordsRawCache = null;
+    let _lessonRecordsObjCache = null;
+    function invalidateLessonRecordsCache() {
+      _lessonRecordsRawCache = null;
+      _lessonRecordsObjCache = null;
+    }
+
     function loadAllLessonRecords() {
       try {
-        const raw = localStorage.getItem(LESSON_PROGRESS_STORAGE_KEY);
-        if (!raw) return {};
+        const raw = localStorage.getItem(LESSON_PROGRESS_STORAGE_KEY) || '';
+        if (_lessonRecordsObjCache && raw === _lessonRecordsRawCache) {
+          return _lessonRecordsObjCache;
+        }
+        if (!raw) {
+          _lessonRecordsRawCache = '';
+          _lessonRecordsObjCache = {};
+          return _lessonRecordsObjCache;
+        }
         const parsed = JSON.parse(raw);
-        return (parsed && typeof parsed === 'object') ? parsed : {};
+        _lessonRecordsRawCache = raw;
+        _lessonRecordsObjCache = (parsed && typeof parsed === 'object') ? parsed : {};
+        return _lessonRecordsObjCache;
       } catch (e) {
         return {};
       }
@@ -1808,7 +1660,11 @@
 
     function saveAllLessonRecords(recordsMap) {
       try {
-        localStorage.setItem(LESSON_PROGRESS_STORAGE_KEY, JSON.stringify(recordsMap || {}));
+        const obj = recordsMap || {};
+        const serialized = JSON.stringify(obj);
+        _lessonRecordsRawCache = serialized;
+        _lessonRecordsObjCache = obj;
+        localStorage.setItem(LESSON_PROGRESS_STORAGE_KEY, serialized);
         if (typeof scheduleMemoryMirrorSync === 'function') scheduleMemoryMirrorSync();
       } catch (e) {}
     }
@@ -2104,12 +1960,28 @@
       };
     }
 
+    let _parentLogsRawCache = null;
+    let _parentLogsObjCache = null;
+    function invalidateParentLogsCache() {
+      _parentLogsRawCache = null;
+      _parentLogsObjCache = null;
+    }
+
     function loadAllParentLogs() {
       try {
-        const raw = localStorage.getItem(PARENT_LOGS_STORAGE_KEY);
-        if (!raw) return {};
+        const raw = localStorage.getItem(PARENT_LOGS_STORAGE_KEY) || '';
+        if (_parentLogsObjCache && raw === _parentLogsRawCache) {
+          return _parentLogsObjCache;
+        }
+        if (!raw) {
+          _parentLogsRawCache = '';
+          _parentLogsObjCache = {};
+          return _parentLogsObjCache;
+        }
         const parsed = JSON.parse(raw);
-        return (parsed && typeof parsed === 'object') ? parsed : {};
+        _parentLogsRawCache = raw;
+        _parentLogsObjCache = (parsed && typeof parsed === 'object') ? parsed : {};
+        return _parentLogsObjCache;
       } catch (e) {
         return {};
       }
@@ -2121,7 +1993,10 @@
         const keys = Object.keys(allLogs).sort().reverse();
         const trimmed = {};
         keys.slice(0, 120).forEach(k => { trimmed[k] = allLogs[k]; });
-        localStorage.setItem(PARENT_LOGS_STORAGE_KEY, JSON.stringify(trimmed));
+        const serialized = JSON.stringify(trimmed);
+        _parentLogsRawCache = serialized;
+        _parentLogsObjCache = trimmed;
+        localStorage.setItem(PARENT_LOGS_STORAGE_KEY, serialized);
         if (typeof scheduleMemoryMirrorSync === 'function') scheduleMemoryMirrorSync();
       } catch (e) {}
     }
@@ -2313,6 +2188,9 @@
             }
 
             if (restoredAnything) {
+              invalidateLessonRecordsCache();
+              invalidateParentLogsCache();
+              if (typeof invalidateTurkishReadingCache === 'function') invalidateTurkishReadingCache();
               syncTodayTimerFromStorage();
               updateBadgeCountDisplay();
               if (typeof updateHeaderStarUI === 'function') updateHeaderStarUI();
@@ -2471,6 +2349,9 @@
       }
 
       // Güncel zamanı ve sayacı senkronize et
+      invalidateLessonRecordsCache();
+      invalidateParentLogsCache();
+      if (typeof invalidateTurkishReadingCache === 'function') invalidateTurkishReadingCache();
       syncTodayTimerFromStorage();
       updateBadgeCountDisplay();
       if (typeof updateHeaderStarUI === 'function') updateHeaderStarUI();
@@ -2696,10 +2577,13 @@
       return `${secs} saniye`;
     }
 
+    let _lastTimerClockText = '';
     function updateStudyTimerDisplay() {
-      const textEl = document.getElementById('studyTimerText');
-      if (textEl) {
-        textEl.textContent = formatTimerClock(totalSeconds);
+      const formatted = formatTimerClock(totalSeconds);
+      if (formatted !== _lastTimerClockText) {
+        _lastTimerClockText = formatted;
+        const textEl = document.getElementById('studyTimerText');
+        if (textEl) textEl.textContent = formatted;
       }
       const liveParentEl = document.getElementById('parentTodayLiveDuration');
       if (liveParentEl && selectedParentDashboardDateKey === getTodayDateKey()) {
@@ -2711,6 +2595,7 @@
       const { todayKey, todayLog } = getOrCreateTodayLog();
       currentTrackingDateKey = todayKey;
       totalSeconds = todayLog.activeSeconds || 0;
+      _lastTimerClockText = '';
       updateStudyTimerDisplay();
     }
 
@@ -2745,7 +2630,7 @@
     // Başlangıçta bugünün süresini hafızadan yükle
     syncTodayTimerFromStorage();
 
-    // Ekranda açık olduğu sürece her saniye ilerler, arka plana geçince durur, yeni günde sıfırlanır
+    // Ekranda açık olduğu sürece her saniye ilerler, arka plana geçince durur; depolamayı 10 sn'de bir ve ayrılışta yazar
     setInterval(() => {
       const nowKey = getTodayDateKey();
       if (currentTrackingDateKey !== nowKey) {
@@ -2756,13 +2641,17 @@
       }
 
       if (checkIsScreenActive()) {
-        isPaused = false;
-        const badgeEl = document.getElementById('studyTimerBadge');
-        if (badgeEl) badgeEl.classList.remove('paused');
+        if (isPaused) {
+          isPaused = false;
+          const badgeEl = document.getElementById('studyTimerBadge');
+          if (badgeEl) badgeEl.classList.remove('paused');
+        }
         totalSeconds++;
-        persistCurrentSecondsToStorage();
+        if (totalSeconds % 10 === 0) {
+          persistCurrentSecondsToStorage();
+        }
         updateStudyTimerDisplay();
-      } else {
+      } else if (!isPaused) {
         isPaused = true;
         const badgeEl = document.getElementById('studyTimerBadge');
         if (badgeEl) badgeEl.classList.add('paused');
@@ -2804,6 +2693,7 @@
     });
 
     function recordActivity() {
+      if (isAppInForeground && !isPaused) return;
       isAppInForeground = true;
       if (isPaused && document.visibilityState === 'visible') {
         isPaused = false;
@@ -3771,6 +3661,9 @@
       } else if (tabId === 'math_bilsem') {
         document.getElementById('subHeaderTitle').textContent = '🧠 BİLSEM Zeka & Mantık Sınavı (10 Soruluk Dinamik Test)';
         openBilsemExamScreen(false);
+      } else if (tabId === 'eng_classroom_exam') {
+        document.getElementById('subHeaderTitle').textContent = '🇬🇧📝 İngilizce 100 Puanlı Dinamik Sınav (10 Soru • Sınıf & Sayılar)';
+        openEngClassroomExamScreen(false);
       } else if (tabId === 'eng_toys_games') {
         document.getElementById('subHeaderTitle').textContent = '🧸🪁 9. Ünite: Toys & Games (Oyuncaklar, Oyunlar, Renkler & Kaç Tane?)';
         renderEngToysGamesModule();
@@ -3856,15 +3749,15 @@
           id: 'english',
           icon: '🇬🇧',
           title: 'İNGİLİZCE DERSİ',
-          badge: 'TAM MEB & MAARİF MODELİ (13 ÜNİTE & TEMA)',
-          badgeBg: '#2563eb',
-          badgeColor: '#fff',
+          badge: 'EN YENİ • 100 PUANLIK DİNAMİK SINAV & 13 TEMA',
+          badgeBg: '#0ea5e9',
+          badgeColor: '#0f172a',
           borderColor: '#2563eb',
           activeBorderColor: '#38bdf8',
           bg: 'linear-gradient(135deg, rgba(37,99,235,0.22), rgba(6,182,212,0.18))',
           descColor: '#bae6fd',
           arrowColor: '#38bdf8',
-          desc: 'Maarif Konuşma & Alfabe • Yetenekler & Hava • Meyveler • Hayvanlar • Oyuncaklar • Sayfa 9-56 & Oyunlar'
+          desc: '100 Puanlı Dinamik İngilizce Sınavı • Maarif Konuşma & Alfabe • Yetenekler & Hava • Meyveler • Hayvanlar • Sayfa 9-56'
         }
       ];
 
@@ -4136,6 +4029,20 @@
 
       // ⚠️ KURAL: Yeni İngilizce ek ünitesi/özelliği eklendiğinde DAİMA bu dizinin EN ÜSTÜNE (0. sıraya) eklenir!
       const englishExtraUnitsMenu = [
+        {
+          id: 'eng_classroom_exam',
+          icon: '🇬🇧📝',
+          badge: 'YENİ • 100 PUANLIK DİNAMİK İNGİLİZCE SINAVI',
+          badgeBg: '#0ea5e9',
+          badgeColor: '#0f172a',
+          borderColor: '#0ea5e9',
+          bg: 'linear-gradient(145deg, rgba(14,165,233,0.22), rgba(15,23,42,0.96))',
+          titleColor: '#7dd3fc',
+          title: 'İngilizce 100 Puanlı Sınav (Her Seferinde Yeni)',
+          desc: 'Sınıf eşyaları, <strong>1-20 sayılar (Look &amp; Circle)</strong>, <strong>This is / These are</strong>, yazım ve dinleme soruları. Her girişte farklı 10 soru (10×10 = 100 Puan), tablet kalemi ve finalde yanlışları gösterir!',
+          cardClick: "switchMainTab('eng_classroom_exam')",
+          singleBtn: { label: '📝 10 Soruluk Yeni İngilizce Sınavını Başlat ➔', bg: '#0ea5e9', color: '#0f172a', action: "startEngClassroomExam(false);switchMainTab('eng_classroom_exam')" }
+        },
         {
           id: 'eng_maarif_dialogues',
           icon: '🗣️🔤',
@@ -4492,8 +4399,11 @@
                 </div>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="action-btn" style="background:#0ea5e9;color:#0f172a;font-size:12px;font-weight:900;padding:7px 14px;" onclick="startEngClassroomExam(false);switchMainTab('eng_classroom_exam')">
+                  📝 En Yeni: 100 Puanlı İngilizce Sınavı ➔
+                </button>
                 <button class="action-btn" style="background:#10b981;font-size:12px;font-weight:800;padding:7px 14px;" onclick="openEngExtraTopic('eng_maarif_dialogues','lesson')">
-                  🗣️ En Yeni: 13. Ünite Maarif Konuşma ➔
+                  🗣️ 13. Ünite Maarif Konuşma
                 </button>
                 <button class="action-btn" style="background:#2563eb;font-size:12px;font-weight:800;padding:7px 14px;" onclick="switchMainTab('unit1')">
                   1. Üniteden Başla
@@ -4501,15 +4411,15 @@
               </div>
             </div>
 
-            <!-- 1. BÖLÜM (EN ÜSTTE - EN YENİ): 13-9. ÜNİTELER & MAARİF KONUŞMA ATÖLYESİ -->
+            <!-- 1. BÖLÜM (EN ÜSTTE - EN YENİ): DİNAMİK SINAV, 13-9. ÜNİTELER & MAARİF KONUŞMA ATÖLYESİ -->
             <div style="margin-bottom:10px;">
               <span style="display:inline-block;background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(16,185,129,0.45);font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px;">
-                🌟 1. BÖLÜM (EN YENİLER): MAARİF KONUŞMA ATÖLYESİ &amp; 13 - 9. ÜNİTELER
+                🌟 1. BÖLÜM (EN YENİLER): 100 PUANLI DİNAMİK SINAV &amp; 13 - 9. ÜNİTELER
               </span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(290px, 1fr));gap:14px;margin-bottom:22px;">
               ${englishExtraUnitsMenu.map(eu => `
-                <div class="card" style="margin-bottom:0;background:${eu.bg};border:2px solid ${eu.borderColor};cursor:pointer;" onclick="openEngExtraTopic('${eu.id}','lesson')">
+                <div class="card" style="margin-bottom:0;background:${eu.bg};border:2px solid ${eu.borderColor};cursor:pointer;" onclick="${eu.cardClick || `openEngExtraTopic('${eu.id}','lesson')`}">
                   <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
                     <div style="font-size:36px;background:rgba(255,255,255,0.08);padding:8px;border-radius:14px;">${eu.icon}</div>
                     <div>
@@ -4519,10 +4429,14 @@
                   </div>
                   <p style="font-size:12px;color:#cbd5e1;margin:0 0 8px;">${eu.desc}</p>
                   ${renderLessonCoverStatsHtml(eu.id, eu.borderColor, true)}
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <button class="action-btn" style="flex:1;background:${eu.lessonBtn.bg};color:#fff;font-size:12px;font-weight:800;padding:8px;" onclick="event.stopPropagation();openEngExtraTopic('${eu.id}','lesson');">${eu.lessonBtn.label}</button>
-                    <button class="action-btn" style="flex:1;background:${eu.quizBtn.bg};color:#fff;font-size:12px;font-weight:800;padding:8px;" onclick="event.stopPropagation();openEngExtraTopic('${eu.id}','quiz');">${eu.quizBtn.label}</button>
-                  </div>
+                  ${eu.singleBtn ? `
+                    <button class="action-btn" style="width:100%;background:${eu.singleBtn.bg};color:${eu.singleBtn.color};font-size:12px;font-weight:900;padding:10px;" onclick="event.stopPropagation();${eu.singleBtn.action}">${eu.singleBtn.label}</button>
+                  ` : `
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                      <button class="action-btn" style="flex:1;background:${eu.lessonBtn.bg};color:#fff;font-size:12px;font-weight:800;padding:8px;" onclick="event.stopPropagation();openEngExtraTopic('${eu.id}','lesson');">${eu.lessonBtn.label}</button>
+                      <button class="action-btn" style="flex:1;background:${eu.quizBtn.bg};color:#fff;font-size:12px;font-weight:800;padding:8px;" onclick="event.stopPropagation();openEngExtraTopic('${eu.id}','quiz');">${eu.quizBtn.label}</button>
+                    </div>
+                  `}
                 </div>
               `).join('')}
             </div>
@@ -6249,28 +6163,6 @@
         solution: "60 - 24 işlemi: 0'dan 4 çıkmaz. 6 onluktan 1 onluk alırız (5 onluk kalır). 10 - 4 = 6. Onlar basamağı: 5 - 2 = 3. Kalan: 36 yumurta."
       }
     ];
-
-    function setMathStage(stage, module) {
-      recordActivity();
-      mathActiveStage = stage;
-      if (module === 'addition') {
-        renderMathAddition();
-        if (stage === 'practice') {
-          setTimeout(() => scrollToInteractiveBoard('interactiveAdditionSection'), 120);
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      } else if (module === 'subtraction') {
-        renderMathSubtraction();
-        if (stage === 'practice') {
-          setTimeout(() => scrollToInteractiveBoard('interactiveSubtractionSection'), 120);
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      } else if (module === 'problems') {
-        renderMathProblems();
-      }
-    }
 
     function scrollToInteractiveBoard(sectionId) {
       const el = document.getElementById(sectionId);
@@ -14873,20 +14765,6 @@
       renderActiveQuiz();
     }
 
-    function renderQuiz() {
-      renderQuizHub();
-    }
-
-    function nextQuizQuestion() {
-      if (currentQuizIndex < (quizTopicBanks[activeTopicId]?.questions?.length || 10)) {
-        currentQuizIndex++;
-        quizWrongInCurrent = 0;
-        quizWrongClicked = [];
-        quizAnsweredCorrectly = false;
-        renderActiveQuiz();
-      }
-    }
-
     /* ========================================================
        8. FLASHCARDS (FLAŞ KARTLAR)
     ======================================================== */
@@ -17831,6 +17709,16 @@
       ctx.restore();
     }
 
+    let bilsemRedrawRafId = 0;
+    function bilsemScheduleRedraw() {
+      if (bilsemRedrawRafId) return;
+      const schedule = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (cb => setTimeout(cb, 16));
+      bilsemRedrawRafId = schedule(() => {
+        bilsemRedrawRafId = 0;
+        bilsemRedrawCanvas();
+      });
+    }
+
     function bilsemInitCanvas() {
       const canvas = document.getElementById('bilsemDrawCanvas');
       const surface = document.getElementById('bilsemDrawableSurface');
@@ -17842,7 +17730,7 @@
         bilsemResizeListenerBound = true;
         window.addEventListener('resize', () => {
           if (currentMainTab === 'math_bilsem' && !bilsemExamState.finished) {
-            bilsemRedrawCanvas();
+            bilsemScheduleRedraw();
           }
         });
       }
@@ -17883,11 +17771,14 @@
         ev.preventDefault();
         const pt = getRelPoint(ev);
         bilsemActiveStroke.points.push(pt);
-        bilsemRedrawCanvas();
+        bilsemScheduleRedraw();
       };
 
       const endStroke = () => {
-        bilsemActiveStroke = null;
+        if (bilsemActiveStroke) {
+          bilsemActiveStroke = null;
+          bilsemRedrawCanvas();
+        }
       };
       canvas.onpointerup = endStroke;
       canvas.onpointercancel = endStroke;
@@ -18258,6 +18149,1669 @@
       if (ans && ans.question && ans.question.explanation && typeof speakTurkish === 'function') {
         speakTurkish(ans.question.explanation, 0.94);
       }
+    }
+
+    /* ========================================================
+       İNGİLİZCE 100 PUANLI DİNAMİK SINAV MOTORU
+       (Sınıf Eşyaları, 1-20 Sayılar, This is / These are,
+        Yazım, Yönergeler, Dinleme • 14 Prosedürel Aile • 6 Şık A-F
+        • Tablet Kalem & Kareli Not Kağıdı + Final Yanlış İnceleme)
+    ======================================================== */
+    const ENG_NUMBERS_1_20 = {
+      1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five',
+      6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten',
+      11: 'eleven', 12: 'twelve', 13: 'thirteen', 14: 'fourteen', 15: 'fifteen',
+      16: 'sixteen', 17: 'seventeen', 18: 'eighteen', 19: 'nineteen', 20: 'twenty'
+    };
+
+    const ENG_NUM_CONFUSABLES = {
+      2: [12, 20, 3, 4], 3: [13, 3, 2, 15], 4: [14, 5, 12, 6], 5: [15, 4, 6, 14],
+      6: [16, 7, 5, 17], 7: [17, 19, 6, 8], 8: [18, 9, 7, 19], 9: [19, 18, 8, 10],
+      10: [16, 20, 11, 9], 11: [12, 1, 10, 14], 12: [20, 11, 2, 13], 13: [15, 3, 14, 12],
+      14: [4, 15, 13, 16], 15: [5, 20, 14, 13], 16: [6, 10, 17, 15], 17: [7, 19, 16, 18],
+      18: [8, 9, 19, 17], 19: [9, 7, 18, 20], 20: [12, 15, 10, 19]
+    };
+
+    function engSvgBox(inner, size = 76) {
+      return `<svg viewBox="0 0 100 100" style="width:${size}px;height:${size}px;display:block;margin:0 auto;">
+        <rect x="3" y="3" width="94" height="94" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+        ${inner}
+      </svg>`;
+    }
+
+    const ENG_CLASSROOM_ITEMS = [
+      {
+        id: 'pencil', word: 'pencil', plural: 'pencils', articlePhrase: 'a pencil',
+        sentence: 'This is a pencil.', tr: 'kurşun kalem', trSentence: 'Bu bir kurşun kalemdir.', category: 'writing',
+        svg: (sz = 76) => engSvgBox(`
+          <g transform="rotate(-35 50 50)">
+            <rect x="41" y="20" width="18" height="48" rx="2" fill="#facc15" stroke="#0f172a" stroke-width="2.2"/>
+            <rect x="41" y="13" width="18" height="9" rx="3" fill="#f472b6" stroke="#0f172a" stroke-width="2"/>
+            <rect x="41" y="20" width="18" height="6" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="47" y1="26" x2="47" y2="68" stroke="#ca8a04" stroke-width="1.5"/>
+            <line x1="53" y1="26" x2="53" y2="68" stroke="#ca8a04" stroke-width="1.5"/>
+            <polygon points="41,68 59,68 50,86" fill="#fed7aa" stroke="#0f172a" stroke-width="2.2"/>
+            <polygon points="47,80 53,80 50,86" fill="#0f172a"/>
+          </g>`, sz)
+      },
+      {
+        id: 'coloured_pencil', word: 'coloured pencil', plural: 'coloured pencils', articlePhrase: 'a coloured pencil',
+        sentence: 'This is a coloured pencil.', tr: 'boya kalemi', trSentence: 'Bu bir boya kalemidir.', category: 'writing',
+        svg: (sz = 76) => engSvgBox(`
+          <g transform="rotate(-20 34 52)">
+            <rect x="27" y="22" width="12" height="46" rx="2" fill="#ef4444" stroke="#0f172a" stroke-width="2"/>
+            <polygon points="27,68 39,68 33,82" fill="#fde68a" stroke="#0f172a" stroke-width="1.8"/>
+            <polygon points="31,77 35,77 33,82" fill="#ef4444"/>
+          </g>
+          <g transform="rotate(0 50 50)">
+            <rect x="44" y="16" width="12" height="50" rx="2" fill="#3b82f6" stroke="#0f172a" stroke-width="2"/>
+            <polygon points="44,66 56,66 50,82" fill="#fde68a" stroke="#0f172a" stroke-width="1.8"/>
+            <polygon points="48,76 52,76 50,82" fill="#2563eb"/>
+          </g>
+          <g transform="rotate(20 66 52)">
+            <rect x="61" y="22" width="12" height="46" rx="2" fill="#22c55e" stroke="#0f172a" stroke-width="2"/>
+            <polygon points="61,68 73,68 67,82" fill="#fde68a" stroke="#0f172a" stroke-width="1.8"/>
+            <polygon points="65,77 69,77 67,82" fill="#16a34a"/>
+          </g>`, sz)
+      },
+      {
+        id: 'crayon', word: 'crayon', plural: 'crayons', articlePhrase: 'a crayon',
+        sentence: 'This is a crayon.', tr: 'pastel boya', trSentence: 'Bu bir pastel boyadır.', category: 'writing',
+        svg: (sz = 76) => engSvgBox(`
+          <g transform="rotate(-30 50 52)">
+            <rect x="38" y="24" width="24" height="54" rx="4" fill="#fb923c" stroke="#0f172a" stroke-width="2.2"/>
+            <rect x="38" y="34" width="24" height="34" fill="#fed7aa" stroke="#0f172a" stroke-width="1.8"/>
+            <line x1="38" y1="40" x2="62" y2="40" stroke="#0f172a" stroke-width="2"/>
+            <line x1="38" y1="62" x2="62" y2="62" stroke="#0f172a" stroke-width="2"/>
+            <path d="M42 51 Q46 46 50 51 T58 51" fill="none" stroke="#ea580c" stroke-width="2.5"/>
+            <polygon points="41,24 59,24 54,12 46,12" fill="#ea580c" stroke="#0f172a" stroke-width="2"/>
+          </g>`, sz)
+      },
+      {
+        id: 'rubber', word: 'rubber', plural: 'rubbers', articlePhrase: 'a rubber',
+        sentence: 'This is a rubber.', tr: 'silgi', trSentence: 'Bu bir silgidir.', category: 'paper',
+        svg: (sz = 76) => engSvgBox(`
+          <g transform="rotate(-18 50 52)">
+            <rect x="20" y="34" width="60" height="34" rx="6" fill="#fda4af" stroke="#0f172a" stroke-width="2.4"/>
+            <rect x="48" y="34" width="32" height="34" rx="5" fill="#60a5fa" stroke="#0f172a" stroke-width="2.4"/>
+            <line x1="48" y1="34" x2="48" y2="68" stroke="#0f172a" stroke-width="2.4"/>
+            <circle cx="34" cy="48" r="2.2" fill="#0f172a"/>
+            <circle cx="42" cy="48" r="2.2" fill="#0f172a"/>
+            <path d="M35 55 Q38 59 41 55" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>
+          </g>`, sz)
+      },
+      {
+        id: 'sharpener', word: 'sharpener', plural: 'sharpeners', articlePhrase: 'a sharpener',
+        sentence: 'This is a sharpener.', tr: 'kalemtıraş', trSentence: 'Bu bir kalemtıraştır.', category: 'paper',
+        svg: (sz = 76) => engSvgBox(`
+          <path d="M24 30 Q24 22 32 22 L68 22 Q76 22 76 30 L72 72 Q72 78 64 78 L36 78 Q28 78 28 72 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="2.4"/>
+          <rect x="40" y="28" width="18" height="42" rx="3" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+          <line x1="51" y1="28" x2="51" y2="70" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="45" cy="49" r="3" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+          <circle cx="64" cy="50" r="7" fill="#0f172a"/>`, sz)
+      },
+      {
+        id: 'board_marker', word: 'board marker', plural: 'board markers', articlePhrase: 'a board marker',
+        sentence: 'This is a board marker.', tr: 'tahta kalemi', trSentence: 'Bu bir tahta kalemidir.', category: 'writing',
+        svg: (sz = 76) => engSvgBox(`
+          <g transform="rotate(-32 50 50)">
+            <rect x="38" y="26" width="24" height="52" rx="4" fill="#f8fafc" stroke="#0f172a" stroke-width="2.4"/>
+            <rect x="38" y="26" width="24" height="16" rx="3" fill="#2563eb" stroke="#0f172a" stroke-width="2.2"/>
+            <rect x="43" y="14" width="14" height="12" rx="2" fill="#2563eb" stroke="#0f172a" stroke-width="2"/>
+            <rect x="46" y="8" width="8" height="6" rx="2" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.8"/>
+            <rect x="43" y="48" width="14" height="22" rx="2" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+          </g>`, sz)
+      },
+      {
+        id: 'book', word: 'book', plural: 'books', articlePhrase: 'a book',
+        sentence: 'This is a book.', tr: 'kitap', trSentence: 'Bu bir kitaptır.', category: 'paper',
+        svg: (sz = 76) => engSvgBox(`
+          <rect x="22" y="18" width="54" height="64" rx="6" fill="#ef4444" stroke="#0f172a" stroke-width="2.4"/>
+          <rect x="22" y="18" width="11" height="64" rx="3" fill="#b91c1c" stroke="#0f172a" stroke-width="2.2"/>
+          <rect x="39" y="28" width="29" height="20" rx="3" fill="#fef3c7" stroke="#0f172a" stroke-width="1.8"/>
+          <line x1="43" y1="35" x2="64" y2="35" stroke="#0f172a" stroke-width="2"/>
+          <line x1="43" y1="41" x2="58" y2="41" stroke="#0f172a" stroke-width="2"/>
+          <polygon points="56,74 64,74 64,88 60,83 56,88" fill="#facc15" stroke="#0f172a" stroke-width="1.6"/>`, sz)
+      },
+      {
+        id: 'notebook', word: 'notebook', plural: 'notebooks', articlePhrase: 'a notebook',
+        sentence: 'This is a notebook.', tr: 'defter', trSentence: 'Bu bir defterdir.', category: 'paper',
+        svg: (sz = 76) => engSvgBox(`
+          <rect x="26" y="16" width="52" height="68" rx="6" fill="#22c55e" stroke="#0f172a" stroke-width="2.4"/>
+          <rect x="36" y="26" width="32" height="20" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+          <line x1="40" y1="33" x2="64" y2="33" stroke="#64748b" stroke-width="1.8"/>
+          <line x1="40" y1="40" x2="64" y2="40" stroke="#64748b" stroke-width="1.8"/>
+          ${[22, 32, 42, 52, 62, 72].map(y => `
+            <circle cx="26" cy="${y}" r="3" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+            <path d="M18 ${y} C18 ${y - 4}, 26 ${y - 4}, 26 ${y}" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+          `).join('')}`, sz)
+      },
+      {
+        id: 'pencil_case', word: 'pencil case', plural: 'pencil cases', articlePhrase: 'a pencil case',
+        sentence: 'This is a pencil case.', tr: 'kalemlik', trSentence: 'Bu bir kalemliktir.', category: 'paper',
+        svg: (sz = 76) => engSvgBox(`
+          <rect x="16" y="34" width="68" height="42" rx="14" fill="#a855f7" stroke="#0f172a" stroke-width="2.4"/>
+          <line x1="18" y1="46" x2="82" y2="46" stroke="#fde047" stroke-width="3"/>
+          <circle cx="72" cy="46" r="4.5" fill="#facc15" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="28" y="20" width="9" height="16" fill="#facc15" stroke="#0f172a" stroke-width="1.8"/>
+          <polygon points="28,20 37,20 32.5,12" fill="#fed7aa" stroke="#0f172a" stroke-width="1.6"/>
+          <rect x="44" y="18" width="9" height="18" rx="2" fill="#38bdf8" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="28" y="55" width="44" height="12" rx="5" fill="#e9d5ff" stroke="#0f172a" stroke-width="1.5"/>`, sz)
+      },
+      {
+        id: 'scissors', word: 'scissors', plural: 'scissors', articlePhrase: 'scissors',
+        sentence: 'These are scissors.', tr: 'makas', trSentence: 'Bunlar makastır.', category: 'paper', isPluralOnly: true,
+        svg: (sz = 76) => engSvgBox(`
+          <polygon points="48,48 78,24 82,30 53,54" fill="#cbd5e1" stroke="#0f172a" stroke-width="2.2"/>
+          <polygon points="48,52 78,76 82,70 53,46" fill="#94a3b8" stroke="#0f172a" stroke-width="2.2"/>
+          <circle cx="29" cy="34" r="12" fill="#ef4444" stroke="#0f172a" stroke-width="2.4"/>
+          <circle cx="29" cy="34" r="5.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="29" cy="66" r="12" fill="#ef4444" stroke="#0f172a" stroke-width="2.4"/>
+          <circle cx="29" cy="66" r="5.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <line x1="39" y1="39" x2="50" y2="50" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+          <line x1="39" y1="61" x2="50" y2="50" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="52" cy="50" r="2.8" fill="#0f172a"/>`, sz)
+      },
+      {
+        id: 'glue', word: 'glue', plural: 'glue', articlePhrase: 'glue',
+        sentence: 'This is glue.', tr: 'yapıştırıcı', trSentence: 'Bu yapıştırıcıdır.', category: 'paper', isUncountable: true,
+        svg: (sz = 76) => engSvgBox(`
+          <polygon points="45,12 55,12 58,24 42,24" fill="#f97316" stroke="#0f172a" stroke-width="2"/>
+          <rect x="40" y="24" width="20" height="8" rx="2" fill="#fb923c" stroke="#0f172a" stroke-width="2"/>
+          <rect x="32" y="32" width="36" height="52" rx="8" fill="#f8fafc" stroke="#0f172a" stroke-width="2.4"/>
+          <rect x="35" y="44" width="30" height="24" rx="3" fill="#facc15" stroke="#0f172a" stroke-width="1.8"/>
+          <text x="50" y="60" text-anchor="middle" font-size="10" font-weight="900" fill="#0f172a">GLUE</text>`, sz)
+      },
+      {
+        id: 'chalk', word: 'chalk', plural: 'chalk', articlePhrase: 'chalk',
+        sentence: 'This is chalk.', tr: 'tebeşir', trSentence: 'Bu tebeşirdir.', category: 'writing', isUncountable: true,
+        svg: (sz = 76) => engSvgBox(`
+          <rect x="18" y="44" width="64" height="36" rx="4" fill="#166534" stroke="#0f172a" stroke-width="2.2"/>
+          <g transform="rotate(-14 38 42)">
+            <rect x="31" y="20" width="13" height="44" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+            <ellipse cx="37.5" cy="22" rx="6.5" ry="2.5" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+          </g>
+          <g transform="rotate(8 54 44)">
+            <rect x="48" y="22" width="13" height="44" rx="4" fill="#fef08a" stroke="#0f172a" stroke-width="2.2"/>
+            <ellipse cx="54.5" cy="24" rx="6.5" ry="2.5" fill="#fde047" stroke="#0f172a" stroke-width="1.5"/>
+          </g>
+          <g transform="rotate(24 68 46)">
+            <rect x="62" y="24" width="12" height="40" rx="4" fill="#fbcfe8" stroke="#0f172a" stroke-width="2.2"/>
+          </g>
+          <rect x="18" y="54" width="64" height="26" rx="3" fill="#f59e0b" stroke="#0f172a" stroke-width="2.2"/>`, sz)
+      },
+      {
+        id: 'desk', word: 'desk', plural: 'desks', articlePhrase: 'a desk',
+        sentence: 'This is a desk.', tr: 'öğrenci sırası', trSentence: 'Bu bir öğrenci sırasıdır.', category: 'furniture',
+        svg: (sz = 76) => engSvgBox(`
+          <polygon points="16,32 76,24 84,36 24,44" fill="#f59e0b" stroke="#0f172a" stroke-width="2.2"/>
+          <rect x="24" y="42" width="52" height="12" fill="#d97706" stroke="#0f172a" stroke-width="2"/>
+          <rect x="28" y="45" width="44" height="6" fill="#78350f"/>
+          <rect x="23" y="44" width="6" height="38" fill="#64748b" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="71" y="42" width="6" height="40" fill="#64748b" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="20" y="64" width="58" height="4" fill="#475569"/>`, sz)
+      },
+      {
+        id: 'table', word: 'table', plural: 'tables', articlePhrase: 'a table',
+        sentence: 'This is a table.', tr: 'masa', trSentence: 'Bu bir masadır.', category: 'furniture',
+        svg: (sz = 76) => engSvgBox(`
+          <polygon points="14,34 86,34 80,44 20,44" fill="#d97706" stroke="#0f172a" stroke-width="2.4"/>
+          <rect x="18" y="44" width="64" height="6" fill="#b45309" stroke="#0f172a" stroke-width="2"/>
+          <rect x="22" y="50" width="7" height="32" fill="#92400e" stroke="#0f172a" stroke-width="2"/>
+          <rect x="71" y="50" width="7" height="32" fill="#92400e" stroke="#0f172a" stroke-width="2"/>
+          <rect x="32" y="50" width="6" height="24" fill="#78350f" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="62" y="50" width="6" height="24" fill="#78350f" stroke="#0f172a" stroke-width="1.8"/>`, sz)
+      },
+      {
+        id: 'chair', word: 'chair', plural: 'chairs', articlePhrase: 'a chair',
+        sentence: 'This is a chair.', tr: 'sandalye', trSentence: 'Bu bir sandalyedir.', category: 'furniture',
+        svg: (sz = 76) => engSvgBox(`
+          <rect x="30" y="18" width="38" height="22" rx="4" fill="#3b82f6" stroke="#0f172a" stroke-width="2.2"/>
+          <rect x="32" y="40" width="5" height="14" fill="#64748b" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="61" y="40" width="5" height="14" fill="#64748b" stroke="#0f172a" stroke-width="1.8"/>
+          <polygon points="28,54 70,54 74,62 24,62" fill="#2563eb" stroke="#0f172a" stroke-width="2.2"/>
+          <rect x="27" y="62" width="6" height="22" fill="#475569" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="65" y="62" width="6" height="22" fill="#475569" stroke="#0f172a" stroke-width="1.8"/>`, sz)
+      },
+      {
+        id: 'board', word: 'board', plural: 'boards', articlePhrase: 'a board',
+        sentence: 'This is a board.', tr: 'yazı tahtası', trSentence: 'Bu bir yazı tahtasıdır.', category: 'furniture',
+        svg: (sz = 76) => engSvgBox(`
+          <rect x="14" y="20" width="72" height="52" rx="4" fill="#b45309" stroke="#0f172a" stroke-width="2.4"/>
+          <rect x="20" y="26" width="60" height="40" rx="2" fill="#15803d" stroke="#0f172a" stroke-width="1.8"/>
+          <text x="50" y="48" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff">A B C</text>
+          <rect x="28" y="68" width="44" height="6" rx="2" fill="#d97706" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="44" y="64" width="12" height="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>`, sz)
+      },
+      {
+        id: 'smart_board', word: 'smart board', plural: 'smart boards', articlePhrase: 'a smart board',
+        sentence: 'This is a smart board.', tr: 'akıllı tahta', trSentence: 'Bu bir akıllı tahtadır.', category: 'tech',
+        svg: (sz = 76) => engSvgBox(`
+          <rect x="12" y="18" width="76" height="52" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="2.4"/>
+          <rect x="17" y="23" width="66" height="40" rx="2" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+          <circle cx="34" cy="40" r="8" fill="#38bdf8" stroke="#0f172a" stroke-width="1.6"/>
+          <polygon points="32,36 39,40 32,44" fill="#ffffff"/>
+          <rect x="48" y="32" width="28" height="6" rx="2" fill="#f59e0b" stroke="#0f172a" stroke-width="1.4"/>
+          <rect x="48" y="43" width="22" height="6" rx="2" fill="#10b981" stroke="#0f172a" stroke-width="1.4"/>
+          <rect x="28" y="70" width="44" height="5" rx="2" fill="#64748b" stroke="#0f172a" stroke-width="1.6"/>
+          <line x1="36" y1="75" x2="36" y2="84" stroke="#0f172a" stroke-width="3"/>
+          <line x1="64" y1="75" x2="64" y2="84" stroke="#0f172a" stroke-width="3"/>`, sz)
+      },
+      {
+        id: 'computer', word: 'computer', plural: 'computers', articlePhrase: 'a computer',
+        sentence: 'This is a computer.', tr: 'bilgisayar', trSentence: 'Bu bir bilgisayardır.', category: 'tech',
+        svg: (sz = 76) => engSvgBox(`
+          <rect x="20" y="16" width="60" height="40" rx="5" fill="#334155" stroke="#0f172a" stroke-width="2.2"/>
+          <rect x="25" y="21" width="50" height="29" rx="2" fill="#bae6fd" stroke="#0f172a" stroke-width="1.5"/>
+          <circle cx="50" cy="35" r="7" fill="#3b82f6" stroke="#0f172a" stroke-width="1.5"/>
+          <rect x="44" y="56" width="12" height="7" fill="#64748b" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="34" y="63" width="32" height="4" rx="2" fill="#475569" stroke="#0f172a" stroke-width="1.6"/>
+          <polygon points="18,72 68,72 72,83 14,83" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+          <ellipse cx="80" cy="78" rx="6" ry="8" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.8"/>`, sz)
+      },
+      {
+        id: 'tablet', word: 'tablet', plural: 'tablets', articlePhrase: 'a tablet',
+        sentence: 'This is a tablet.', tr: 'tablet', trSentence: 'Bu bir tablettir.', category: 'tech',
+        svg: (sz = 76) => engSvgBox(`
+          <rect x="26" y="12" width="48" height="76" rx="8" fill="#1e293b" stroke="#0f172a" stroke-width="2.4"/>
+          <rect x="31" y="19" width="38" height="58" rx="3" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+          <rect x="36" y="25" width="12" height="12" rx="3" fill="#ef4444" stroke="#0f172a" stroke-width="1.2"/>
+          <rect x="52" y="25" width="12" height="12" rx="3" fill="#22c55e" stroke="#0f172a" stroke-width="1.2"/>
+          <rect x="36" y="42" width="12" height="12" rx="3" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <rect x="52" y="42" width="12" height="12" rx="3" fill="#8b5cf6" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="50" cy="82" r="3" fill="#94a3b8"/>`, sz)
+      },
+      {
+        id: 'door', word: 'door', plural: 'doors', articlePhrase: 'a door',
+        sentence: 'This is a door.', tr: 'kapı', trSentence: 'Bu bir kapıdır.', category: 'furniture',
+        svg: (sz = 76) => engSvgBox(`
+          <rect x="27" y="12" width="46" height="76" rx="3" fill="#b45309" stroke="#0f172a" stroke-width="2.4"/>
+          <rect x="34" y="20" width="32" height="24" rx="2" fill="#e0f2fe" stroke="#0f172a" stroke-width="2"/>
+          <line x1="50" y1="20" x2="50" y2="44" stroke="#0f172a" stroke-width="1.8"/>
+          <line x1="34" y1="32" x2="66" y2="32" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="35" y="54" width="30" height="26" rx="2" fill="#92400e" stroke="#0f172a" stroke-width="1.8"/>
+          <circle cx="66" cy="52" r="3.5" fill="#facc15" stroke="#0f172a" stroke-width="1.6"/>`, sz)
+      },
+      {
+        id: 'clock', word: 'clock', plural: 'clocks', articlePhrase: 'a clock',
+        sentence: 'This is a clock.', tr: 'saat', trSentence: 'Bu bir saattir.', category: 'tech',
+        svg: (sz = 76) => engSvgBox(`
+          <circle cx="50" cy="50" r="33" fill="#ef4444" stroke="#0f172a" stroke-width="2.4"/>
+          <circle cx="50" cy="50" r="26" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <text x="50" y="34" text-anchor="middle" font-size="8" font-weight="900" fill="#0f172a">12</text>
+          <text x="68" y="53" text-anchor="middle" font-size="8" font-weight="900" fill="#0f172a">3</text>
+          <text x="50" y="71" text-anchor="middle" font-size="8" font-weight="900" fill="#0f172a">6</text>
+          <text x="32" y="53" text-anchor="middle" font-size="8" font-weight="900" fill="#0f172a">9</text>
+          <line x1="50" y1="50" x2="50" y2="37" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"/>
+          <line x1="50" y1="50" x2="62" y2="50" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="50" cy="50" r="2.8" fill="#0f172a"/>`, sz)
+      },
+      {
+        id: 'bookcase', word: 'bookcase', plural: 'bookcases', articlePhrase: 'a bookcase',
+        sentence: 'This is a bookcase.', tr: 'kitaplık', trSentence: 'Bu bir kitaplıktır.', category: 'furniture',
+        svg: (sz = 76) => engSvgBox(`
+          <rect x="20" y="14" width="60" height="72" rx="4" fill="#b45309" stroke="#0f172a" stroke-width="2.4"/>
+          <rect x="25" y="19" width="50" height="27" fill="#fef3c7" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="25" y="51" width="50" height="28" fill="#fef3c7" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="28" y="24" width="8" height="22" fill="#ef4444" stroke="#0f172a" stroke-width="1.4"/>
+          <rect x="37" y="26" width="8" height="20" fill="#3b82f6" stroke="#0f172a" stroke-width="1.4"/>
+          <rect x="46" y="23" width="9" height="23" fill="#22c55e" stroke="#0f172a" stroke-width="1.4"/>
+          <rect x="56" y="27" width="8" height="19" fill="#a855f7" stroke="#0f172a" stroke-width="1.4"/>
+          <rect x="29" y="56" width="9" height="23" fill="#f59e0b" stroke="#0f172a" stroke-width="1.4"/>
+          <rect x="39" y="58" width="8" height="21" fill="#ec4899" stroke="#0f172a" stroke-width="1.4"/>
+          <rect x="55" y="55" width="9" height="24" fill="#06b6d4" stroke="#0f172a" stroke-width="1.4"/>`, sz)
+      }
+    ];
+
+    const ENG_COMMANDS = [
+      {
+        id: 'open_door', en: 'Open the door.', tr: 'Kapıyı aç.',
+        svg: (sz = 86) => engSvgBox(`
+          <rect x="26" y="14" width="44" height="72" fill="#1e293b" stroke="#0f172a" stroke-width="2.2"/>
+          <polygon points="26,14 54,22 54,82 26,86" fill="#d97706" stroke="#0f172a" stroke-width="2.2"/>
+          <circle cx="49" cy="52" r="2.8" fill="#fde047" stroke="#0f172a" stroke-width="1.2"/>
+          <path d="M58 50 L78 50 M71 43 L79 50 L71 57" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`, sz)
+      },
+      {
+        id: 'close_door', en: 'Close the door.', tr: 'Kapıyı kapat.',
+        svg: (sz = 86) => engSvgBox(`
+          <rect x="28" y="14" width="44" height="72" rx="2" fill="#b45309" stroke="#0f172a" stroke-width="2.2"/>
+          <rect x="35" y="22" width="30" height="20" fill="#bae6fd" stroke="#0f172a" stroke-width="1.8"/>
+          <circle cx="65" cy="52" r="3.2" fill="#fde047" stroke="#0f172a" stroke-width="1.4"/>
+          <path d="M84 50 L68 50 M74 44 L67 50 L74 56" fill="none" stroke="#e11d48" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`, sz)
+      },
+      {
+        id: 'open_window', en: 'Open the window.', tr: 'Pencereyi aç.',
+        svg: (sz = 86) => engSvgBox(`
+          <rect x="18" y="18" width="64" height="60" rx="4" fill="#bae6fd" stroke="#0f172a" stroke-width="2.4"/>
+          <polygon points="18,18 36,24 36,72 18,78" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <polygon points="82,18 64,24 64,72 82,78" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <path d="M38 48 Q50 38 62 48" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
+          <path d="M40 58 Q50 48 60 58" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>`, sz)
+      },
+      {
+        id: 'close_window', en: 'Close the window.', tr: 'Pencereyi kapat.',
+        svg: (sz = 86) => engSvgBox(`
+          <rect x="20" y="18" width="60" height="60" rx="4" fill="#e0f2fe" stroke="#0f172a" stroke-width="2.4"/>
+          <line x1="50" y1="18" x2="50" y2="78" stroke="#0f172a" stroke-width="2.6"/>
+          <line x1="20" y1="48" x2="80" y2="48" stroke="#0f172a" stroke-width="2.6"/>
+          <path d="M34 38 L46 38 M66 38 L54 38" stroke="#e11d48" stroke-width="3.2" stroke-linecap="round"/>`, sz)
+      },
+      {
+        id: 'stand_up', en: 'Stand up.', tr: 'Ayağa kalk.',
+        svg: (sz = 86) => engSvgBox(`
+          <circle cx="42" cy="24" r="8" fill="#fed7aa" stroke="#0f172a" stroke-width="2"/>
+          <rect x="35" y="34" width="14" height="24" rx="4" fill="#3b82f6" stroke="#0f172a" stroke-width="2"/>
+          <line x1="38" y1="58" x2="36" y2="80" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round"/>
+          <line x1="46" y1="58" x2="48" y2="80" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M72 72 L72 28 M64 36 L72 26 L80 36" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`, sz)
+      },
+      {
+        id: 'sit_down', en: 'Sit down.', tr: 'Otur.',
+        svg: (sz = 86) => engSvgBox(`
+          <path d="M24 44 L24 76 M24 58 L48 58 L48 76" fill="none" stroke="#64748b" stroke-width="3.4" stroke-linecap="round"/>
+          <circle cx="38" cy="26" r="8" fill="#fed7aa" stroke="#0f172a" stroke-width="2"/>
+          <path d="M36 35 L36 55 L52 55 L54 74" fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M74 28 L74 72 M66 64 L74 74 L82 64" fill="none" stroke="#e11d48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`, sz)
+      },
+      {
+        id: 'clean_board', en: 'Clean the board.', tr: 'Tahtayı temizle / sil.',
+        svg: (sz = 86) => engSvgBox(`
+          <rect x="14" y="20" width="72" height="50" rx="4" fill="#15803d" stroke="#0f172a" stroke-width="2.4"/>
+          <rect x="34" y="34" width="28" height="16" rx="4" fill="#f59e0b" stroke="#0f172a" stroke-width="2"/>
+          <rect x="34" y="45" width="28" height="5" fill="#475569"/>
+          <path d="M24 54 Q40 62 68 54" fill="none" stroke="#fde047" stroke-width="2.6" stroke-dasharray="4 3"/>`, sz)
+      },
+      {
+        id: 'look_board', en: 'Look at the board.', tr: 'Tahtaya bak.',
+        svg: (sz = 86) => engSvgBox(`
+          <rect x="16" y="18" width="68" height="44" rx="4" fill="#15803d" stroke="#0f172a" stroke-width="2.2"/>
+          <text x="50" y="44" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff">1 + 2 = 3</text>
+          <ellipse cx="38" cy="76" rx="9" ry="6" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="38" cy="74" r="3" fill="#2563eb"/>
+          <ellipse cx="62" cy="76" rx="9" ry="6" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="62" cy="74" r="3" fill="#2563eb"/>`, sz)
+      },
+      {
+        id: 'be_quiet', en: 'Be quiet.', tr: 'Sessiz ol.',
+        svg: (sz = 86) => engSvgBox(`
+          <circle cx="50" cy="48" r="24" fill="#fde68a" stroke="#0f172a" stroke-width="2.2"/>
+          <circle cx="42" cy="42" r="2.6" fill="#0f172a"/>
+          <circle cx="58" cy="42" r="2.6" fill="#0f172a"/>
+          <circle cx="50" cy="56" r="3.5" fill="#e11d48"/>
+          <rect x="47" y="49" width="6" height="24" rx="3" fill="#fed7aa" stroke="#0f172a" stroke-width="2"/>
+          <text x="76" y="28" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">Shh!</text>`, sz)
+      },
+      {
+        id: 'open_book', en: 'Open your book.', tr: 'Kitabını aç.',
+        svg: (sz = 86) => engSvgBox(`
+          <path d="M16 30 Q33 22 50 30 L50 74 Q33 66 16 74 Z" fill="#fef3c7" stroke="#0f172a" stroke-width="2.2"/>
+          <path d="M84 30 Q67 22 50 30 L50 74 Q67 66 84 74 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+          <line x1="23" y1="42" x2="43" y2="42" stroke="#64748b" stroke-width="2"/>
+          <line x1="23" y1="52" x2="43" y2="52" stroke="#64748b" stroke-width="2"/>
+          <line x1="57" y1="42" x2="77" y2="42" stroke="#64748b" stroke-width="2"/>
+          <line x1="57" y1="52" x2="77" y2="52" stroke="#64748b" stroke-width="2"/>`, sz)
+      }
+    ];
+
+    function engExamPick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function engExamShuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function engExamSample(arr, n) {
+      return engExamShuffle(arr).slice(0, n);
+    }
+
+    function engExamBuildOptions(correctOpt, decoyPool) {
+      const unique = [];
+      const seen = new Set([correctOpt.key]);
+      for (const d of decoyPool) {
+        if (!d || seen.has(d.key)) continue;
+        seen.add(d.key);
+        unique.push(d);
+        if (unique.length >= 5) break;
+      }
+      const all = engExamShuffle([correctOpt, ...unique.slice(0, 5)]);
+      const correctIndex = all.findIndex(o => o.key === correctOpt.key);
+      return { options: all, correctIndex };
+    }
+
+    function engExamWordCardHtml(txt, subTxt = '') {
+      return `
+        <div style="background:#ffffff;border-radius:10px;padding:10px 8px;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;">
+          <div style="font-size:15px;font-weight:900;color:#0f172a;line-height:1.25;word-break:break-word;">${txt}</div>
+          ${subTxt ? `<div style="font-size:11px;font-weight:700;color:#475569;">${subTxt}</div>` : ''}
+        </div>`;
+    }
+
+    function engExamCountCardHtml(item, n, size = 66) {
+      return `
+        <div style="background:#ffffff;border-radius:10px;padding:6px;display:flex;align-items:center;justify-content:center;gap:6px;">
+          ${item.svg(size)}
+          <div style="background:#0f172a;color:#fde047;font-size:16px;font-weight:900;padding:4px 8px;border-radius:8px;border:2px solid #0284c7;">×${n}</div>
+        </div>`;
+    }
+
+    function engExamMaskWord(word) {
+      return word.split(' ').map(part => {
+        if (part.length <= 2) return part.toUpperCase();
+        return part.split('').map((ch, idx) => {
+          if (idx === 0 || idx === part.length - 1 || idx % 3 === 0) return ch.toUpperCase();
+          return '_';
+        }).join(' ');
+      }).join(' &nbsp; ');
+    }
+
+    function engExamMakeTypos(word) {
+      const candidates = new Set();
+      const lower = word.toLowerCase();
+      const replacements = [
+        ['oo', 'u'], ['ee', 'i'], ['ea', 'e'], ['sh', 'ch'], ['ch', 'sh'],
+        ['sc', 's'], ['ss', 's'], ['ou', 'u'], ['ar', 'er'], ['er', 'ar'],
+        ['pp', 'p'], ['bb', 'b'], ['ll', 'l'], ['e', 'a'], ['a', 'e'],
+        ['i', 'e'], ['o', 'a'], ['u', 'o'], ['c', 'k'], ['y', 'i']
+      ];
+      for (const [a, b] of replacements) {
+        if (lower.includes(a)) {
+          candidates.add(lower.replace(a, b));
+        }
+      }
+      if (lower.includes(' ')) {
+        candidates.add(lower.replace(/\s+/g, ''));
+      }
+      if (lower.length > 4) {
+        for (let i = 1; i < lower.length - 1; i++) {
+          if (lower[i] !== ' ') {
+            candidates.add(lower.slice(0, i) + lower.slice(i + 1));
+          }
+        }
+      }
+      candidates.delete(lower);
+      return [...candidates];
+    }
+
+    // 1. Look & Write: Resme Bak -> Doğru İngilizce Kelimeyi Bul
+    function genEngLookAndChooseWord() {
+      const target = engExamPick(ENG_CLASSROOM_ITEMS);
+      const sameCat = ENG_CLASSROOM_ITEMS.filter(x => x.id !== target.id && x.category === target.category);
+      const otherCat = ENG_CLASSROOM_ITEMS.filter(x => x.id !== target.id && x.category !== target.category);
+      const decoys = [...engExamShuffle(sameCat), ...engExamShuffle(otherCat)];
+      const { options, correctIndex } = engExamBuildOptions(
+        { key: target.id, html: engExamWordCardHtml(target.word), label: target.word, speak: target.word },
+        decoys.map(d => ({ key: d.id, html: engExamWordCardHtml(d.word), label: d.word, speak: d.word }))
+      );
+      return {
+        family: 'lookAndChooseWord',
+        typeBadge: '👀 Look & Choose (Sınıf Eşyaları)',
+        prompt: 'Resimdeki sınıf eşyasının İngilizce adı hangisidir?',
+        speakEn: target.word,
+        promptSvg: `<div style="display:flex;justify-content:center;padding:6px;">${target.svg(118)}</div>`,
+        options,
+        correctIndex,
+        explanation: `Resimdeki eşya <strong>"${target.word}"</strong> (${target.tr}) kelimesidir.`
+      };
+    }
+
+    // 2. Word to Picture Match: İngilizce Kelimeyi Oku -> Doğru Resmi Seç
+    function genEngWordToPictureMatch() {
+      const target = engExamPick(ENG_CLASSROOM_ITEMS);
+      const sameCat = ENG_CLASSROOM_ITEMS.filter(x => x.id !== target.id && x.category === target.category);
+      const otherCat = ENG_CLASSROOM_ITEMS.filter(x => x.id !== target.id && x.category !== target.category);
+      const decoys = [...engExamShuffle(sameCat), ...engExamShuffle(otherCat)];
+      const { options, correctIndex } = engExamBuildOptions(
+        { key: target.id, html: target.svg(76), label: target.word },
+        decoys.map(d => ({ key: d.id, html: d.svg(76), label: d.word }))
+      );
+      return {
+        family: 'wordToPictureMatch',
+        typeBadge: '📖 Kelime – Resim Eşleştirme',
+        prompt: `"${target.articlePhrase}" ifadesine uygun olan resim hangisidir?`,
+        speakEn: target.articlePhrase,
+        promptSvg: `
+          <div style="text-align:center;padding:10px;">
+            <div style="display:inline-flex;align-items:center;gap:10px;background:#eff6ff;border:2.5px solid #2563eb;border-radius:14px;padding:12px 20px;">
+              <span style="font-size:24px;font-weight:900;color:#0f172a;">${target.articlePhrase}</span>
+            </div>
+          </div>`,
+        options,
+        correctIndex,
+        explanation: `<strong>"${target.articlePhrase}"</strong> Türkçede <strong>"${target.tr}"</strong> anlamına gelir.`
+      };
+    }
+
+    // 3. Look & Circle (Worksheet 1): Sayı × Nesne -> Doğru İngilizce İfade (1-20)
+    function genEngLookAndCircleCount() {
+      const countable = ENG_CLASSROOM_ITEMS.filter(x => !x.isPluralOnly && !x.isUncountable);
+      const target = engExamPick(countable);
+      const n = engExamPick([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
+      const correctStr = `${ENG_NUMBERS_1_20[n]} ${target.plural}`;
+      const confusables = engExamShuffle([...(ENG_NUM_CONFUSABLES[n] || []), 2, 7, 9, 11, 12, 13, 15, 16, 18, 19, 20].filter(x => x !== n));
+      const otherItems = engExamShuffle(countable.filter(x => x.id !== target.id));
+      const decoyPool = [];
+      for (const cn of confusables.slice(0, 4)) {
+        const s = `${ENG_NUMBERS_1_20[cn]} ${target.plural}`;
+        decoyPool.push({ key: s, html: engExamWordCardHtml(s), label: s, speak: s });
+      }
+      for (const oi of otherItems.slice(0, 3)) {
+        const s = `${ENG_NUMBERS_1_20[n]} ${oi.plural}`;
+        decoyPool.push({ key: s, html: engExamWordCardHtml(s), label: s, speak: s });
+      }
+      const { options, correctIndex } = engExamBuildOptions(
+        { key: correctStr, html: engExamWordCardHtml(correctStr), label: correctStr, speak: correctStr },
+        decoyPool
+      );
+      return {
+        family: 'lookAndCircleCount',
+        typeBadge: '🔢 Look & Circle (1–20 Sayılar)',
+        prompt: 'Görseldeki sayı ve çoğul eşyayı doğru anlatan İngilizce ifade hangisidir?',
+        speakEn: correctStr,
+        promptSvg: `
+          <div style="display:flex;align-items:center;justify-content:center;gap:14px;padding:6px;">
+            ${target.svg(102)}
+            <div style="background:#0f172a;color:#fde047;font-size:30px;font-weight:900;padding:12px 18px;border-radius:14px;border:3px solid #0284c7;">
+              × ${n}
+            </div>
+          </div>`,
+        options,
+        correctIndex,
+        explanation: `${n} sayısının İngilizcesi <strong>"${ENG_NUMBERS_1_20[n]}"</strong>, ${target.tr} çoğulu ise <strong>"${target.plural}"</strong> olduğu için doğru cevap <strong>"${correctStr}"</strong> olur.`
+      };
+    }
+
+    // 4. Sayı + Nesne İfadesini Oku -> Doğru ×N Kartını Bul
+    function genEngCountPhraseToCard() {
+      const countable = ENG_CLASSROOM_ITEMS.filter(x => !x.isPluralOnly && !x.isUncountable);
+      const target = engExamPick(countable);
+      const n = engExamPick([2, 3, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
+      const phrase = `${ENG_NUMBERS_1_20[n]} ${target.plural}`;
+      const confusables = engExamShuffle([...(ENG_NUM_CONFUSABLES[n] || []), 2, 10, 12, 15, 16, 18, 19].filter(x => x !== n));
+      const otherItems = engExamShuffle(countable.filter(x => x.id !== target.id));
+      const decoyPool = [];
+      for (const cn of confusables.slice(0, 4)) {
+        decoyPool.push({ key: `${target.id}_${cn}`, html: engExamCountCardHtml(target, cn), label: `${cn} ${target.plural}` });
+      }
+      for (const oi of otherItems.slice(0, 3)) {
+        decoyPool.push({ key: `${oi.id}_${n}`, html: engExamCountCardHtml(oi, n), label: `${n} ${oi.plural}` });
+      }
+      const { options, correctIndex } = engExamBuildOptions(
+        { key: `${target.id}_${n}`, html: engExamCountCardHtml(target, n), label: `${n} ${target.plural}` },
+        decoyPool
+      );
+      return {
+        family: 'countPhraseToCard',
+        typeBadge: '🔢 Sayı & Eşya Kartı Bul',
+        prompt: `"${phrase}" ifadesini gösteren doğru kart hangisidir?`,
+        speakEn: phrase,
+        promptSvg: `
+          <div style="text-align:center;padding:10px;">
+            <div style="display:inline-block;background:#fef3c7;border:2.5px solid #d97706;border-radius:14px;padding:12px 20px;">
+              <span style="font-size:22px;font-weight:900;color:#0f172a;">${phrase}</span>
+            </div>
+          </div>`,
+        options,
+        correctIndex,
+        explanation: `<strong>"${ENG_NUMBERS_1_20[n]}"</strong> = ${n} ve <strong>"${target.plural}"</strong> = ${target.tr} demektir. Yani doğru kart: <strong>×${n} ${target.tr}</strong>!`
+      };
+    }
+
+    // 5. Read & Match (Worksheet 2): "This is a ... / These are ... / This is ..." -> Resim Bul
+    function genEngReadAndMatchSentence() {
+      const priority = ENG_CLASSROOM_ITEMS.filter(x => ['scissors', 'glue', 'chalk', 'crayon', 'notebook', 'coloured_pencil', 'pencil_case', 'board_marker', 'sharpener', 'rubber', 'pencil', 'book'].includes(x.id));
+      const target = engExamPick(priority);
+      const others = engExamShuffle(ENG_CLASSROOM_ITEMS.filter(x => x.id !== target.id));
+      const { options, correctIndex } = engExamBuildOptions(
+        { key: target.id, html: target.svg(76), label: target.sentence },
+        others.map(d => ({ key: d.id, html: d.svg(76), label: d.sentence }))
+      );
+      return {
+        family: 'readAndMatchSentence',
+        typeBadge: '📝 Read & Match (Cümle – Resim)',
+        prompt: 'İngilizce cümleyi oku ve uygun resmi seç:',
+        speakEn: target.sentence,
+        promptSvg: `
+          <div style="text-align:center;padding:12px;">
+            <div style="display:inline-block;background:#f0fdf4;border:2.5px solid #16a34a;border-radius:14px;padding:12px 20px;">
+              <span style="font-size:21px;font-weight:900;color:#0f172a;">"${target.sentence}"</span>
+            </div>
+          </div>`,
+        options,
+        correctIndex,
+        explanation: `<strong>"${target.sentence}"</strong> cümlesinin anlamı: <strong>"${target.trSentence}"</strong>`
+      };
+    }
+
+    // 6. Grammar Trap: This is a ... / This is ... / These are ...
+    function genEngGrammarThisIsTheseAre() {
+      const mode = engExamPick(['scissors', 'uncountable', 'pluralCount', 'singular']);
+      let target, correctSentence, decoyStrings, countN = 1, explanationText = '';
+      if (mode === 'scissors') {
+        target = ENG_CLASSROOM_ITEMS.find(x => x.id === 'scissors');
+        correctSentence = 'These are scissors.';
+        decoyStrings = ['This is a scissors.', 'This is scissor.', 'These is scissors.', 'This are scissors.', 'These are a scissors.', 'It is a scissors.'];
+        explanationText = '<strong>"scissors" (makas)</strong> iki bıçaklı ve hep çoğul kullanılan bir kelimedir; bu yüzden başına "a" almaz ve <strong>"These are scissors."</strong> denir.';
+      } else if (mode === 'uncountable') {
+        target = engExamPick(ENG_CLASSROOM_ITEMS.filter(x => x.isUncountable));
+        correctSentence = `This is ${target.word}.`;
+        decoyStrings = [`This is a ${target.word}.`, `These are ${target.word}.`, `These is ${target.word}.`, `This are ${target.word}.`, `This is an ${target.word}.`, `These are a ${target.word}.`];
+        explanationText = `<strong>"${target.word}" (${target.tr})</strong> sayılamayan bir madde olduğu için önüne "a" gelmez; doğrusu <strong>"This is ${target.word}."</strong> olur.`;
+      } else if (mode === 'pluralCount') {
+        target = engExamPick(ENG_CLASSROOM_ITEMS.filter(x => !x.isPluralOnly && !x.isUncountable));
+        countN = engExamPick([2, 3, 4, 5]);
+        correctSentence = `These are ${ENG_NUMBERS_1_20[countN]} ${target.plural}.`;
+        decoyStrings = [
+          `This is ${ENG_NUMBERS_1_20[countN]} ${target.plural}.`,
+          `This is a ${target.plural}.`,
+          `These is ${ENG_NUMBERS_1_20[countN]} ${target.plural}.`,
+          `This are ${ENG_NUMBERS_1_20[countN]} ${target.plural}.`,
+          `These are a ${target.word}.`,
+          `It is ${ENG_NUMBERS_1_20[countN]} ${target.plural}.`
+        ];
+        explanationText = `Birden fazla (${countN} tane) nesne olduğu için tekil "This is" yerine çoğul <strong>"These are ${ENG_NUMBERS_1_20[countN]} ${target.plural}."</strong> kullanılır.`;
+      } else {
+        target = engExamPick(ENG_CLASSROOM_ITEMS.filter(x => !x.isPluralOnly && !x.isUncountable));
+        correctSentence = `This is a ${target.word}.`;
+        decoyStrings = [
+          `These are a ${target.word}.`,
+          `These are ${target.word}.`,
+          `This are a ${target.word}.`,
+          `These is a ${target.word}.`,
+          `This is ${target.word}.`,
+          `This is an ${target.word}.`
+        ];
+        explanationText = `Tekil ve sayılabilen bir eşya olduğu için <strong>"This is a ${target.word}."</strong> kalıbı doğrudur.`;
+      }
+      const { options, correctIndex } = engExamBuildOptions(
+        { key: correctSentence, html: engExamWordCardHtml(correctSentence), label: correctSentence, speak: correctSentence },
+        decoyStrings.map(s => ({ key: s, html: engExamWordCardHtml(s), label: s, speak: s }))
+      );
+      const promptVisual = countN > 1
+        ? `<div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:6px;">${target.svg(96)}<div style="background:#0f172a;color:#fde047;font-size:26px;font-weight:900;padding:10px 14px;border-radius:12px;">× ${countN}</div></div>`
+        : `<div style="display:flex;justify-content:center;padding:6px;">${target.svg(108)}</div>`;
+      return {
+        family: 'grammarThisIsTheseAre',
+        typeBadge: '⚖️ Dilbilgisi (This is / These are)',
+        prompt: 'Görseli anlatan dilbilgisi bakımından DOĞRU İngilizce cümle hangisidir?',
+        speakEn: correctSentence,
+        promptSvg: promptVisual,
+        options,
+        correctIndex,
+        explanation: explanationText
+      };
+    }
+
+    // 7. Listening & Visual Match (Sesli Dinle + Ses kapalıysa harf ipucu)
+    function genEngListeningAudioQuestion() {
+      const target = engExamPick(ENG_CLASSROOM_ITEMS);
+      const sameCat = ENG_CLASSROOM_ITEMS.filter(x => x.id !== target.id && x.category === target.category);
+      const otherCat = ENG_CLASSROOM_ITEMS.filter(x => x.id !== target.id && x.category !== target.category);
+      const decoys = [...engExamShuffle(sameCat), ...engExamShuffle(otherCat)];
+      const spokenPhrase = Math.random() < 0.5 ? target.sentence : target.articlePhrase;
+      const maskedHint = engExamMaskWord(target.word);
+      const { options, correctIndex } = engExamBuildOptions(
+        { key: target.id, html: target.svg(76), label: target.word },
+        decoys.map(d => ({ key: d.id, html: d.svg(76), label: d.word }))
+      );
+      return {
+        family: 'listeningAudioQuestion',
+        typeBadge: '🎧 Dinle ve Resmi Seç',
+        prompt: 'Hoparlör düğmesine basıp İngilizceyi dinle ve doğru sınıf eşyasını bul!',
+        speakEn: spokenPhrase,
+        promptSvg: `
+          <div style="text-align:center;padding:8px;">
+            <button type="button" onclick="speakEngExamPromptAudio()" style="background:linear-gradient(135deg,#0284c7,#2563eb);color:#ffffff;border:none;border-radius:16px;padding:14px 24px;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(37,99,235,0.35);">
+              🔊 İngilizceyi Dinle
+            </button>
+            <div style="margin-top:10px;font-size:12px;font-weight:800;color:#475569;background:#f1f5f9;display:inline-block;padding:5px 12px;border-radius:8px;border:1px solid #cbd5e1;">
+              💡 Ses kapalıysa harf ipucu: <span style="color:#0f172a;letter-spacing:1px;">${maskedHint}</span>
+            </div>
+          </div>`,
+        options,
+        correctIndex,
+        explanation: `Seslendirilen ifade <strong>"${spokenPhrase}"</strong> idi. Bu ifade <strong>${target.tr} (${target.word})</strong> anlamına gelir.`
+      };
+    }
+
+    // 8. Classroom Commands Scene
+    function genEngClassroomCommandScene() {
+      const target = engExamPick(ENG_COMMANDS);
+      const decoys = engExamShuffle(ENG_COMMANDS.filter(c => c.id !== target.id));
+      const { options, correctIndex } = engExamBuildOptions(
+        { key: target.id, html: engExamWordCardHtml(target.en), label: target.en, speak: target.en },
+        decoys.map(d => ({ key: d.id, html: engExamWordCardHtml(d.en), label: d.en, speak: d.en }))
+      );
+      return {
+        family: 'classroomCommandScene',
+        typeBadge: '🏫 Sınıf Yönergeleri (Commands)',
+        prompt: 'Görselde anlatılan İngilizce sınıf yönergesi hangisidir?',
+        speakEn: target.en,
+        promptSvg: `<div style="display:flex;justify-content:center;padding:6px;">${target.svg(118)}</div>`,
+        options,
+        correctIndex,
+        explanation: `Görseldeki sınıf kuralı <strong>"${target.en}"</strong> (${target.tr}) yönergesidir.`
+      };
+    }
+
+    // 9. Spelling / Missing Letters (Look & Write Hazırlığı)
+    function genEngSpellingMissingLetters() {
+      const spellItems = ENG_CLASSROOM_ITEMS.filter(x => x.word.length >= 5);
+      const target = engExamPick(spellItems);
+      const exact = target.word;
+      const typos = engExamMakeTypos(exact);
+      // Fallback extra variations if needed
+      const fallbackWords = ENG_CLASSROOM_ITEMS.filter(x => x.id !== target.id).map(x => x.word);
+      const decoyWords = engExamShuffle(typos).slice(0, 5);
+      for (const fw of fallbackWords) {
+        if (decoyWords.length >= 6) break;
+        if (!decoyWords.includes(fw)) decoyWords.push(fw);
+      }
+      const { options, correctIndex } = engExamBuildOptions(
+        { key: exact, html: engExamWordCardHtml(exact), label: exact, speak: exact },
+        decoyWords.map(w => ({ key: w, html: engExamWordCardHtml(w), label: w }))
+      );
+      return {
+        family: 'spellingMissingLetters',
+        typeBadge: '✍️ Doğru Yazılış (Spelling)',
+        prompt: 'Resimdeki eşyanın harfleri eksiksiz ve DOĞRU yazılmış hali hangisidir?',
+        speakEn: exact,
+        promptSvg: `
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px;">
+            ${target.svg(94)}
+            <div style="background:#f8fafc;border:2px dashed #64748b;border-radius:10px;padding:7px 14px;font-size:15px;font-weight:900;color:#0f172a;letter-spacing:1.2px;">
+              ${engExamMaskWord(exact)}
+            </div>
+          </div>`,
+        options,
+        correctIndex,
+        explanation: `${target.tr} kelimesinin doğru İngilizce yazılışı <strong>"${exact}"</strong> şeklindedir.`
+      };
+    }
+
+    // 10. Odd One Out (İngilizce + BİLSEM Mantık)
+    function genEngOddOneOut() {
+      const catGroups = {
+        writing: { label: 'Yazı / Boyama Araçları', items: ENG_CLASSROOM_ITEMS.filter(x => x.category === 'writing') },
+        furniture: { label: 'Sınıf Mobilyaları', items: ENG_CLASSROOM_ITEMS.filter(x => x.category === 'furniture') },
+        paper: { label: 'Çanta & Masa Gereçleri', items: ENG_CLASSROOM_ITEMS.filter(x => x.category === 'paper') }
+      };
+      const groupKeys = Object.keys(catGroups);
+      const mainKey = engExamPick(groupKeys);
+      const mainGroup = catGroups[mainKey];
+      const base5 = engExamSample(mainGroup.items, 5);
+      const oddCandidates = ENG_CLASSROOM_ITEMS.filter(x => x.category !== mainKey);
+      const oddItem = engExamPick(oddCandidates);
+      const cardHtml = (it) => `
+        <div style="background:#ffffff;border-radius:10px;padding:5px;display:flex;flex-direction:column;align-items:center;gap:3px;">
+          ${it.svg(56)}
+          <div style="font-size:12px;font-weight:900;color:#0f172a;">${it.word}</div>
+        </div>`;
+      const { options, correctIndex } = engExamBuildOptions(
+        { key: oddItem.id, html: cardHtml(oddItem), label: oddItem.word, speak: oddItem.word },
+        base5.map(b => ({ key: b.id, html: cardHtml(b), label: b.word, speak: b.word }))
+      );
+      return {
+        family: 'oddOneOutEnglish',
+        typeBadge: '🔍 Farklı Olanı Bul (Mantık)',
+        prompt: 'Diğer 5 tanesi aynı gruptandır. Anlamca FARKLI olan kart hangisidir?',
+        speakEn: oddItem.word,
+        promptSvg: `
+          <div style="text-align:center;padding:10px;color:#0f172a;font-size:14px;font-weight:800;">
+            💡 İpucu: Şıklardaki 5 kart aynı türdendir (${mainGroup.label}). Gruba uymayan 1 tanesini bul!
+          </div>`,
+        options,
+        correctIndex,
+        explanation: `Diğer 5 eşya <strong>${mainGroup.label}</strong> grubundadır. <strong>"${oddItem.word}" (${oddItem.tr})</strong> bu gruba uymadığı için farklı olandır!`
+      };
+    }
+
+    // 11. English Number Math (İngilizce Toplama / Çıkarma + Çoğul İsim)
+    function genEngNumberMath() {
+      const countable = ENG_CLASSROOM_ITEMS.filter(x => !x.isPluralOnly && !x.isUncountable);
+      const target = engExamPick(countable);
+      const isAdd = Math.random() < 0.65;
+      let a, b, ans;
+      if (isAdd) {
+        a = engExamPick([3, 4, 5, 6, 7, 8, 9, 10]);
+        b = engExamPick([2, 3, 4, 5, 6, 7, 8, 9].filter(x => a + x <= 20));
+        ans = a + b;
+      } else {
+        a = engExamPick([12, 14, 15, 16, 17, 18, 19, 20]);
+        b = engExamPick([2, 3, 4, 5, 6, 7]);
+        ans = a - b;
+      }
+      const correctPhrase = `${ENG_NUMBERS_1_20[ans]} ${target.plural}`;
+      const confusables = engExamShuffle([...(ENG_NUM_CONFUSABLES[ans] || []), ans + 1, ans - 1, 11, 12, 13, 15, 18].filter(x => x >= 2 && x <= 20 && x !== ans));
+      const otherItem = engExamPick(countable.filter(x => x.id !== target.id));
+      const decoyPool = [];
+      for (const cn of confusables.slice(0, 4)) {
+        const s = `${ENG_NUMBERS_1_20[cn]} ${target.plural}`;
+        decoyPool.push({ key: s, html: engExamWordCardHtml(s), label: s, speak: s });
+      }
+      decoyPool.push({ key: `${ENG_NUMBERS_1_20[ans]}_${otherItem.id}`, html: engExamWordCardHtml(`${ENG_NUMBERS_1_20[ans]} ${otherItem.plural}`), label: `${ENG_NUMBERS_1_20[ans]} ${otherItem.plural}` });
+      decoyPool.push({ key: `${ENG_NUMBERS_1_20[a]}_${target.id}`, html: engExamWordCardHtml(`${ENG_NUMBERS_1_20[a]} ${target.plural}`), label: `${ENG_NUMBERS_1_20[a]} ${target.plural}` });
+      const { options, correctIndex } = engExamBuildOptions(
+        { key: correctPhrase, html: engExamWordCardHtml(correctPhrase), label: correctPhrase, speak: correctPhrase },
+        decoyPool
+      );
+      return {
+        family: 'englishNumberAddition',
+        typeBadge: '🧮 İngilizce Sayı İşlemi',
+        prompt: `İşlemin sonucunu İngilizce olarak seç! (${ENG_NUMBERS_1_20[a]} ${isAdd ? '+' : '-'} ${ENG_NUMBERS_1_20[b]} = ?)`,
+        speakEn: correctPhrase,
+        promptSvg: `
+          <div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:6px;">
+            <div style="display:flex;align-items:center;gap:6px;background:#f8fafc;border:2px solid #cbd5e1;border-radius:12px;padding:6px 10px;">
+              ${target.svg(58)}
+              <span style="font-size:20px;font-weight:900;color:#0f172a;">×${a}</span>
+            </div>
+            <span style="font-size:26px;font-weight:900;color:${isAdd ? '#16a34a' : '#e11d48'};">${isAdd ? '➕' : '➖'}</span>
+            <div style="display:flex;align-items:center;gap:6px;background:#f8fafc;border:2px solid #cbd5e1;border-radius:12px;padding:6px 10px;">
+              ${target.svg(58)}
+              <span style="font-size:20px;font-weight:900;color:#0f172a;">×${b}</span>
+            </div>
+            <span style="font-size:24px;font-weight:900;color:#0f172a;">=</span>
+            <div style="width:46px;height:46px;border-radius:12px;background:#fef08a;border:2.5px dashed #ca8a04;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#0f172a;">?</div>
+          </div>`,
+        options,
+        correctIndex,
+        explanation: `${a} (${ENG_NUMBERS_1_20[a]}) ${isAdd ? '+' : '-'} ${b} (${ENG_NUMBERS_1_20[b]}) = <strong>${ans} (${ENG_NUMBERS_1_20[ans]})</strong>. Doğru cevap: <strong>"${correctPhrase}"</strong>!`
+      };
+    }
+
+    // 12. Dialogue: What is this? / What are these? / How many? / Is it ...?
+    function genEngDialogueWhatIsThis() {
+      const kind = engExamPick(['whatIs', 'howMany', 'yesNoFalse', 'yesNoTrue']);
+      const countable = ENG_CLASSROOM_ITEMS.filter(x => !x.isPluralOnly && !x.isUncountable);
+      let qBubble = '', correctAns = '', decoyPool = [], visualHtml = '', expText = '';
+      if (kind === 'whatIs') {
+        const target = engExamPick(ENG_CLASSROOM_ITEMS);
+        qBubble = target.isPluralOnly ? 'What are these?' : 'What is this?';
+        correctAns = target.isPluralOnly ? 'They are scissors.' : (target.isUncountable ? `It is ${target.word}.` : `It is a ${target.word}.`);
+        const others = engExamSample(ENG_CLASSROOM_ITEMS.filter(x => x.id !== target.id), 4);
+        decoyPool = others.map(o => {
+          const s = o.isPluralOnly ? 'They are scissors.' : (o.isUncountable ? `It is ${o.word}.` : `It is a ${o.word}.`);
+          return { key: s, html: engExamWordCardHtml(s), label: s, speak: s };
+        });
+        const wrongNum = target.isPluralOnly ? 'It is a scissors.' : `They are ${target.plural}.`;
+        decoyPool.push({ key: wrongNum, html: engExamWordCardHtml(wrongNum), label: wrongNum });
+        decoyPool.push({ key: 'Yes, it is.', html: engExamWordCardHtml('Yes, it is.'), label: 'Yes, it is.' });
+        visualHtml = target.svg(94);
+        expText = `Soruda "${qBubble}" diye sorulduğu için tekilse "It is...", makas (scissors) gibi çoğulsa "They are..." ile cevap verilir: <strong>"${correctAns}"</strong>`;
+      } else if (kind === 'howMany') {
+        const target = engExamPick(countable);
+        const n = engExamPick([4, 7, 11, 12, 13, 15, 16, 18, 19, 20]);
+        qBubble = `How many ${target.plural}?`;
+        correctAns = `There are ${ENG_NUMBERS_1_20[n]} ${target.plural}.`;
+        const conf = engExamShuffle([...(ENG_NUM_CONFUSABLES[n] || []), 3, 8, 14, 17].filter(x => x !== n));
+        decoyPool = conf.slice(0, 4).map(cn => {
+          const s = `There are ${ENG_NUMBERS_1_20[cn]} ${target.plural}.`;
+          return { key: s, html: engExamWordCardHtml(s), label: s, speak: s };
+        });
+        decoyPool.push({ key: `It is a ${target.word}.`, html: engExamWordCardHtml(`It is a ${target.word}.`), label: `It is a ${target.word}.` });
+        decoyPool.push({ key: `Yes, they are.`, html: engExamWordCardHtml(`Yes, they are.`), label: `Yes, they are.` });
+        visualHtml = `<div style="display:flex;align-items:center;gap:10px;">${target.svg(86)}<div style="background:#0f172a;color:#fde047;font-size:24px;font-weight:900;padding:8px 14px;border-radius:12px;">×${n}</div></div>`;
+        expText = `"How many...?" (Kaç tane?) sorusuna sayı ile cevap verilir: <strong>"${correctAns}"</strong>`;
+      } else if (kind === 'yesNoFalse') {
+        const pair = engExamSample(countable, 2);
+        const realItem = pair[0];
+        const askedItem = pair[1];
+        qBubble = `Is it ${askedItem.articlePhrase}?`;
+        correctAns = `No, it isn't. It's ${realItem.articlePhrase}.`;
+        decoyPool = [
+          { key: 'Yes, it is.', html: engExamWordCardHtml('Yes, it is.'), label: 'Yes, it is.' },
+          { key: `No, it isn't. It's ${askedItem.articlePhrase}.`, html: engExamWordCardHtml(`No, it isn't. It's ${askedItem.articlePhrase}.`), label: 'Yanlış eşya' },
+          { key: `Yes, it is ${realItem.articlePhrase}.`, html: engExamWordCardHtml(`Yes, it is ${realItem.articlePhrase}.`), label: 'Evet + farklı eşya' },
+          { key: `There are two ${realItem.plural}.`, html: engExamWordCardHtml(`There are two ${realItem.plural}.`), label: 'Sayı cevabı' },
+          { key: `No, I don't like it.`, html: engExamWordCardHtml(`No, I don't like it.`), label: 'I don\'t like' }
+        ];
+        visualHtml = realItem.svg(94);
+        expText = `Resimdeki eşya ${askedItem.tr} değil, <strong>${realItem.tr} (${realItem.word})</strong> olduğu için doğru cevap: <strong>"${correctAns}"</strong>`;
+      } else {
+        const realItem = engExamPick(countable);
+        const other = engExamPick(countable.filter(x => x.id !== realItem.id));
+        qBubble = `Is it ${realItem.articlePhrase}?`;
+        correctAns = `Yes, it is.`;
+        decoyPool = [
+          { key: `No, it isn't.`, html: engExamWordCardHtml(`No, it isn't.`), label: `No, it isn't.` },
+          { key: `No, it isn't. It's ${other.articlePhrase}.`, html: engExamWordCardHtml(`No, it isn't. It's ${other.articlePhrase}.`), label: `No + ${other.word}` },
+          { key: `No, they aren't.`, html: engExamWordCardHtml(`No, they aren't.`), label: `No, they aren't.` },
+          { key: `There are ten ${realItem.plural}.`, html: engExamWordCardHtml(`There are ten ${realItem.plural}.`), label: `There are ten...` },
+          { key: `It is ${other.articlePhrase}.`, html: engExamWordCardHtml(`It is ${other.articlePhrase}.`), label: `It is ${other.articlePhrase}` }
+        ];
+        visualHtml = realItem.svg(94);
+        expText = `Soruda sorulan "${realItem.articlePhrase}" ile resimdeki ${realItem.tr} aynı olduğu için cevap <strong>"Yes, it is."</strong> olur.`;
+      }
+      const { options, correctIndex } = engExamBuildOptions(
+        { key: correctAns, html: engExamWordCardHtml(correctAns), label: correctAns, speak: correctAns },
+        decoyPool
+      );
+      return {
+        family: 'dialogueWhatIsThis',
+        typeBadge: '💬 Soru – Cevap Diyaloğu',
+        prompt: 'Konuşma balonundaki soruya ve resme göre DOĞRU cevabı seç!',
+        speakEn: `${qBubble} ${correctAns}`,
+        promptSvg: `
+          <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:6px;">
+            ${visualHtml}
+            <div style="background:#eff6ff;border:2.5px solid #2563eb;border-radius:16px;padding:12px 16px;max-width:260px;">
+              <div style="font-size:11px;font-weight:900;color:#1d4ed8;margin-bottom:3px;">🗣️ Soru:</div>
+              <div style="font-size:18px;font-weight:900;color:#0f172a;">"${qBubble}"</div>
+            </div>
+          </div>`,
+        options,
+        correctIndex,
+        explanation: expText
+      };
+    }
+
+    // 13. Confused Pair Order (desk vs table, board vs smart board, book vs notebook, crayon vs chalk...)
+    function genEngConfusedPairOrder() {
+      const pairIds = [
+        ['desk', 'table'],
+        ['board', 'smart_board'],
+        ['book', 'notebook'],
+        ['pencil', 'coloured_pencil'],
+        ['crayon', 'chalk'],
+        ['computer', 'tablet'],
+        ['pencil_case', 'rubber'],
+        ['sharpener', 'board_marker']
+      ];
+      const chosenIds = engExamShuffle(engExamPick(pairIds));
+      const item1 = ENG_CLASSROOM_ITEMS.find(x => x.id === chosenIds[0]);
+      const item2 = ENG_CLASSROOM_ITEMS.find(x => x.id === chosenIds[1]);
+      const correctTxt = `1: ${item1.word}  |  2: ${item2.word}`;
+      const swappedTxt = `1: ${item2.word}  |  2: ${item1.word}`;
+      const otherItems = engExamSample(ENG_CLASSROOM_ITEMS.filter(x => x.id !== item1.id && x.id !== item2.id), 4);
+      const decoyTexts = [
+        swappedTxt,
+        `1: ${item1.word}  |  2: ${otherItems[0].word}`,
+        `1: ${otherItems[1].word}  |  2: ${item2.word}`,
+        `1: ${item2.word}  |  2: ${otherItems[2].word}`,
+        `1: ${otherItems[3].word}  |  2: ${item1.word}`,
+        `1: ${item1.word}  |  2: ${item1.word}`
+      ];
+      const { options, correctIndex } = engExamBuildOptions(
+        { key: correctTxt, html: engExamWordCardHtml(correctTxt), label: correctTxt, speak: `${item1.word}, ${item2.word}` },
+        decoyTexts.map(s => ({ key: s, html: engExamWordCardHtml(s), label: s }))
+      );
+      return {
+        family: 'confusedPairOrder',
+        typeBadge: '🔁 İkili Eşleştirme (Karıştırılanlar)',
+        prompt: '1 ve 2 numaralı eşyaların doğru sıralaması hangisidir?',
+        speakEn: `${item1.word} and ${item2.word}`,
+        promptSvg: `
+          <div style="display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;padding:6px;">
+            <div style="text-align:center;">
+              <div style="font-size:14px;font-weight:900;color:#1d4ed8;margin-bottom:4px;">1️⃣ Birinci</div>
+              ${item1.svg(88)}
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:14px;font-weight:900;color:#be123c;margin-bottom:4px;">2️⃣ İkinci</div>
+              ${item2.svg(88)}
+            </div>
+          </div>`,
+        options,
+        correctIndex,
+        explanation: `1 numaralı görsel <strong>${item1.word}</strong> (${item1.tr}), 2 numaralı görsel ise <strong>${item2.word}</strong> (${item2.tr}) olduğu için doğru sıra: <strong>${correctTxt}</strong>.`
+      };
+    }
+
+    // 14. Sentence Word Order Builder
+    function genEngSentenceWordOrder() {
+      const pool = ENG_CLASSROOM_ITEMS.filter(x => !x.word.includes(' '));
+      const target = engExamPick(pool);
+      const exact = target.sentence;
+      const cleanWords = exact.replace('.', '').split(' ');
+      let scrambled = engExamShuffle(cleanWords);
+      if (scrambled.join(' ') === cleanWords.join(' ')) {
+        scrambled = [...cleanWords].reverse();
+      }
+      const decoySentences = new Set();
+      // Create scrambled and grammar trap distractors
+      if (target.isPluralOnly) {
+        decoySentences.add(`This is ${target.word}.`);
+        decoySentences.add(`This is a ${target.word}.`);
+        decoySentences.add(`Are these ${target.word}.`);
+      } else if (target.isUncountable) {
+        decoySentences.add(`This is a ${target.word}.`);
+        decoySentences.add(`These are ${target.word}.`);
+        decoySentences.add(`Is this ${target.word}.`);
+      } else {
+        decoySentences.add(`Is this a ${target.word}.`);
+        decoySentences.add(`A ${target.word} this is.`);
+        decoySentences.add(`These are a ${target.word}.`);
+        decoySentences.add(`This a is ${target.word}.`);
+        decoySentences.add(`This ${target.word} is a.`);
+      }
+      for (let i = 0; i < 6; i++) {
+        const s = engExamShuffle(cleanWords).join(' ') + '.';
+        if (s !== exact) decoySentences.add(s);
+      }
+      const { options, correctIndex } = engExamBuildOptions(
+        { key: exact, html: engExamWordCardHtml(exact), label: exact, speak: exact },
+        [...decoySentences].map(s => ({ key: s, html: engExamWordCardHtml(s), label: s }))
+      );
+      return {
+        family: 'sentenceWordOrder',
+        typeBadge: '🧩 Cümle Kurma (Word Order)',
+        prompt: 'Karışık verilen kelimelerle resme uygun DOĞRU İngilizce cümleyi kur!',
+        speakEn: exact,
+        promptSvg: `
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px;">
+            ${target.svg(84)}
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+              ${scrambled.map(w => `
+                <span style="background:#e0f2fe;border:2px solid #0284c7;color:#0f172a;font-size:14px;font-weight:900;padding:5px 11px;border-radius:10px;">${w}</span>
+              `).join('')}
+              <span style="background:#fef3c7;border:2px solid #d97706;color:#0f172a;font-size:14px;font-weight:900;padding:5px 10px;border-radius:10px;">.</span>
+            </div>
+          </div>`,
+        options,
+        correctIndex,
+        explanation: `Doğru sıralama: <strong>"${exact}"</strong> (${target.trSentence})`
+      };
+    }
+
+    const ENG_EXAM_GENERATORS = {
+      lookAndChooseWord: genEngLookAndChooseWord,
+      wordToPictureMatch: genEngWordToPictureMatch,
+      lookAndCircleCount: genEngLookAndCircleCount,
+      countPhraseToCard: genEngCountPhraseToCard,
+      readAndMatchSentence: genEngReadAndMatchSentence,
+      grammarThisIsTheseAre: genEngGrammarThisIsTheseAre,
+      listeningAudioQuestion: genEngListeningAudioQuestion,
+      classroomCommandScene: genEngClassroomCommandScene,
+      spellingMissingLetters: genEngSpellingMissingLetters,
+      oddOneOutEnglish: genEngOddOneOut,
+      englishNumberAddition: genEngNumberMath,
+      dialogueWhatIsThis: genEngDialogueWhatIsThis,
+      confusedPairOrder: genEngConfusedPairOrder,
+      sentenceWordOrder: genEngSentenceWordOrder
+    };
+
+    let engClassroomExamState = {
+      questions: [],
+      qIndex: 0,
+      selectedOptionIdx: null,
+      answers: [],
+      finished: false,
+      lastWeakFamilies: []
+    };
+
+    let engExamDrawState = {
+      penActive: false,
+      tool: 'pen', // 'pen' | 'highlighter' | 'eraser'
+      color: '#e11d48',
+      showScratchpad: true,
+      strokes: []
+    };
+    let engExamActiveStroke = null;
+    let engExamResizeListenerBound = false;
+
+    function buildEngClassroom10Questions(focusFamilies = null) {
+      const allKeys = Object.keys(ENG_EXAM_GENERATORS);
+      let pickedKeys = [];
+      if (Array.isArray(focusFamilies) && focusFamilies.length > 0) {
+        const uniqueWeak = [...new Set(focusFamilies.filter(k => ENG_EXAM_GENERATORS[k]))];
+        while (pickedKeys.length < 10 && pickedKeys.length < uniqueWeak.length * 2) {
+          pickedKeys.push(...uniqueWeak);
+        }
+        pickedKeys = pickedKeys.slice(0, 10);
+        const remainingKeys = engExamShuffle(allKeys.filter(k => !uniqueWeak.includes(k)));
+        while (pickedKeys.length < 10 && remainingKeys.length > 0) {
+          pickedKeys.push(remainingKeys.shift());
+        }
+        pickedKeys = engExamShuffle(pickedKeys.slice(0, 10));
+      } else {
+        pickedKeys = engExamSample(allKeys, 10);
+      }
+      return pickedKeys.map(k => ENG_EXAM_GENERATORS[k]());
+    }
+
+    function toggleEngExamPenMode(forceState = null) {
+      engExamDrawState.penActive = forceState !== null ? !!forceState : !engExamDrawState.penActive;
+      if (typeof playGameAudio === 'function') playGameAudio('click');
+      renderEngClassroomExamUI();
+    }
+
+    function setEngExamPenTool(tool) {
+      engExamDrawState.tool = tool;
+      engExamDrawState.penActive = true;
+      renderEngClassroomExamUI();
+    }
+
+    function setEngExamPenColor(color) {
+      engExamDrawState.color = color;
+      if (engExamDrawState.tool === 'eraser') engExamDrawState.tool = 'pen';
+      engExamDrawState.penActive = true;
+      renderEngClassroomExamUI();
+    }
+
+    function toggleEngExamScratchpad() {
+      engExamDrawState.showScratchpad = !engExamDrawState.showScratchpad;
+      renderEngClassroomExamUI();
+    }
+
+    function undoEngExamStroke() {
+      if (engExamDrawState.strokes.length > 0) {
+        engExamDrawState.strokes.pop();
+        engExamRedrawCanvas();
+      }
+    }
+
+    function clearEngExamCanvas() {
+      engExamDrawState.strokes = [];
+      engExamActiveStroke = null;
+      engExamRedrawCanvas();
+    }
+
+    function engExamRedrawCanvas() {
+      const canvas = document.getElementById('engExamDrawCanvas');
+      const surface = document.getElementById('engExamDrawableSurface');
+      if (!canvas || !surface || typeof canvas.getContext !== 'function') return;
+      const rect = surface.getBoundingClientRect ? surface.getBoundingClientRect() : { width: 600, height: 400 };
+      const cssW = Math.max(1, rect.width || 600);
+      const cssH = Math.max(1, rect.height || 400);
+      const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? Math.min(window.devicePixelRatio, 3) : 1;
+      if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(dpr, dpr);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (const st of engExamDrawState.strokes) {
+        if (!st || !st.points || st.points.length === 0) continue;
+        ctx.save();
+        if (st.tool === 'eraser') {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.strokeStyle = 'rgba(0,0,0,1)';
+          ctx.lineWidth = st.width || 22;
+          ctx.globalAlpha = 1;
+        } else if (st.tool === 'highlighter') {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = st.color || '#facc15';
+          ctx.lineWidth = st.width || 16;
+          ctx.globalAlpha = 0.38;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = st.color || '#e11d48';
+          ctx.lineWidth = st.width || 3.4;
+          ctx.globalAlpha = 1;
+        }
+        const pts = st.points;
+        ctx.beginPath();
+        const x0 = pts[0].nx * cssW;
+        const y0 = pts[0].ny * cssH;
+        ctx.moveTo(x0, y0);
+        if (pts.length === 1) {
+          ctx.lineTo(x0 + 0.1, y0 + 0.1);
+        } else {
+          for (let i = 1; i < pts.length; i++) {
+            ctx.lineTo(pts[i].nx * cssW, pts[i].ny * cssH);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    let engExamRedrawRafId = 0;
+    function engExamScheduleRedraw() {
+      if (engExamRedrawRafId) return;
+      const schedule = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (cb => setTimeout(cb, 16));
+      engExamRedrawRafId = schedule(() => {
+        engExamRedrawRafId = 0;
+        engExamRedrawCanvas();
+      });
+    }
+
+    function engExamInitCanvas() {
+      const canvas = document.getElementById('engExamDrawCanvas');
+      const surface = document.getElementById('engExamDrawableSurface');
+      if (!canvas || !surface) return;
+      engExamRedrawCanvas();
+      if (!engExamResizeListenerBound && typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        engExamResizeListenerBound = true;
+        window.addEventListener('resize', () => {
+          if (currentMainTab === 'eng_classroom_exam' && !engClassroomExamState.finished) {
+            engExamScheduleRedraw();
+          }
+        });
+      }
+      const getRelPoint = (ev) => {
+        const rect = surface.getBoundingClientRect ? surface.getBoundingClientRect() : { left: 0, top: 0, width: 600, height: 400 };
+        const w = Math.max(1, rect.width || 600);
+        const h = Math.max(1, rect.height || 400);
+        const cx = (ev.clientX !== undefined ? ev.clientX : 0) - (rect.left || 0);
+        const cy = (ev.clientY !== undefined ? ev.clientY : 0) - (rect.top || 0);
+        return {
+          nx: Math.max(0, Math.min(1, cx / w)),
+          ny: Math.max(0, Math.min(1, cy / h))
+        };
+      };
+      canvas.onpointerdown = (ev) => {
+        if (!engExamDrawState.penActive) return;
+        if (ev.button !== undefined && ev.button !== 0 && ev.pointerType === 'mouse') return;
+        ev.preventDefault();
+        if (typeof canvas.setPointerCapture === 'function' && ev.pointerId !== undefined) {
+          try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+        }
+        const pt = getRelPoint(ev);
+        const strokeWidth = engExamDrawState.tool === 'eraser' ? 24 : (engExamDrawState.tool === 'highlighter' ? 16 : 3.4);
+        engExamActiveStroke = {
+          tool: engExamDrawState.tool,
+          color: engExamDrawState.color,
+          width: strokeWidth,
+          points: [pt]
+        };
+        engExamDrawState.strokes.push(engExamActiveStroke);
+        engExamRedrawCanvas();
+      };
+      canvas.onpointermove = (ev) => {
+        if (!engExamActiveStroke || !engExamDrawState.penActive) return;
+        ev.preventDefault();
+        const pt = getRelPoint(ev);
+        engExamActiveStroke.points.push(pt);
+        engExamScheduleRedraw();
+      };
+      const endStroke = () => {
+        if (engExamActiveStroke) {
+          engExamActiveStroke = null;
+          engExamRedrawCanvas();
+        }
+      };
+      canvas.onpointerup = endStroke;
+      canvas.onpointercancel = endStroke;
+    }
+
+    function startEngClassroomExam(focusWeak = false) {
+      const weak = focusWeak ? engClassroomExamState.lastWeakFamilies : null;
+      engClassroomExamState = {
+        questions: buildEngClassroom10Questions(weak),
+        qIndex: 0,
+        selectedOptionIdx: null,
+        answers: [],
+        finished: false,
+        lastWeakFamilies: engClassroomExamState.lastWeakFamilies || []
+      };
+      engExamDrawState.strokes = [];
+      engExamActiveStroke = null;
+      if (currentMainTab === 'eng_classroom_exam') {
+        renderEngClassroomExamUI();
+      }
+    }
+
+    function openEngClassroomExamScreen(forceNew = false) {
+      if (forceNew || !engClassroomExamState.questions || engClassroomExamState.questions.length === 0) {
+        startEngClassroomExam(false);
+      }
+      renderEngClassroomExamUI();
+    }
+
+    function selectEngClassroomOption(optIdx) {
+      recordActivity();
+      if (engClassroomExamState.finished) return;
+      engClassroomExamState.selectedOptionIdx = optIdx;
+      playGameAudio('click');
+      renderEngClassroomExamUI();
+    }
+
+    function confirmEngClassroomAnswerAndNext() {
+      recordActivity();
+      if (engClassroomExamState.finished) return;
+      if (engClassroomExamState.selectedOptionIdx === null) return;
+      const q = engClassroomExamState.questions[engClassroomExamState.qIndex];
+      const chosen = engClassroomExamState.selectedOptionIdx;
+      const isCorrect = chosen === q.correctIndex;
+      engClassroomExamState.answers.push({
+        question: q,
+        selectedIdx: chosen,
+        isCorrect
+      });
+      const optLabels = ['A', 'B', 'C', 'D', 'E', 'F'];
+      recordParentActivityLog(
+        'eng_classroom_exam',
+        isCorrect,
+        `${q.typeBadge}: ${q.prompt}`,
+        isCorrect
+          ? `Doğru (${optLabels[chosen]}: ${q.options[chosen]?.label || ''})`
+          : `Seçilen: ${optLabels[chosen]} (${q.options[chosen]?.label || ''}) | Doğru: ${optLabels[q.correctIndex]} (${q.options[q.correctIndex]?.label || ''})`
+      );
+      engClassroomExamState.qIndex++;
+      engClassroomExamState.selectedOptionIdx = null;
+      engExamDrawState.strokes = [];
+      engExamActiveStroke = null;
+      if (engClassroomExamState.qIndex >= engClassroomExamState.questions.length) {
+        engClassroomExamState.finished = true;
+        const correctCount = engClassroomExamState.answers.filter(a => a.isCorrect).length;
+        const total = engClassroomExamState.questions.length || 10;
+        const score100 = Math.round((correctCount / total) * 100);
+        const wrongOnes = engClassroomExamState.answers.filter(a => !a.isCorrect);
+        engClassroomExamState.lastWeakFamilies = wrongOnes.map(w => w.question.family);
+        if (score100 >= 70) {
+          if (typeof launchConfetti === 'function') launchConfetti();
+          playGameAudio('fanfare');
+        } else {
+          playGameAudio('star');
+        }
+        if (typeof awardStars === 'function') {
+          awardStars(Math.max(5, Math.round(score100 / 5)), 'İngilizce 100 Puanlı Dinamik Sınav');
+        }
+        if (typeof unlockBadge === 'function' && score100 >= 60) {
+          unlockBadge('eng_classroom_champion');
+        }
+        recordParentMilestone(
+          'eng_classroom_exam',
+          '🇬🇧📝 İngilizce 100 Puanlı Dinamik Sınav (10 Soru)',
+          `${score100}/100 Puan • Doğru: ${correctCount}/${total} • Yanlış: ${wrongOnes.length}`
+        );
+        if (typeof recordLessonProgress === 'function') {
+          recordLessonProgress(
+            'eng_classroom_exam',
+            score100,
+            `${score100}/100 Puan • Doğru: ${correctCount}/${total} • Yanlış: ${wrongOnes.length}`,
+            { subject: 'english', icon: '🇬🇧📝', title: 'İngilizce 100 Puanlı Dinamik Sınav' }
+          );
+        }
+      }
+      renderEngClassroomExamUI();
+    }
+
+    function speakEngExamPromptAudio() {
+      const q = engClassroomExamState.questions && engClassroomExamState.questions[engClassroomExamState.qIndex];
+      if (q && q.speakEn && typeof speakText === 'function') {
+        speakText(q.speakEn);
+      }
+    }
+
+    function speakEngExamWrongEnglish(answerIdx) {
+      const ans = engClassroomExamState.answers && engClassroomExamState.answers[answerIdx];
+      const txt = ans && ans.question && (ans.question.speakEn || ans.question.options[ans.question.correctIndex]?.label);
+      if (txt && typeof speakText === 'function') {
+        speakText(txt);
+      }
+    }
+
+    function speakEngExamExplanation(answerIdx) {
+      const ans = engClassroomExamState.answers && engClassroomExamState.answers[answerIdx];
+      if (ans && ans.question && ans.question.explanation && typeof speakTurkish === 'function') {
+        const cleanExp = ans.question.explanation.replace(/<[^>]+>/g, '');
+        speakTurkish(cleanExp, 0.94);
+      }
+    }
+
+    function renderEngClassroomExamUI() {
+      const topNavHtml = `
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="action-btn" style="background:#334155;color:#f8fafc;font-size:12px;font-weight:800;padding:8px 14px;" onclick="selectHomeSubject('english')">
+              ⬅️ İngilizce Konularına Dön
+            </button>
+            <button class="action-btn" style="background:#1e293b;color:#cbd5e1;border:1px solid #475569;font-size:12px;font-weight:800;padding:8px 14px;" onclick="selectHomeSubject('home')">
+              🏠 Ana Menü
+            </button>
+          </div>
+          <button class="action-btn" style="background:#0ea5e9;color:#0f172a;font-size:12px;font-weight:900;padding:8px 14px;" onclick="startEngClassroomExam(false)">
+            🎲 Yeni Karışık 10 Soru Oluştur
+          </button>
+        </div>
+      `;
+
+      if (engClassroomExamState.finished) {
+        const total = engClassroomExamState.answers.length || 10;
+        const correctCount = engClassroomExamState.answers.filter(a => a.isCorrect).length;
+        const wrongAnswers = engClassroomExamState.answers
+          .map((a, idx) => ({ ...a, num: idx + 1 }))
+          .filter(a => !a.isCorrect);
+        const score100 = Math.round((correctCount / total) * 100);
+        const optLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
+        const badgeColor = score100 >= 80 ? '#10b981' : (score100 >= 50 ? '#f59e0b' : '#f43f5e');
+        const messageText = score100 === 100
+          ? 'Harika! 10 sorunun tamamını doğru bilip 100 tam puan aldın! 🎉'
+          : (score100 >= 70
+              ? 'Çok güzel başarı! Aşağıdan yanlış yaptığın soruların doğrusunu ve kuralını inceleyebilirsin.'
+              : 'İyi bir deneme! Aşağıda yanlış yaptığın sorular ve kolay açıklamaları var, inceleyip yeni bir sınav dene!');
+
+        const wrongReviewHtml = wrongAnswers.length > 0 ? `
+          <div style="margin-top:18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <h3 style="font-size:17px;color:#fda4af;font-weight:900;margin:0;">
+                ❌ Yanlış Yaptığın Sorular (${wrongAnswers.length} Soru) — Doğrusunu İncele
+              </h3>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              ${wrongAnswers.map(w => {
+                const q = w.question;
+                const userOpt = q.options[w.selectedIdx];
+                const corrOpt = q.options[q.correctIndex];
+                return `
+                  <div class="card" style="margin-bottom:0;border:2px solid #f43f5e;background:#0f172a;padding:16px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                      <span style="background:#f43f5e;color:#fff;font-size:11px;font-weight:900;padding:3px 9px;border-radius:6px;">
+                        ${w.num}. Soru • ${q.typeBadge}
+                      </span>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button class="action-btn" style="background:#0284c7;color:#fff;font-size:11px;padding:4px 10px;" onclick="speakEngExamWrongEnglish(${w.num - 1})">
+                          🔊 İngilizceyi Dinle
+                        </button>
+                        <button class="action-btn" style="background:#334155;color:#fde047;font-size:11px;padding:4px 10px;" onclick="speakEngExamExplanation(${w.num - 1})">
+                          🔊 Açıklamayı Dinle
+                        </button>
+                      </div>
+                    </div>
+                    <div style="font-size:14px;color:#fff;font-weight:800;margin-bottom:10px;">${q.prompt}</div>
+                    <div style="background:#ffffff;border:2px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:12px;">
+                      ${q.promptSvg}
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                      <div style="background:#ffffff;border:3px solid #e11d48;border-radius:12px;padding:10px;text-align:center;">
+                        <div style="font-size:11px;font-weight:900;color:#be123c;margin-bottom:6px;">❌ Senin Cevabın (${optLetters[w.selectedIdx]})</div>
+                        ${userOpt ? userOpt.html : ''}
+                      </div>
+                      <div style="background:#ffffff;border:3px solid #16a34a;border-radius:12px;padding:10px;text-align:center;">
+                        <div style="font-size:11px;font-weight:900;color:#15803d;margin-bottom:6px;">✅ Doğru Cevap (${optLetters[q.correctIndex]})</div>
+                        ${corrOpt ? corrOpt.html : ''}
+                      </div>
+                    </div>
+                    <div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:10px;font-size:13px;color:#0f172a;line-height:1.45;">
+                      <strong style="color:#1d4ed8;">💡 Açıklama:</strong> ${q.explanation}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : `
+          <div style="margin-top:16px;background:rgba(16,185,129,0.15);border:2px solid #10b981;border-radius:14px;padding:16px;text-align:center;">
+            <div style="font-size:32px;margin-bottom:4px;">🏆🌟</div>
+            <div style="font-size:16px;font-weight:900;color:#6ee7b7;">Hiç Yanlışın Yok! İngilizce Sınıf &amp; Sayılar Şampiyonusun!</div>
+          </div>
+        `;
+
+        document.getElementById('appContent').innerHTML = `
+          <div style="max-width:680px;margin:0 auto;padding-bottom:24px;">
+            ${topNavHtml}
+            <div class="card" style="border:2px solid ${badgeColor};background:linear-gradient(145deg, rgba(30,41,59,0.95), rgba(15,23,42,0.98));text-align:center;padding:24px;">
+              <div style="font-size:48px;margin-bottom:6px;">${score100 >= 80 ? '🏆' : (score100 >= 50 ? '🇬🇧' : '💪')}</div>
+              <div style="display:inline-block;background:${badgeColor};color:#fff;font-size:11px;font-weight:900;padding:4px 12px;border-radius:999px;margin-bottom:8px;">
+                İNGİLİZCE 100 PUANLI DİNAMİK SINAV SONUCU
+              </div>
+              <div style="font-size:42px;font-weight:900;color:#fde047;line-height:1.1;margin:4px 0;">
+                ${score100} <span style="font-size:20px;color:#cbd5e1;">/ 100 Puan</span>
+              </div>
+              <div style="font-size:14px;font-weight:800;color:#e2e8f0;margin-top:8px;">
+                ✅ Doğru: <strong style="color:#34d399;">${correctCount}</strong> &nbsp;•&nbsp;
+                ❌ Yanlış: <strong style="color:#fb7185;">${wrongAnswers.length}</strong> &nbsp;•&nbsp;
+                Toplam: <strong>${total} Soru</strong>
+              </div>
+              <p style="font-size:13px;color:#cbd5e1;margin:10px 0 18px;">${messageText}</p>
+              <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                ${wrongAnswers.length > 0 ? `
+                  <button class="action-btn" style="background:#f59e0b;color:#0f172a;font-weight:900;padding:11px 16px;font-size:13px;" onclick="startEngClassroomExam(true)">
+                    🎯 Yanlış Yaptığım Türlerden Yeni Sınav Başlat
+                  </button>
+                ` : ''}
+                <button class="action-btn" style="background:#0ea5e9;color:#0f172a;font-weight:900;padding:11px 16px;font-size:13px;" onclick="startEngClassroomExam(false)">
+                  🎲 Yeni 10 Soruluk Karma İngilizce Sınavı Başlat
+                </button>
+              </div>
+            </div>
+            ${wrongReviewHtml}
+          </div>
+        `;
+        return;
+      }
+
+      // AKTİF TEKLİ SORU EKRANI (TABLET ÇALIŞMA KAĞIDI + BÜYÜK KALEM + 6 ŞIK A-F)
+      const q = engClassroomExamState.questions[engClassroomExamState.qIndex];
+      const total = engClassroomExamState.questions.length || 10;
+      const pctProgress = Math.round(((engClassroomExamState.qIndex + 1) / total) * 100);
+      const optLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
+      const hasPicked = engClassroomExamState.selectedOptionIdx !== null;
+      const penOn = engExamDrawState.penActive;
+      const penColors = [
+        { hex: '#e11d48', name: 'Kırmızı (Eleme)' },
+        { hex: '#0f172a', name: 'Siyah (Yazı)' },
+        { hex: '#2563eb', name: 'Mavi' },
+        { hex: '#16a34a', name: 'Yeşil' }
+      ];
+
+      document.getElementById('appContent').innerHTML = `
+        <div class="bilsem-exam-wrap">
+          ${topNavHtml}
+          <div class="card" style="border:2px solid #0ea5e9;background:linear-gradient(145deg, rgba(30,41,59,0.96), rgba(15,23,42,0.98));padding:18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <span style="background:rgba(14,165,233,0.22);border:1px solid #0ea5e9;color:#bae6fd;font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;">
+                ${q.typeBadge}
+              </span>
+              <span style="font-size:13px;font-weight:900;color:#fde047;">
+                Soru ${engClassroomExamState.qIndex + 1} / ${total} • Her Soru 10 Puan
+              </span>
+            </div>
+            <div style="width:100%;height:8px;background:#0f172a;border-radius:999px;overflow:hidden;margin-bottom:12px;border:1px solid #334155;">
+              <div style="width:${pctProgress}%;height:100%;background:linear-gradient(90deg,#0ea5e9,#10b981);transition:width 0.25s;"></div>
+            </div>
+
+            <!-- BÜYÜK KALEM & ÇİZİM ARAÇ ÇUBUĞU -->
+            <div class="bilsem-pen-toolbar">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button onclick="toggleEngExamPenMode()" class="bilsem-pen-main-btn" style="background:${penOn ? 'linear-gradient(135deg,#f59e0b,#eab308)' : '#ffffff'};color:#0f172a;border-color:${penOn ? '#fde047' : '#cbd5e1'};${penOn ? 'box-shadow:0 0 18px rgba(250,204,21,0.5);' : ''}">
+                  <span style="font-size:24px;line-height:1;">✏️</span>
+                  <span>${penOn ? 'Kalem AÇIK (Çizebilirsin)' : 'Kalemle Çiz / Ele'}</span>
+                </button>
+                <button onclick="toggleEngExamScratchpad()" class="bilsem-tool-chip" style="padding:0 10px;background:${engExamDrawState.showScratchpad ? '#1d4ed8' : '#1e293b'};border-color:${engExamDrawState.showScratchpad ? '#60a5fa' : '#475569'};" title="Çözüm Not Kağıdını Göster/Gizle">
+                  📝 Not Kağıdı
+                </button>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                ${penColors.map(c => `
+                  <button onclick="setEngExamPenColor('${c.hex}')" title="${c.name}" style="width:34px;height:34px;border-radius:50%;background:${c.hex};border:3px solid ${engExamDrawState.color === c.hex && engExamDrawState.tool !== 'eraser' ? '#fde047' : '#ffffff'};cursor:pointer;transform:${engExamDrawState.color === c.hex && engExamDrawState.tool !== 'eraser' ? 'scale(1.14)' : 'scale(1)'};"></button>
+                `).join('')}
+                <button onclick="setEngExamPenTool('highlighter')" class="bilsem-tool-chip" style="background:${engExamDrawState.tool === 'highlighter' ? '#eab308' : '#1e293b'};color:${engExamDrawState.tool === 'highlighter' ? '#0f172a' : '#fff'};border-color:${engExamDrawState.tool === 'highlighter' ? '#fde047' : '#475569'};" title="Fosforlu Kalem">🖍️</button>
+                <button onclick="setEngExamPenTool('eraser')" class="bilsem-tool-chip" style="background:${engExamDrawState.tool === 'eraser' ? '#f43f5e' : '#1e293b'};border-color:${engExamDrawState.tool === 'eraser' ? '#fda4af' : '#475569'};" title="Silgi">🧹</button>
+                <button onclick="undoEngExamStroke()" class="bilsem-tool-chip" title="Son Çizimi Geri Al">↩️</button>
+                <button onclick="clearEngExamCanvas()" class="bilsem-tool-chip" title="Tüm Çizimleri Temizle">🗑️</button>
+              </div>
+            </div>
+
+            ${penOn ? `
+              <div style="background:rgba(250,204,21,0.16);border:1.5px solid #facc15;border-radius:10px;padding:7px 12px;margin-bottom:12px;font-size:12px;font-weight:800;color:#fef08a;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                <span>✏️ Kalem aktif: Soru üzerine, şıkların üstüne (❌ eleme) ve not kağıdına serbestçe yazabilirsin!</span>
+                <button onclick="toggleEngExamPenMode(false)" style="background:#facc15;color:#0f172a;border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:900;cursor:pointer;">👆 Karttan Seçime Geç</button>
+              </div>
+            ` : ''}
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+              <h3 style="font-size:16px;color:#fff;font-weight:900;margin:0;line-height:1.35;">${q.prompt}</h3>
+              <button class="sound-btn" style="width:42px;height:42px;flex-shrink:0;" onclick="speakEngExamPromptAudio()" title="İngilizce Telaffuzu Dinle">🔊</button>
+            </div>
+
+            <!-- TABLET ÇALIŞMA ALANI: SORU + NOT KAĞIDI + 6 ŞIK ÜZERİNE ÇİZİM KATMANI -->
+            <div id="engExamDrawableSurface" style="position:relative;border-radius:16px;padding:4px;margin-bottom:14px;">
+              <div class="bilsem-paper-grid">
+                <div class="bilsem-left-col">
+                  <div style="background:#ffffff;border:2.5px solid #cbd5e1;border-radius:14px;padding:12px;overflow-x:auto;box-shadow:0 4px 14px rgba(0,0,0,0.22);">
+                    ${q.promptSvg}
+                  </div>
+                  ${engExamDrawState.showScratchpad ? `
+                    <div class="bilsem-scratchpad" data-scratchpad="true">
+                      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                        <span style="font-size:11px;font-weight:900;color:#475569;">📝 Çözüm &amp; Not Kağıdı</span>
+                        <span style="font-size:10px;font-weight:700;color:#64748b;">${penOn ? 'Buraya yazıp çizebilirsin ✏️' : 'Yazmak için Kalem düğmesine bas'}</span>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+
+                <div class="bilsem-right-col">
+                  <div class="bilsem-options-grid">
+                    ${q.options.map((opt, idx) => {
+                      const isSel = engClassroomExamState.selectedOptionIdx === idx;
+                      return `
+                        <button onclick="selectEngClassroomOption(${idx})" style="position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:14px;border:3px solid ${isSel ? '#0284c7' : '#cbd5e1'};background:${isSel ? '#e0f2fe' : '#ffffff'};cursor:pointer;transition:all 0.14s;min-height:106px;box-shadow:${isSel ? '0 0 18px rgba(14,165,233,0.45)' : '0 2px 6px rgba(0,0,0,0.18)'};">
+                          <span style="position:absolute;top:6px;left:8px;background:${isSel ? '#0284c7' : '#e2e8f0'};color:${isSel ? '#ffffff' : '#0f172a'};font-size:12px;font-weight:900;padding:2px 8px;border-radius:6px;border:1px solid ${isSel ? '#0369a1' : '#94a3b8'};">
+                            ${optLetters[idx]}
+                          </span>
+                          <div style="margin-top:16px;width:100%;">
+                            ${opt.html}
+                          </div>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+              <canvas id="engExamDrawCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:20;border-radius:14px;pointer-events:${penOn ? 'auto' : 'none'};touch-action:${penOn ? 'none' : 'auto'};cursor:${penOn ? 'crosshair' : 'default'};"></canvas>
+            </div>
+
+            <!-- KALEM AÇIKKEN BİLE TIKLANABİLİR HIZLI ŞIK SEÇİM ÇUBUĞU (A - F) -->
+            <div style="background:rgba(15,23,42,0.85);border:1.5px solid #334155;border-radius:14px;padding:10px 12px;margin-bottom:12px;">
+              <div style="font-size:12px;font-weight:800;color:#cbd5e1;margin-bottom:8px;text-align:center;">
+                👇 Cevabını İşaretle (Kalem açıkken de seçebilirsin):
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;">
+                ${optLetters.map((ltr, idx) => {
+                  const isSel = engClassroomExamState.selectedOptionIdx === idx;
+                  return `
+                    <button onclick="selectEngClassroomOption(${idx})" style="min-height:48px;border-radius:12px;border:2.5px solid ${isSel ? '#38bdf8' : '#475569'};background:${isSel ? '#0284c7' : '#1e293b'};color:#ffffff;font-size:16px;font-weight:900;cursor:pointer;${isSel ? 'box-shadow:0 0 12px rgba(56,189,248,0.5);' : ''}">
+                      ${ltr}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <button class="action-btn" onclick="confirmEngClassroomAnswerAndNext()" ${hasPicked ? '' : 'disabled'} style="width:100%;min-height:50px;padding:13px;font-size:15px;font-weight:900;border-radius:12px;background:${hasPicked ? 'linear-gradient(135deg,#10b981,#059669)' : '#334155'};color:#fff;opacity:${hasPicked ? '1' : '0.55'};cursor:${hasPicked ? 'pointer' : 'not-allowed'};">
+              ${hasPicked
+                ? (engClassroomExamState.qIndex + 1 === total ? '🏆 Sınavı Bitir ve Puanımı Gör (100 Puan)' : `✅ ${optLetters[engClassroomExamState.selectedOptionIdx]} Şıkkını Onayla ve İlerle ➔`)
+                : '👆 Yukarıdan A, B, C, D, E veya F şıkkını seç'}
+            </button>
+          </div>
+        </div>
+
+        <!-- TABLET İÇİN EKRANDA BÜYÜK YÜZEN KALEM SİMGESİ -->
+        <button id="engExamFloatingPenBtn" class="bilsem-floating-pen-btn" onclick="toggleEngExamPenMode()" title="${penOn ? 'Kalemi Kapat (Kart Seçimi)' : 'Kalemi Aç (Not Al & Ele)'}" style="background:${penOn ? 'linear-gradient(135deg,#f59e0b,#eab308)' : 'linear-gradient(135deg,#0284c7,#2563eb)'};color:${penOn ? '#0f172a' : '#ffffff'};">
+          <span style="font-size:28px;line-height:1;">${penOn ? '✏️' : '🖊️'}</span>
+          <span style="font-size:10px;font-weight:900;margin-top:2px;">${penOn ? 'KALEM AÇIK' : 'KALEM'}</span>
+        </button>
+      `;
+
+      engExamInitCanvas();
     }
 
     /* ========================================================
@@ -19265,19 +20819,12 @@
       return localStorage.getItem('lingo_student_name') || 'Bartu';
     }
 
-    function setStudentName(name) {
-      if (!name || !name.trim()) name = 'Bartu';
-      localStorage.setItem('lingo_student_name', name.trim());
-      if (typeof scheduleMemoryMirrorSync === 'function') scheduleMemoryMirrorSync();
-    }
-
-    // 1. DAHİLİ OYUN SESLERİ (Web Audio API Synthesizer - Sıfır Dış Bağımlılık)
+    // 1. DAHİLİ OYUN SESLERİ (Paylaşımlı Web Audio Context - Sıfır Sızıntı & Sıfır Dış Bağımlılık)
     function playGameAudio(type) {
+      if (typeof soundEnabled !== 'undefined' && !soundEnabled) return;
       try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContext) return;
-        const ctx = new AudioContext();
-        if (ctx.state === 'suspended') ctx.resume();
+        const ctx = typeof getAudioContext === 'function' ? getAudioContext() : null;
+        if (!ctx) return;
         const now = ctx.currentTime;
 
         if (type === 'coin') {
@@ -19801,7 +21348,7 @@
             </div>
 
             <div style="width:100%;height:130px;border-radius:12px;overflow:hidden;margin-bottom:10px;position:relative;background:#0f172a;border:1px solid rgba(255,255,255,0.1);">
-              <img src="${c.image}" alt="${c.title}" style="width:100%;height:100%;object-fit:cover;filter:${isUnlocked ? 'none' : 'grayscale(100%) opacity(0.35)'};" />
+              <img src="${c.image}" alt="${c.title}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;filter:${isUnlocked ? 'none' : 'grayscale(100%) opacity(0.35)'};" />
               ${!isUnlocked ? `
                 <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);font-size:32px;">
                   🔒
@@ -21571,10 +23118,28 @@
     let turkishQuizAnswered = false;
     let turkishReaderSpeechActive = false;
 
+    let _turkishReadingRawCache = null;
+    let _turkishReadingObjCache = null;
+    function invalidateTurkishReadingCache() {
+      _turkishReadingRawCache = null;
+      _turkishReadingObjCache = null;
+    }
+
     function getTurkishReadingRecords() {
       try {
-        const raw = localStorage.getItem('lingo_turkish_reading_records');
-        return raw ? JSON.parse(raw) : {};
+        const raw = localStorage.getItem('lingo_turkish_reading_records') || '';
+        if (_turkishReadingObjCache && raw === _turkishReadingRawCache) {
+          return _turkishReadingObjCache;
+        }
+        if (!raw) {
+          _turkishReadingRawCache = '';
+          _turkishReadingObjCache = {};
+          return _turkishReadingObjCache;
+        }
+        const parsed = JSON.parse(raw);
+        _turkishReadingRawCache = raw;
+        _turkishReadingObjCache = (parsed && typeof parsed === 'object') ? parsed : {};
+        return _turkishReadingObjCache;
       } catch (e) {
         return {};
       }
@@ -21611,7 +23176,10 @@
         });
         if (existing.history.length > 25) existing.history.pop();
         records[bookId] = existing;
-        localStorage.setItem('lingo_turkish_reading_records', JSON.stringify(records));
+        const serialized = JSON.stringify(records);
+        _turkishReadingRawCache = serialized;
+        _turkishReadingObjCache = records;
+        localStorage.setItem('lingo_turkish_reading_records', serialized);
         if (typeof recordLessonProgress === 'function') {
           const combinedScore = Math.round(((Number(speedScore) || 0) + (Number(compScore) || 0)) / 2);
           recordLessonProgress(
@@ -21726,7 +23294,7 @@
                   <!-- SOL: KOMPAKT RESİM / İKON -->
                   <div style="width:78px;min-width:78px;border-radius:10px;overflow:hidden;position:relative;background:#0f172a;border:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;">
                     ${book.coverImg ? `
-                      <img src="${book.coverImg}" alt="${book.title}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+                      <img src="${book.coverImg}" alt="${book.title}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
                       <div style="display:none;width:100%;height:100%;align-items:center;justify-content:center;font-size:36px;">${book.icon || '📖'}</div>
                     ` : `
                       <div style="font-size:38px;">${book.icon || '📖'}</div>
@@ -21959,7 +23527,7 @@
             <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:12px;">
               <div class="character-float-anim" style="position:relative;">
                 ${book.coverImg ? `
-                  <img id="turkishReaderHeaderThumbnail" class="character-glow-anim" src="${curPage.image || book.coverImg}" alt="${book.title}" style="width:76px;height:76px;border-radius:16px;object-fit:cover;border:2px solid ${book.themeColor};box-shadow:0 8px 20px rgba(0,0,0,0.5);display:block;" onerror="this.style.display='none'" />
+                  <img id="turkishReaderHeaderThumbnail" class="character-glow-anim" src="${curPage.image || book.coverImg}" alt="${book.title}" decoding="async" style="width:76px;height:76px;border-radius:16px;object-fit:cover;border:2px solid ${book.themeColor};box-shadow:0 8px 20px rgba(0,0,0,0.5);display:block;" onerror="this.style.display='none'" />
                 ` : `
                   <div class="character-glow-anim" style="width:72px;height:72px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:38px;background:rgba(236,72,153,0.25);border:2px solid #ec4899;box-shadow:0 8px 20px rgba(0,0,0,0.5);">
                     ${book.icon}
@@ -21991,7 +23559,7 @@
             <!-- SAYFAYI VE BÖLÜMÜ ANLATAN CANLI RESİM BANNERI (HAREKETLİ KARAKTER & SAHNE) -->
             ${(curPage.image || book.coverImg) ? `
               <div class="scene-banner-container" style="border-radius:18px;overflow:hidden;margin-bottom:18px;border:2px solid ${book.themeColor};box-shadow:0 10px 28px rgba(0,0,0,0.5);background:#0f172a;position:relative;">
-                <img src="${curPage.image || book.coverImg}" alt="${curPage.title}" style="width:100%;max-height:300px;object-fit:cover;display:block;" onerror="this.onerror=null;this.src='${book.coverImg || ''}';" />
+                <img src="${curPage.image || book.coverImg}" alt="${curPage.title}" decoding="async" style="width:100%;max-height:300px;object-fit:cover;display:block;" onerror="this.onerror=null;this.src='${book.coverImg || ''}';" />
                 
                 <!-- CANLI HAREKET EDEN YOL ARKADAŞI ROZETİ (ASTROBOT / DİNOZOR / MARİO VS.) -->
                 <div class="companion-mascot-badge" onclick="playGameAudio('star')" style="position:absolute;top:12px;right:12px;background:rgba(15,23,42,0.88);backdrop-filter:blur(8px);border:2px solid #fde047;border-radius:999px;padding:4px 12px 4px 8px;display:flex;align-items:center;gap:6px;box-shadow:0 6px 18px rgba(0,0,0,0.5);" title="Dokun ve Yıldız Parıltısı Kazan! ⭐">
@@ -22460,7 +24028,11 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
        PWA, SAFARI & CHROME OTOMATİK GÜNCELLEME SİSTEMİ
        (Ana ekrana eklenen ikonların güncel sürümü otomatik alması için)
     ======================================================== */
-    const CURRENT_APP_VERSION = '4.8.0';
+    const CURRENT_APP_VERSION = '4.10.0';
+    (function syncFooterVersionLabel() {
+      const btn = document.getElementById('footerRefreshVersionBtn');
+      if (btn) btn.textContent = `🔄 Sürümü Yenile (v${CURRENT_APP_VERSION})`;
+    })();
     let swRegistration = null;
     let updateBannerDismissed = false;
 
