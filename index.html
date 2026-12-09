@@ -1316,7 +1316,7 @@
        ⚠️ KURAL: Yeni eklenen rozetler DAİMA bu dizinin EN ÜSTÜNE (0. sıraya) eklenir!
     ======================================================== */
     const BADGE_DEFINITIONS = [
-      { id: 'eng_numbers_20_master', title: "1-20 İngilizce Sayma Şampiyonu", icon: '🔢🇬🇧', desc: "İngilizce 1'den 20'ye sesli ve yazılı sayma görevini tamamladı!", color: '#10b981' },
+      { id: 'eng_numbers_20_master', title: "1-20 İngilizce Sayma Şampiyonu", icon: '🔢🇬🇧', desc: "İngilizce 1'den 20'ye sesli sayma ve okuma sınavını tamamladı!", color: '#10b981' },
       { id: 'eng_classroom_champion', title: "İngilizce Sınıf & Mantık Şampiyonu", icon: '🇬🇧📝', desc: "100 puanlık dinamik İngilizce Sınavını başarıyla tamamladı!", color: '#0ea5e9' },
       { id: 'speed_reader_star', title: "Süper Okuyucu & Kaşif", icon: '⚡', desc: "Hikaye okuma süresi ve anlama testinde harika puanlar elde etti!", color: '#38bdf8' },
       { id: 'book_worm_star', title: "Kitap Kurdu & Anlama Yıldızı", icon: '📖', desc: "Türkçe hikaye kitabını okudu ve anlama sınavını başarıyla çözdü!", color: '#f59e0b' },
@@ -1492,7 +1492,7 @@
 
     // ⚠️ KURAL: Yeni kategori eklendiğinde DAİMA bu nesnenin EN ÜSTÜNE (ilk anahtar) eklenir!
     const PARENT_CATEGORY_LABELS = {
-      eng_numbers_20: { title: '🔢🇬🇧 İngilizce 1-20 Sayma (Sesli & Yazılı)', color: '#10b981' },
+      eng_numbers_20: { title: '🔢🇬🇧 İngilizce 1-20 Sayma (Sesli & Okuma)', color: '#10b981' },
       eng_classroom_exam: { title: '🇬🇧📝 İngilizce 100 Puanlı Dinamik Sınav', color: '#0ea5e9' },
       turkish_reading: { title: '📖 Türkçe Okuma & Anlama Kitapları', color: '#f59e0b' },
       math_bilsem: { title: '🧠 BİLSEM Zeka & Mantık Sınavı', color: '#f43f5e' },
@@ -1552,7 +1552,7 @@
       { id: 'rhythm_3', subject: 'math', icon: '🍓', title: '3\'er Ritmik Sayma', subtitle: '3\'ten 30\'a İleri & Geri', color: '#ec4899', openAction: "selectRhythmStepAndOpen(3,'practice')" },
 
       // İNGİLİZCE KONU VE ÜNİTELER (EN SON EKLENENLER EN ÜSTTE)
-      { id: 'eng_numbers_20', subject: 'english', icon: '🔢🇬🇧', title: '1\'den 20\'ye İngilizce Sayma (Sesli & Yazılı)', subtitle: 'Sistem Saysın • Bartu Sesli Saysın • Yazılı Sınav', color: '#10b981', openAction: "openEngNumbers20Workshop('learn')" },
+      { id: 'eng_numbers_20', subject: 'english', icon: '🔢🇬🇧', title: '1\'den 20\'ye İngilizce Sayma (Sesli & Okuma)', subtitle: 'Sistem Saysın • Bartu Sesli Saysın • Seçmeli Okuma Sınavı', color: '#10b981', openAction: "openEngNumbers20Workshop('learn')" },
       { id: 'eng_classroom_exam', subject: 'english', icon: '🇬🇧📝', title: 'İngilizce 100 Puanlı Dinamik Sınav', subtitle: 'Sınıf Eşyaları, 1-20 Sayılar, This/These & Diyaloglar', color: '#0ea5e9', openAction: "startEngClassroomExam();switchMainTab('eng_classroom_exam')" },
       { id: 'eng_maarif_dialogues', subject: 'english', icon: '🗣️🔤', title: '13. Ünite: Maarif Konuşma & Alfabe', subtitle: 'Diyaloglar, 1-20 & A-Z Testi', color: '#8b5cf6', openAction: "openEngExtraTopic('eng_maarif_dialogues','lesson')" },
       { id: 'eng_actions_weather', subject: 'english', icon: '🚴☀️', title: '12. Ünite: Actions & Weather', subtitle: 'Can/Can\'t & Hava Durumu', color: '#06b6d4', openAction: "openEngExtraTopic('eng_actions_weather','lesson')" },
@@ -3777,7 +3777,7 @@
           id: 'english',
           icon: '🇬🇧',
           title: 'İNGİLİZCE DERSİ',
-          badge: 'EN YENİ • 1-20 SESLİ SAYMA & SINAV',
+          badge: 'EN YENİ • 1-20 SESLİ & OKUMA',
           badgeBg: '#10b981',
           badgeColor: '#0f172a',
           borderColor: '#2563eb',
@@ -3785,7 +3785,7 @@
           bg: 'linear-gradient(135deg, rgba(37,99,235,0.22), rgba(6,182,212,0.18))',
           descColor: '#bae6fd',
           arrowColor: '#38bdf8',
-          desc: '1-20 Sesli & Yazılı Sayma Tahtası • 100 Puanlı Dinamik İngilizce Sınavı • Maarif Konuşma & Alfabe • Sayfa 9-56'
+          desc: '1-20 Sesli Sayma & Okuma Sınavı • 100 Puanlı Dinamik İngilizce Sınavı • Maarif Konuşma & Alfabe • Sayfa 9-56'
         }
       ];
 
@@ -4066,13 +4066,13 @@
           borderColor: '#10b981',
           bg: 'linear-gradient(145deg, rgba(16,185,129,0.24), rgba(15,23,42,0.96))',
           titleColor: '#6ee7b7',
-          title: '1\'den 20\'ye İngilizce Sayma (Sesli & Yazılı)',
-          desc: 'Öğretmen tahtası için özel: <strong>1) Sistem sesli saysın</strong>, <strong>2) Bartu mikrofonla sesli saysın</strong>, <strong>3) Yazılı sayma &amp; 100 puanlı sınav</strong> + yanlışları incele!',
+          title: '1\'den 20\'ye İngilizce Sayma (Sesli & Okuma)',
+          desc: 'Öğretmen tahtası için özel: <strong>1) Sistem sesli saysın</strong>, <strong>2) Bartu mikrofonla sesli saysın</strong>, <strong>3) Seçmeli okuma sınavı (elle yazma yok!)</strong> + 100 puan &amp; yanlışları incele!',
           cardClick: "openEngNumbers20Workshop('learn')",
           buttonsRow: [
             { label: '🔊 1. Sistem Saysın', bg: '#0284c7', color: '#fff', action: "openEngNumbers20Workshop('learn')" },
             { label: '🎙️ 2. Bartu Saysın', bg: '#10b981', color: '#0f172a', action: "openEngNumbers20Workshop('speak')" },
-            { label: '✍️ 3. Yazılı Sınav', bg: '#f59e0b', color: '#0f172a', action: "openEngNumbers20Workshop('write')" }
+            { label: '📖 3. Okuma Sınavı', bg: '#f59e0b', color: '#0f172a', action: "openEngNumbers20Workshop('write')" }
           ]
         },
         {
@@ -4446,7 +4446,7 @@
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button class="action-btn" style="background:#10b981;color:#0f172a;font-size:12px;font-weight:900;padding:7px 14px;" onclick="openEngNumbers20Workshop('learn')">
-                  🔢 En Yeni: 1-20 Sesli &amp; Yazılı Sayma ➔
+                  🔢 En Yeni: 1-20 Sesli Sayma &amp; Okuma ➔
                 </button>
                 <button class="action-btn" style="background:#0ea5e9;color:#0f172a;font-size:12px;font-weight:900;padding:7px 14px;" onclick="startEngClassroomExam(false);switchMainTab('eng_classroom_exam')">
                   📝 100 Puanlı Sınav
@@ -19870,7 +19870,7 @@
        İNGİLİZCE 1'DEN 20'YE SAYMA & ÖĞRETMEN TAHTASI ATÖLYESİ (eng_numbers_20)
        1. Sesli Sistem Saysın (1-20 Dinle & Ezberle)
        2. Bartu Sesli Saysın (Mikrofon + İpucu/Ezber Tahta Modu)
-       3. Yazılı Sayma & 100 Puanlı Sınav (Yanlışları İnceleme)
+       3. Seçmeli Okuma Sınavı (Elle yazma yok, 100 Puan + Yanlışları İnceleme)
     ======================================================== */
     const ENG_NUMBERS_20_DATA = [
       { num: 1, en: 'one', read: 'Van', tr: 'bir', aliases: ['1', 'one', 'won'] },
@@ -19896,7 +19896,7 @@
     ];
 
     let engNumState = {
-      stage: 'learn',         // 'learn' | 'speak' | 'write'
+      stage: 'learn',         // 'learn' | 'speak' | 'write' (seçmeli okuma sınavı)
       range: '1_20',          // '1_10' | '11_20' | '1_20'
       direction: 'forward',   // 'forward' | 'backward'
       speed: 0.85,
@@ -19927,16 +19927,15 @@
       micLastStepMatched: -1,
       micLastMatchTime: 0,
 
-      // 3. Aşama: Yazılı Sayma & 100 Puanlı Sınav
+      // 3. Aşama: Seçmeli Okuma Sınavı & Sıralı Okuyup Seçme (Elle yazma yok!)
       writeMode: 'exam',      // 'exam' | 'sequence'
       writeQuestions: [],
       writeQIndex: 0,
-      writeInputVal: '',
       writeSelectedChoice: null,
-      writeAnswers: [],       // { question, userAnswer, correctAnswer, isCorrect, numItem }
+      writeAnswers: [],       // { typeBadge, prompt, visualBig, numItem, userAnswer, correctAnswer, isCorrect }
       writeFinished: false,
       writeSeqIdx: 0,
-      writeSeqInput: '',
+      writeSeqChoices: [],
       writeSeqWrongNums: [],
       writeSeqWrongCount: 0,
       writeSeqCurrentMistakes: 0,
@@ -19955,7 +19954,8 @@
       recordActivity();
       stopEngNumbersAutoTeach();
       stopEngNumbersVoiceCount();
-      engNumState.stage = initialStage || 'learn';
+      const normStage = initialStage === 'read' ? 'write' : (initialStage || 'learn');
+      engNumState.stage = normStage;
       if (engNumState.stage === 'speak') {
         initEngNumbersSpeakPractice(false);
       } else if (engNumState.stage === 'write') {
@@ -19970,15 +19970,19 @@
       recordActivity();
       stopEngNumbersAutoTeach();
       stopEngNumbersVoiceCount();
-      engNumState.stage = stage;
-      if (stage === 'speak') {
+      const normStage = stage === 'read' ? 'write' : stage;
+      engNumState.stage = normStage;
+      if (normStage === 'speak') {
         initEngNumbersSpeakPractice(true);
         return;
       }
-      if (stage === 'write') {
+      if (normStage === 'write') {
         if (!engNumState.writeQuestions.length) {
           startEngNumbersWrittenExam(null);
           return;
+        }
+        if (engNumState.writeMode === 'sequence' && !engNumState.writeSeqChoices.length) {
+          generateEngSeqReadChoices();
         }
       }
       renderEngNumbers20Workshop();
@@ -20351,7 +20355,7 @@
       initEngNumbersSpeakPractice(false);
     }
 
-    // 3. AŞAMA: YAZILI SAYMA & 100 PUANLI DİNAMİK YAZIM SINAVI
+    // 3. AŞAMA: SEÇMELİ OKUMA SINAVI & SIRALI OKUYUP SEÇME (ELLE YAZMA YOK)
     function engNumShuffle(arr) {
       const a = [...arr];
       for (let i = a.length - 1; i > 0; i--) {
@@ -20361,33 +20365,17 @@
       return a;
     }
 
-    function buildEngNumSpellingDistractors(item) {
-      const typoMap = {
-        1: ['on', 'oon', 'wan'],
-        2: ['tow', 'too', 'tew'],
-        3: ['tree', 'thre', 'therty'],
-        4: ['for', 'fourty', 'fuor'],
-        5: ['fiv', 'faiv', 'fife'],
-        6: ['siks', 'sixe', 'seks'],
-        7: ['sevn', 'siven', 'sevent'],
-        8: ['eigt', 'eighty', 'ate'],
-        9: ['nin', 'nain', 'ninet'],
-        10: ['tenn', 'tan', 'teen'],
-        11: ['elewen', 'eliven', 'elevn'],
-        12: ['twelv', 'tuelve', 'twelf'],
-        13: ['threeteen', 'thirtean', 'thirty'],
-        14: ['forteen', 'fourten', 'forty'],
-        15: ['fiveteen', 'fifteen', 'fiften'].filter(x => x !== 'fifteen').concat(['fifty']),
-        16: ['sixten', 'sixty', 'siksteen'],
-        17: ['seventen', 'seventy', 'sevnteen'],
-        18: ['eightteen', 'eigthteen', 'eighty'],
-        19: ['ninteen', 'ninety', 'nainteen'],
-        20: ['twenti', 'twinty', 'twenny']
-      };
-      const typos = typoMap[item.num] || [item.en + 'e', item.en.slice(0, -1), 'twenty'];
-      const neighbor = ENG_NUMBERS_20_DATA.find(x => x.num === (item.num >= 20 ? 19 : item.num + 1));
-      const pool = Array.from(new Set([...typos, neighbor ? neighbor.en : 'ten'])).filter(w => w !== item.en);
-      return engNumShuffle([item.en, ...pool.slice(0, 3)]);
+    function pickEngNumTrickyNeighbors(item, count = 5) {
+      // Kardeş / karıştırılan sayıları (ör. 13-3, 14-4, 15-5, 12-20, komşular) öncelikli seçer
+      const others = ENG_NUMBERS_20_DATA.filter(x => x.num !== item.num);
+      const ranked = [...others].sort((a, b) => {
+        const scoreA = (Math.abs(a.num - item.num) === 10 ? 0 : Math.abs(a.num - item.num)) + (a.en[0] === item.en[0] ? -2 : 0);
+        const scoreB = (Math.abs(b.num - item.num) === 10 ? 0 : Math.abs(b.num - item.num)) + (b.en[0] === item.en[0] ? -2 : 0);
+        return scoreA - scoreB;
+      });
+      const closePool = ranked.slice(0, Math.min(7, ranked.length));
+      const picked = engNumShuffle(closePool).slice(0, count);
+      return picked;
     }
 
     function buildEngNumbers10WrittenQuestions(focusNums = null) {
@@ -20401,69 +20389,111 @@
         const rest = engNumShuffle(ENG_NUMBERS_20_DATA.filter(x => !uniqueNums.includes(x.num)));
         poolItems = engNumShuffle([...poolItems.slice(0, 10), ...rest]).slice(0, 10);
       } else {
-        // 1-10'dan 3-4 soru, 11-20'den 6-7 soru (toplam 10 farklı sayı)
+        // 1-10'dan 3 soru, 11-20'den 7 soru (toplam 10 farklı sayı)
         const low = engNumShuffle(ENG_NUMBERS_20_DATA.slice(0, 10)).slice(0, 3);
         const high = engNumShuffle(ENG_NUMBERS_20_DATA.slice(10, 20)).slice(0, 7);
         poolItems = engNumShuffle([...low, ...high]);
       }
 
-      const kinds = engNumShuffle(['type_digit', 'fill_next', 'listen_type', 'mcq_spell', 'type_digit', 'fill_next', 'listen_type', 'mcq_spell', 'type_digit', 'fill_next']);
+      const kinds = engNumShuffle([
+        'read_word_to_num', 'num_to_read_word', 'sequence_pick', 'listen_pick_word', 'read_word_to_num',
+        'num_to_read_word', 'sequence_pick', 'listen_pick_word', 'read_word_to_num', 'num_to_read_word'
+      ]);
 
       return poolItems.map((item, idx) => {
         const kind = kinds[idx];
-        const letters = engNumShuffle(item.en.split('').concat(engNumShuffle(['e', 't', 'n', 'r', 'f', 'v', 'w', 's']).slice(0, 3)));
-        if (kind === 'fill_next') {
+        const distractors = pickEngNumTrickyNeighbors(item, 5); // Toplam 6 seçenek (ezber/tahmin önler)
+
+        if (kind === 'read_word_to_num') {
+          const choices = engNumShuffle([item, ...distractors]).map(x => ({
+            value: String(x.num),
+            label: String(x.num),
+            sub: x.tr
+          }));
+          return {
+            kind: 'mcq',
+            questionMode: 'read_word_to_num',
+            typeBadge: '📖 Kelimeyi Oku ➔ Sayıyı Seç',
+            prompt: 'Ekrandaki İngilizce sayı kelimesini oku ve doğru rakamı seç:',
+            visualBig: item.en,
+            subHint: 'Türkçe okunuş ipucu kapalı — kelimeden okuyarak bul!',
+            numItem: item,
+            choices,
+            correctValue: String(item.num),
+            correctDisplay: `${item.num} (${item.tr})`,
+            speakAudio: item.en,
+            showSpeakBtn: true
+          };
+        }
+
+        if (kind === 'sequence_pick') {
           const prev = ENG_NUMBERS_20_DATA.find(x => x.num === item.num - 1);
           const next = ENG_NUMBERS_20_DATA.find(x => x.num === item.num + 1);
           const seqText = prev && next
-            ? `${prev.en},  [ ____ ],  ${next.en}`
-            : (prev ? `${prev.en},  [ ____ ]` : `[ ____ ],  ${next.en}`);
-          return {
-            kind: 'input',
-            typeBadge: '🔗 Sıralı Sayma Boşluğu',
-            prompt: `Sıradaki eksik İngilizce sayıyı yaz (${item.num}):`,
-            visualBig: seqText,
-            subHint: `Sayı: ${item.num} (${item.tr})`,
-            numItem: item,
-            letters,
-            speakAudio: item.en
-          };
-        }
-        if (kind === 'listen_type') {
-          return {
-            kind: 'input',
-            typeBadge: '🎧 Dinle ve İngilizce Yaz',
-            prompt: '🔊 Sesli dinle ve duyduğun sayının İngilizcesini harflerle yaz:',
-            visualBig: `🔊 ?  (Dinle & Yaz)`,
-            subHint: 'Hoparlör düğmesine basıp dikkatlice dinle!',
-            numItem: item,
-            letters,
-            speakAudio: item.en
-          };
-        }
-        if (kind === 'mcq_spell') {
-          const choices = buildEngNumSpellingDistractors(item);
+            ? `${prev.en}  ➔  [ ? ]  ➔  ${next.en}`
+            : (prev ? `${prev.en}  ➔  [ ? ]` : `[ ? ]  ➔  ${next.en}`);
+          const choices = engNumShuffle([item, ...distractors]).map(x => ({
+            value: x.en,
+            label: x.en,
+            sub: `${x.num}`
+          }));
           return {
             kind: 'mcq',
-            typeBadge: '✍️ Doğru Yazılışı Seç',
-            prompt: `${item.num} (${item.tr}) sayısının doğru İngilizce yazılışı hangisidir?`,
-            visualBig: String(item.num),
-            subHint: 'Yazım tuzağına dikkat et!',
+            questionMode: 'sequence_pick',
+            typeBadge: '🔗 Sıralı Okuma Boşluğu',
+            prompt: 'Sıralı okumada boş bırakılan yere hangi İngilizce sayı gelmelidir?',
+            visualBig: seqText,
+            subHint: `${prev ? prev.num : '?'}'dan sonra gelen sayıyı okuyup seç!`,
             numItem: item,
             choices,
-            speakAudio: item.en
+            correctValue: item.en,
+            correctDisplay: `${item.en} (${item.num})`,
+            speakAudio: item.en,
+            showSpeakBtn: true
           };
         }
-        // default 'type_digit'
+
+        if (kind === 'listen_pick_word') {
+          const choices = engNumShuffle([item, ...distractors]).map(x => ({
+            value: x.en,
+            label: x.en,
+            sub: ''
+          }));
+          return {
+            kind: 'mcq',
+            questionMode: 'listen_pick_word',
+            typeBadge: '🎧 Dinle & Doğru Kelimeyi Oku',
+            prompt: '🔊 Sesli dinle ve duyduğun sayının İngilizce kelimesini seç:',
+            visualBig: '🔊 Dinle & Seç',
+            subHint: 'Hoparlöre basıp duyduğun kelimenin yazılışını oku ve dokun!',
+            numItem: item,
+            choices,
+            correctValue: item.en,
+            correctDisplay: `${item.en} (${item.num})`,
+            speakAudio: item.en,
+            showSpeakBtn: true
+          };
+        }
+
+        // default: 'num_to_read_word'
+        const choices = engNumShuffle([item, ...distractors]).map(x => ({
+          value: x.en,
+          label: x.en,
+          sub: ''
+        }));
         return {
-          kind: 'input',
-          typeBadge: '✍️ Rakamı İngilizce Yaz',
-          prompt: `Aşağıdaki sayının İngilizce yazılışını yaz:`,
+          kind: 'mcq',
+          questionMode: 'num_to_read_word',
+          typeBadge: '🔢 Sayıyı Gör ➔ İngilizcesini Seç',
+          prompt: `Aşağıdaki sayının İngilizce okunuş kelimesini seç:`,
           visualBig: String(item.num),
           subHint: `Türkçesi: "${item.tr}"`,
           numItem: item,
-          letters,
-          speakAudio: item.en
+          choices,
+          correctValue: item.en,
+          correctDisplay: `${item.en} (${item.num})`,
+          speakAudio: item.en,
+          showSpeakBtn: true
         };
       });
     }
@@ -20481,33 +20511,14 @@
       engNumState.writeMode = 'exam';
       engNumState.writeQuestions = buildEngNumbers10WrittenQuestions(focusNums);
       engNumState.writeQIndex = 0;
-      engNumState.writeInputVal = '';
       engNumState.writeSelectedChoice = null;
       engNumState.writeAnswers = [];
       engNumState.writeFinished = false;
       renderEngNumbers20Workshop();
     }
 
-    function appendEngWriteLetter(ch) {
-      engNumState.writeInputVal = (engNumState.writeInputVal || '') + ch;
-      const inp = document.getElementById('engNumWriteInput');
-      if (inp) inp.value = engNumState.writeInputVal;
-      renderEngNumbers20Workshop();
-    }
-
-    function backspaceEngWriteInput() {
-      const cur = engNumState.writeInputVal || '';
-      engNumState.writeInputVal = cur.slice(0, -1);
-      renderEngNumbers20Workshop();
-    }
-
-    function clearEngWriteInput() {
-      engNumState.writeInputVal = '';
-      renderEngNumbers20Workshop();
-    }
-
-    function selectEngNumWriteChoice(choice) {
-      engNumState.writeSelectedChoice = choice;
+    function selectEngNumWriteChoice(choiceVal) {
+      engNumState.writeSelectedChoice = choiceVal;
       renderEngNumbers20Workshop();
     }
 
@@ -20516,33 +20527,28 @@
       const q = engNumState.writeQuestions[engNumState.writeQIndex];
       if (!q || engNumState.writeFinished) return;
 
-      const inpEl = document.getElementById('engNumWriteInput');
-      let userAns = '';
-      if (q.kind === 'mcq') {
-        userAns = (engNumState.writeSelectedChoice || '').trim();
-      } else {
-        userAns = ((inpEl ? inpEl.value : engNumState.writeInputVal) || '').trim().toLowerCase();
-      }
+      const userAns = (engNumState.writeSelectedChoice || '').trim();
       if (!userAns) return;
 
-      const correctWord = q.numItem.en.toLowerCase();
-      const isCorrect = userAns.toLowerCase() === correctWord;
+      const isCorrect = userAns.toLowerCase() === q.correctValue.toLowerCase();
+      const chosenObj = (q.choices || []).find(c => c.value === userAns);
+      const userDisplay = chosenObj && chosenObj.sub ? `${chosenObj.label} (${chosenObj.sub})` : userAns;
 
       engNumState.writeAnswers.push({
         typeBadge: q.typeBadge,
         prompt: q.prompt,
         visualBig: q.visualBig,
         numItem: q.numItem,
-        userAnswer: userAns,
-        correctAnswer: q.numItem.en,
+        userAnswer: userDisplay,
+        correctAnswer: q.correctDisplay || q.numItem.en,
         isCorrect
       });
 
       recordParentActivityLog(
         'eng_numbers_20',
         isCorrect,
-        `Yazılı Sınav: ${q.numItem.num} (${q.numItem.en})`,
-        isCorrect ? `Doğru yazdı: ${userAns}` : `"${userAns}" yazdı (Doğru: ${q.numItem.en})`
+        `Okuma Sınavı: ${q.numItem.num} (${q.numItem.en})`,
+        isCorrect ? `Doğru seçti: ${userDisplay}` : `"${userDisplay}" seçti (Doğru: ${q.correctDisplay})`
       );
       playChimeSound(isCorrect ? 'correct' : 'wrong');
 
@@ -20551,68 +20557,71 @@
         const correctCnt = engNumState.writeAnswers.filter(a => a.isCorrect).length;
         const finalScore = correctCnt * 10;
         const wrongCnt = engNumState.writeAnswers.length - correctCnt;
-        recordLessonProgress('eng_numbers_20', finalScore, `Yazılı Sayma Sınavı: ${finalScore}/100 Puan (${correctCnt}/10 Doğru)`);
-        recordParentMilestone('eng_numbers_20', '1-20 İngilizce Yazılı Sınavı', `${finalScore}/100 Puan • ${correctCnt} Doğru, ${wrongCnt} Yanlış`);
+        recordLessonProgress('eng_numbers_20', finalScore, `Seçmeli Okuma Sınavı: ${finalScore}/100 Puan (${correctCnt}/10 Doğru)`);
+        recordParentMilestone('eng_numbers_20', '1-20 İngilizce Okuma Sınavı', `${finalScore}/100 Puan • ${correctCnt} Doğru, ${wrongCnt} Yanlış`);
         unlockBadge('eng_numbers_20_master');
         if (finalScore >= 70) playChimeSound('fanfare');
       } else {
         engNumState.writeQIndex++;
-        engNumState.writeInputVal = '';
         engNumState.writeSelectedChoice = null;
       }
       renderEngNumbers20Workshop();
     }
 
+    function generateEngSeqReadChoices() {
+      const list = getEngNumSequenceList();
+      const item = list[engNumState.writeSeqIdx];
+      if (!item) {
+        engNumState.writeSeqChoices = [];
+        return;
+      }
+      const distractors = pickEngNumTrickyNeighbors(item, 5);
+      engNumState.writeSeqChoices = engNumShuffle([item, ...distractors]);
+    }
+
     function initEngNumbersSequenceWrite() {
       engNumState.writeMode = 'sequence';
       engNumState.writeSeqIdx = 0;
-      engNumState.writeSeqInput = '';
       engNumState.writeSeqWrongNums = [];
       engNumState.writeSeqWrongCount = 0;
       engNumState.writeSeqCurrentMistakes = 0;
       engNumState.writeSeqFeedback = '';
       engNumState.writeSeqFinished = false;
+      generateEngSeqReadChoices();
       renderEngNumbers20Workshop();
     }
 
-    function appendEngSeqLetter(ch) {
-      engNumState.writeSeqInput = (engNumState.writeSeqInput || '') + ch;
-      renderEngNumbers20Workshop();
-    }
-
-    function submitEngSeqWriteStep() {
+    function submitEngSeqReadChoice(chosenNum) {
       recordActivity();
       const list = getEngNumSequenceList();
       const item = list[engNumState.writeSeqIdx];
       if (!item || engNumState.writeSeqFinished) return;
-      const inpEl = document.getElementById('engSeqWriteInput');
-      const typed = ((inpEl ? inpEl.value : engNumState.writeSeqInput) || '').trim().toLowerCase();
-      if (!typed) return;
 
-      if (typed === item.en.toLowerCase()) {
-        recordParentActivityLog('eng_numbers_20', true, `Sıralı Yazma: ${item.num} (${item.en})`, 'Doğru yazdı');
+      if (chosenNum === item.num) {
+        recordParentActivityLog('eng_numbers_20', true, `Sıralı Okuma Seçimi: ${item.num} (${item.en})`, 'Doğru seçti');
         playChimeSound('correct');
         engNumState.writeSeqCurrentMistakes = 0;
-        engNumState.writeSeqInput = '';
         engNumState.writeSeqFeedback = '';
         if (engNumState.writeSeqIdx + 1 >= list.length) {
           engNumState.writeSeqFinished = true;
           const uniqueWrongs = Array.from(new Set(engNumState.writeSeqWrongNums.map(w => w.num))).length;
           const score = Math.max(20, Math.round(((list.length - uniqueWrongs) / list.length) * 100));
-          recordLessonProgress('eng_numbers_20', score, `1-20 Sıralı Yazma: ${score}/100 Puan`);
-          recordParentMilestone('eng_numbers_20', '1-20 Sıralı Yazma Çalışması', `${score}/100 Puan • Hata: ${engNumState.writeSeqWrongCount}`);
+          recordLessonProgress('eng_numbers_20', score, `1-20 Sıralı Okuyup Seçme: ${score}/100 Puan`);
+          recordParentMilestone('eng_numbers_20', '1-20 Sıralı Okuma Çalışması', `${score}/100 Puan • Hata: ${engNumState.writeSeqWrongCount}`);
           unlockBadge('eng_numbers_20_master');
           playChimeSound('fanfare');
         } else {
           engNumState.writeSeqIdx++;
+          generateEngSeqReadChoices();
         }
       } else {
+        const picked = ENG_NUMBERS_20_DATA.find(x => x.num === chosenNum);
         engNumState.writeSeqWrongCount++;
         engNumState.writeSeqCurrentMistakes++;
-        engNumState.writeSeqWrongNums.push({ num: item.num, en: item.en, typed });
-        recordParentActivityLog('eng_numbers_20', false, `Sıralı Yazma: ${item.num} (${item.en})`, `"${typed}" yazdı`);
+        engNumState.writeSeqWrongNums.push({ num: item.num, en: item.en, chosen: picked ? picked.en : String(chosenNum) });
+        recordParentActivityLog('eng_numbers_20', false, `Sıralı Okuma Seçimi: ${item.num} (${item.en})`, `"${picked ? picked.en : chosenNum}" seçti`);
         playChimeSound('wrong');
-        engNumState.writeSeqFeedback = `❌ "${typed}" değil! İpucu: "${item.en.slice(0, 2)}..." (${item.read})`;
+        engNumState.writeSeqFeedback = `❌ "${picked ? picked.en : chosenNum}" (${picked ? picked.num : '?'}) değil! İpucu: ${item.num} sayısının okunuşunu bul (${item.read})`;
       }
       renderEngNumbers20Workshop();
     }
@@ -20654,8 +20663,8 @@
             <span style="font-size:10px;opacity:0.85;">Öğretmen Tahtası</span>
           </button>
           <button class="rhythm-stage-tab ${engNumState.stage === 'write' ? 'active' : ''}" onclick="setEngNumStage('write')">
-            <span style="font-size:20px;">✍️</span>
-            <span>3. Yazılı Sayma &amp; Sınav</span>
+            <span style="font-size:20px;">📖</span>
+            <span>3. Seçmeli Okuma Sınavı</span>
             <span style="font-size:10px;opacity:0.85;">100 Puan + Yanlışlar</span>
           </button>
         </div>
@@ -20765,7 +20774,7 @@
                   🔁 Tekrar Sesli Say (Daha Hızlı)
                 </button>
                 <button class="action-btn" style="background:#f59e0b;color:#0f172a;font-weight:900;padding:11px 16px;" onclick="setEngNumStage('write')">
-                  ✍️ 3. Aşamaya Geç (Yazılı Sayma &amp; Sınav) ➔
+                  📖 3. Aşamaya Geç (Seçmeli Okuma Sınavı) ➔
                 </button>
               </div>
             </div>
@@ -20850,14 +20859,14 @@
           `;
         }
       } else {
-        // 3. AŞAMA: YAZILI SAYMA & 100 PUANLI SINAV
+        // 3. AŞAMA: SEÇMELİ OKUMA SINAVI & SIRALI OKUYUP SEÇME (ELLE YAZMA YOK)
         const modeSwitchHtml = `
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
             <button class="action-btn" style="flex:1;min-width:160px;background:${engNumState.writeMode === 'exam' ? '#f59e0b' : '#1e293b'};color:${engNumState.writeMode === 'exam' ? '#0f172a' : '#cbd5e1'};border:1.5px solid ${engNumState.writeMode === 'exam' ? '#fde047' : '#334155'};font-weight:900;padding:10px;" onclick="setEngNumWriteMode('exam')">
-              📝 100 Puanlı Yazılı Sınav (10 Soru)
+              📖 100 Puanlı Okuma Sınavı (10 Soru • Seçmeli)
             </button>
             <button class="action-btn" style="flex:1;min-width:160px;background:${engNumState.writeMode === 'sequence' ? '#10b981' : '#1e293b'};color:${engNumState.writeMode === 'sequence' ? '#0f172a' : '#cbd5e1'};border:1.5px solid ${engNumState.writeMode === 'sequence' ? '#6ee7b7' : '#334155'};font-weight:900;padding:10px;" onclick="setEngNumWriteMode('sequence')">
-              📋 1→20 Sıralı Yazarak Sayma
+              🔢 1→20 Sıralı Okuyup Seçme
             </button>
           </div>
         `;
@@ -20871,8 +20880,8 @@
               <div class="card" style="border:2px solid #10b981;background:linear-gradient(145deg, rgba(16,185,129,0.16), rgba(15,23,42,0.97));">
                 ${modeSwitchHtml}
                 <div style="text-align:center;margin-bottom:14px;">
-                  <div style="font-size:44px;">✍️🏆</div>
-                  <h3 style="font-size:21px;color:#fff;font-weight:900;margin:4px 0;">Sıralı Yazarak Sayma Tamamlandı!</h3>
+                  <div style="font-size:44px;">📖🏆</div>
+                  <h3 style="font-size:21px;color:#fff;font-weight:900;margin:4px 0;">Sıralı Okuyup Seçme Tamamlandı!</h3>
                   <div class="score-badge-circle" style="border-color:#34d399;margin:10px auto;">
                     <span style="font-size:32px;font-weight:900;color:#34d399;">${score}</span>
                     <span style="font-size:11px;font-weight:800;color:#cbd5e1;">/ 100 PUAN</span>
@@ -20886,20 +20895,23 @@
                         <div onclick="speakText('${w.en}')" style="background:#0f172a;border:1.5px solid #fb7185;border-radius:10px;padding:8px;text-align:center;cursor:pointer;">
                           <div style="font-size:18px;font-weight:900;color:#fda4af;">${w.num}</div>
                           <div style="font-size:14px;font-weight:900;color:#fff;">${w.en} 🔊</div>
+                          <div style="font-size:11px;color:#fde047;">🗣️ ${w.read}</div>
                         </div>
                       `).join('')}
                     </div>
                   </div>
                 ` : ''}
                 <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-                  <button class="action-btn" style="background:#10b981;color:#0f172a;font-weight:900;" onclick="initEngNumbersSequenceWrite()">🔁 Sıralı Yazmayı Tekrarla</button>
-                  <button class="action-btn" style="background:#f59e0b;color:#0f172a;font-weight:900;" onclick="startEngNumbersWrittenExam(${uniqueWrongs.length ? JSON.stringify(uniqueWrongs.map(w => w.num)) : 'null'})">📝 100 Puanlı Yazılı Sınava Geç ➔</button>
+                  <button class="action-btn" style="background:#10b981;color:#0f172a;font-weight:900;" onclick="initEngNumbersSequenceWrite()">🔁 Sıralı Okumayı Tekrarla</button>
+                  <button class="action-btn" style="background:#f59e0b;color:#0f172a;font-weight:900;" onclick="startEngNumbersWrittenExam(${uniqueWrongs.length ? JSON.stringify(uniqueWrongs.map(w => w.num)) : 'null'})">📖 100 Puanlı Okuma Sınavına Geç ➔</button>
                 </div>
               </div>
             `;
           } else {
             const cur = list[engNumState.writeSeqIdx];
-            const helperLetters = engNumShuffle(cur.en.split('').concat(engNumShuffle(['e', 't', 'n', 'r', 'v']).slice(0, 2)));
+            const choices = engNumState.writeSeqChoices && engNumState.writeSeqChoices.length
+              ? engNumState.writeSeqChoices
+              : [cur];
             stageBodyHtml = `
               <div class="card" style="border:2px solid #10b981;background:linear-gradient(145deg, rgba(16,185,129,0.14), rgba(15,23,42,0.97));">
                 ${modeSwitchHtml}
@@ -20912,34 +20924,28 @@
                 </div>
 
                 <div style="background:#0f172a;border:2px solid #10b981;border-radius:16px;padding:18px;text-align:center;">
-                  <div style="font-size:12px;color:#94a3b8;font-weight:800;">Sıradaki Sayıyı İngilizce Yaz (${engNumState.writeSeqIdx + 1}/${list.length}):</div>
-                  <div style="font-size:58px;font-weight:900;color:#6ee7b7;margin:6px 0;">${cur.num}</div>
-                  <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">Türkçesi: ${cur.tr} • <button onclick="speakText('${cur.en}')" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:800;cursor:pointer;">🔊 Dinle</button></div>
-
-                  <input id="engSeqWriteInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" value="${engNumState.writeSeqInput}" oninput="engNumState.writeSeqInput=this.value" onkeydown="if(event.key==='Enter'){submitEngSeqWriteStep();}" placeholder="İngilizce yaz (örn. twelve)" style="width:100%;max-width:340px;padding:12px 14px;border-radius:12px;border:2.5px solid #38bdf8;background:#ffffff;color:#0f172a;font-size:20px;font-weight:900;text-align:center;margin-bottom:10px;" />
-
-                  <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;">
-                    ${helperLetters.map(ch => `
-                      <button class="bilsem-tool-chip" style="min-width:40px;min-height:42px;font-size:17px;background:#1e293b;border-color:#475569;" onclick="appendEngSeqLetter('${ch}')">${ch}</button>
-                    `).join('')}
-                    <button class="bilsem-tool-chip" style="background:#475569;min-height:42px;" onclick="engNumState.writeSeqInput=engNumState.writeSeqInput.slice(0,-1);renderEngNumbers20Workshop();">⌫</button>
-                  </div>
+                  <div style="font-size:12px;color:#94a3b8;font-weight:800;">Sıradaki Sayının İngilizce Kelimesini Oku ve Seç (${engNumState.writeSeqIdx + 1}/${list.length}):</div>
+                  <div style="font-size:62px;font-weight:900;color:#6ee7b7;margin:6px 0;">${cur.num}</div>
+                  <div style="font-size:12px;color:#cbd5e1;margin-bottom:14px;">Türkçesi: ${cur.tr} • <button onclick="speakText('${cur.en}')" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:8px;padding:3px 10px;font-size:11px;font-weight:800;cursor:pointer;">🔊 Dinle</button></div>
 
                   ${engNumState.writeSeqFeedback ? `
-                    <div style="background:rgba(239,68,68,0.18);border:1px solid #ef4444;border-radius:10px;padding:8px;font-size:12px;color:#fca5a5;font-weight:900;margin-bottom:10px;">
+                    <div style="background:rgba(239,68,68,0.18);border:1px solid #ef4444;border-radius:10px;padding:8px;font-size:12px;color:#fca5a5;font-weight:900;margin-bottom:12px;">
                       ${engNumState.writeSeqFeedback}
                     </div>
                   ` : ''}
 
-                  <button class="action-btn" style="width:100%;max-width:340px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:15px;font-weight:900;padding:12px;" onclick="submitEngSeqWriteStep()">
-                    ✅ Kontrol Et ve İlerle ➔
-                  </button>
+                  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:480px;margin:0 auto;">
+                    ${choices.map(ch => `
+                      <button class="rhythm-bubble-choice" style="min-height:58px;font-size:19px;padding:12px;" onclick="submitEngSeqReadChoice(${ch.num})">
+                        ${ch.en}
+                      </button>
+                    `).join('')}
+                  </div>
                 </div>
               </div>
             `;
           }
         } else if (engNumState.writeFinished) {
-          const total = engNumState.writeAnswers.length || 10;
           const correctCnt = engNumState.writeAnswers.filter(a => a.isCorrect).length;
           const wrongList = engNumState.writeAnswers.filter(a => !a.isCorrect);
           const finalScore = correctCnt * 10;
@@ -20948,8 +20954,8 @@
             <div class="card" style="border:2px solid ${scoreColor};background:linear-gradient(145deg, rgba(245,158,11,0.14), rgba(15,23,42,0.98));">
               ${modeSwitchHtml}
               <div style="text-align:center;margin-bottom:16px;">
-                <div style="font-size:48px;">${finalScore >= 80 ? '🏆🇬🇧' : '📝💪'}</div>
-                <h3 style="font-size:22px;color:#fff;font-weight:900;margin:4px 0;">İngilizce 1-20 Yazılı Sınav Sonucu</h3>
+                <div style="font-size:48px;">${finalScore >= 80 ? '🏆🇬🇧' : '📖💪'}</div>
+                <h3 style="font-size:22px;color:#fff;font-weight:900;margin:4px 0;">İngilizce 1-20 Seçmeli Okuma Sınavı Sonucu</h3>
                 <div class="score-badge-circle" style="border-color:${scoreColor};margin:12px auto;">
                   <span style="font-size:36px;font-weight:900;color:${scoreColor};">${finalScore}</span>
                   <span style="font-size:11px;font-weight:800;color:#cbd5e1;">/ 100 PUAN</span>
@@ -20962,8 +20968,8 @@
               ${wrongList.length > 0 ? `
                 <div style="background:rgba(244,63,94,0.12);border:2px solid #f43f5e;border-radius:16px;padding:14px;margin-bottom:16px;">
                   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-                    <h4 style="color:#fda4af;font-size:15px;font-weight:900;margin:0;">❌ Yanlış Yaptığın Sorular (${wrongList.length} Tane) — Doğru Yazılışları İncele:</h4>
-                    <button class="action-btn" style="background:#f43f5e;color:#fff;font-size:11px;font-weight:900;padding:6px 10px;" onclick="speakText('${wrongList.map(w => w.correctAnswer).join(', ')}', 0.78)">
+                    <h4 style="color:#fda4af;font-size:15px;font-weight:900;margin:0;">❌ Yanlış Yaptığın Sorular (${wrongList.length} Tane) — Doğru Okunuşları İncele:</h4>
+                    <button class="action-btn" style="background:#f43f5e;color:#fff;font-size:11px;font-weight:900;padding:6px 10px;" onclick="speakText('${wrongList.map(w => w.numItem.en).join(', ')}', 0.78)">
                       🔊 Doğrularını Dinle
                     </button>
                   </div>
@@ -20973,20 +20979,20 @@
                         <div>
                           <div style="font-size:11px;color:#94a3b8;font-weight:800;">${w.typeBadge} • Sayı: <strong style="color:#fde047;">${w.numItem.num} (${w.numItem.tr})</strong></div>
                           <div style="font-size:13px;margin-top:3px;">
-                            <span style="color:#fca5a5;">Senin cevabın: <s>${w.userAnswer}</s></span>
+                            <span style="color:#fca5a5;">Senin seçimin: <s>${w.userAnswer}</s></span>
                             <span style="margin:0 8px;color:#64748b;">➔</span>
                             <span style="color:#34d399;font-weight:900;font-size:15px;">Doğrusu: ${w.correctAnswer}</span>
                             <span style="color:#fde047;font-size:12px;margin-left:6px;">(🗣️ ${w.numItem.read})</span>
                           </div>
                         </div>
-                        <button class="sound-btn" onclick="speakText('${w.correctAnswer}')" title="Dinle">🔊</button>
+                        <button class="sound-btn" onclick="speakText('${w.numItem.en}')" title="Dinle">🔊</button>
                       </div>
                     `).join('')}
                   </div>
                 </div>
               ` : `
                 <div style="background:rgba(16,185,129,0.2);border:2px solid #10b981;border-radius:14px;padding:12px;margin-bottom:16px;text-align:center;color:#6ee7b7;font-weight:900;">
-                  🌟 100 TAM PUAN! 1'den 20'ye İngilizce sayıların yazılışını tamamen ezberledin!
+                  🌟 100 TAM PUAN! 1'den 20'ye İngilizce sayıların okunuşlarını tamamen öğrendin!
                 </div>
               `}
 
@@ -21003,11 +21009,11 @@
             </div>
           `;
         } else {
-          // AKTİF TEKLİ YAZILI SINAV SORUSU
+          // AKTİF TEKLİ SEÇMELİ OKUMA SINAVI SORUSU (ELLE YAZMA YOK)
           const q = engNumState.writeQuestions[engNumState.writeQIndex];
           const total = engNumState.writeQuestions.length || 10;
           const pct = Math.round(((engNumState.writeQIndex + 1) / total) * 100);
-          const canSubmit = q.kind === 'mcq' ? !!engNumState.writeSelectedChoice : !!(engNumState.writeInputVal || '').trim();
+          const canSubmit = !!engNumState.writeSelectedChoice;
           stageBodyHtml = `
             <div class="card" style="border:2px solid #f59e0b;background:linear-gradient(145deg, rgba(245,158,11,0.14), rgba(15,23,42,0.97));">
               ${modeSwitchHtml}
@@ -21022,40 +21028,29 @@
               </div>
 
               <div style="background:#0f172a;border:2px solid #334155;border-radius:16px;padding:18px;text-align:center;margin-bottom:14px;">
-                <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;">
+                <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
                   <h3 style="font-size:16px;color:#fff;font-weight:900;margin:0;">${q.prompt}</h3>
-                  <button class="sound-btn" onclick="speakText('${q.speakAudio}')" title="Sayıyı Dinle">🔊</button>
+                  ${q.showSpeakBtn ? `<button class="sound-btn" onclick="speakText('${q.speakAudio}')" title="Sayıyı Dinle">🔊</button>` : ''}
                 </div>
-                <div style="font-size:${q.visualBig.length > 6 ? '28px' : '58px'};font-weight:900;color:#fde047;margin:8px 0;">
+                <div style="font-size:${q.visualBig.length > 8 ? '28px' : '54px'};font-weight:900;color:#fde047;margin:10px 0;letter-spacing:0.5px;">
                   ${q.visualBig}
                 </div>
-                <div style="font-size:12px;color:#94a3b8;font-weight:700;margin-bottom:14px;">${q.subHint}</div>
+                <div style="font-size:12px;color:#94a3b8;font-weight:700;margin-bottom:16px;">${q.subHint}</div>
 
-                ${q.kind === 'mcq' ? `
-                  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:460px;margin:0 auto 14px;">
-                    ${q.choices.map(ch => {
-                      const sel = engNumState.writeSelectedChoice === ch;
-                      return `
-                        <button onclick="selectEngNumWriteChoice('${ch}')" style="min-height:54px;border-radius:12px;border:2.5px solid ${sel ? '#f59e0b' : '#475569'};background:${sel ? '#fde047' : '#1e293b'};color:${sel ? '#0f172a' : '#fff'};font-size:18px;font-weight:900;cursor:pointer;">
-                          ${ch}
-                        </button>
-                      `;
-                    }).join('')}
-                  </div>
-                ` : `
-                  <input id="engNumWriteInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" value="${engNumState.writeInputVal}" oninput="engNumState.writeInputVal=this.value;const b=document.getElementById('engNumSubmitBtn');if(b){b.disabled=!this.value.trim();b.style.opacity=this.value.trim()?'1':'0.55';}" onkeydown="if(event.key==='Enter'){submitEngNumWriteAnswer();}" placeholder="İngilizce harflerle yaz..." style="width:100%;max-width:340px;padding:12px 14px;border-radius:12px;border:2.5px solid #38bdf8;background:#ffffff;color:#0f172a;font-size:20px;font-weight:900;text-align:center;margin-bottom:10px;" />
-
-                  <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:440px;margin:0 auto 12px;">
-                    ${q.letters.map(ch => `
-                      <button class="bilsem-tool-chip" style="min-width:40px;min-height:42px;font-size:17px;background:#1e293b;border-color:#475569;" onclick="appendEngWriteLetter('${ch}')">${ch}</button>
-                    `).join('')}
-                    <button class="bilsem-tool-chip" style="background:#475569;min-height:42px;" onclick="backspaceEngWriteInput()">⌫</button>
-                    <button class="bilsem-tool-chip" style="background:#7f1d1d;min-height:42px;" onclick="clearEngWriteInput()">🗑️</button>
-                  </div>
-                `}
+                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:500px;margin:0 auto 16px;">
+                  ${q.choices.map(ch => {
+                    const sel = engNumState.writeSelectedChoice === ch.value;
+                    return `
+                      <button onclick="selectEngNumWriteChoice('${ch.value}')" style="min-height:58px;border-radius:14px;border:2.5px solid ${sel ? '#f59e0b' : '#475569'};background:${sel ? '#fde047' : '#ffffff'};color:#0f172a;font-size:20px;font-weight:900;cursor:pointer;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,0.22);">
+                        <span>${ch.label}</span>
+                        ${ch.sub ? `<span style="font-size:11px;font-weight:800;color:${sel ? '#78350f' : '#475569'};margin-top:2px;">(${ch.sub})</span>` : ''}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
 
                 <button id="engNumSubmitBtn" class="action-btn" ${canSubmit ? '' : 'disabled'} onclick="submitEngNumWriteAnswer()" style="width:100%;max-width:380px;min-height:48px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:15px;font-weight:900;opacity:${canSubmit ? '1' : '0.55'};">
-                  ${engNumState.writeQIndex + 1 === total ? '🏆 Sınavı Bitir ve Puanımı Gör (100 Puan)' : '✅ Cevabı Onayla ve İlerle ➔'}
+                  ${engNumState.writeQIndex + 1 === total ? '🏆 Sınavı Bitir ve Puanımı Gör (100 Puan)' : '✅ Seçimi Onayla ve İlerle ➔'}
                 </button>
               </div>
             </div>
@@ -21071,7 +21066,7 @@
               <div style="font-size:36px;">🔢🇬🇧</div>
               <div>
                 <h2 style="font-size:19px;color:#fff;font-weight:900;margin:0;">1'den 20'ye İngilizce Sayma Atölyesi</h2>
-                <div style="font-size:12px;color:#a7f3d0;font-weight:700;">1. Sesli Dinle ➔ 2. Tahtada Sesli Say ➔ 3. Yazılı Sınav (100 Puan)</div>
+                <div style="font-size:12px;color:#a7f3d0;font-weight:700;">1. Sesli Dinle ➔ 2. Tahtada Sesli Say ➔ 3. Seçmeli Okuma Sınavı (100 Puan)</div>
               </div>
             </div>
             <button class="action-btn" style="background:#0284c7;color:#fff;font-size:12px;font-weight:900;" onclick="speakText('${list.map(x => x.en).join(', ')}', 0.85)">
@@ -25298,7 +25293,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
        PWA, SAFARI & CHROME OTOMATİK GÜNCELLEME SİSTEMİ
        (Ana ekrana eklenen ikonların güncel sürümü otomatik alması için)
     ======================================================== */
-    const CURRENT_APP_VERSION = '4.11.0';
+    const CURRENT_APP_VERSION = '4.12.0';
     (function syncFooterVersionLabel() {
       const btn = document.getElementById('footerRefreshVersionBtn');
       if (btn) btn.textContent = `🔄 Sürümü Yenile (v${CURRENT_APP_VERSION})`;
