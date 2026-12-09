@@ -1196,6 +1196,9 @@
         <button class="sound-btn" id="updateAppQuickBtn" onclick="manualCheckForUpdates(true)" title="Yeni Sürümü Kontrol Et & Yenile" style="font-size:12px;width:auto;padding:0 10px;border-radius:12px;background:rgba(6,182,212,0.15);border:1px solid rgba(6,182,212,0.3);color:#38bdf8;font-weight:700;">
           🔄 <span style="font-size:11px;">Yenile</span>
         </button>
+        <button class="sound-btn" id="aiVoiceHeaderBtn" onclick="openAiVoiceSettingsModal()" title="AI Doğal Ses Motoru Ayarları" style="font-size:12px;width:auto;padding:0 10px;border-radius:12px;background:rgba(139,92,246,0.22);border:1.5px solid rgba(167,139,250,0.55);color:#e9d5ff;font-weight:900;display:inline-flex;align-items:center;gap:4px;">
+          🎙️ <span id="aiVoiceHeaderLabel" style="font-size:11px;">AI Ses</span>
+        </button>
         <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()" title="Sesi Aç/Kapat">🔊</button>
       </div>
     </div>
@@ -3490,56 +3493,818 @@
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
-      document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+      const btn = document.getElementById('soundToggleBtn');
+      if (btn) btn.textContent = soundEnabled ? '🔊' : '🔇';
+      if (!soundEnabled) {
+        stopAllSpeech();
+      }
+    }
+
+    /* ========================================================
+       AI DOĞAL SES MOTORU (PIPER VITS AI + GEMİNİ TTS + AKILLI SİSTEM SESİ)
+    ======================================================== */
+    const AI_VOICE_STORAGE_KEY = 'lingo_ai_voice_v1';
+    const PIPER_WEB_CDN_URL = 'https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/+esm';
+
+    const PIPER_TR_VOICES = [
+      { id: 'tr_TR-fettah-medium', label: 'Fettah — Doğal Türkçe (Önerilen)' },
+      { id: 'tr_TR-fahrettin-medium', label: 'Fahrettin — Sıcak Öğretmen Sesi' },
+      { id: 'tr_TR-dfki-medium', label: 'DFKI — Net Hikaye Anlatıcısı' }
+    ];
+
+    const PIPER_EN_VOICES = [
+      { id: 'en_US-amy-medium', label: 'Amy — Doğal İngilizce (Önerilen)' },
+      { id: 'en_US-lessac-medium', label: 'Lessac — Stüdyo Netliği' },
+      { id: 'en_US-ryan-medium', label: 'Ryan — Doğal Erkek Sesi' }
+    ];
+
+    const GEMINI_TTS_VOICES = [
+      { id: 'Aoede', label: 'Aoede — Sıcak Hikaye & Öğretmen' },
+      { id: 'Kore', label: 'Kore — Net & Canlı Anlatım' },
+      { id: 'Puck', label: 'Puck — Neşeli & Enerjik' },
+      { id: 'Leda', label: 'Leda — Yumuşak & Sakin' },
+      { id: 'Zephyr', label: 'Zephyr — Doğal Stüdyo Sesi' }
+    ];
+
+    function loadAiVoiceSettings() {
+      const defaults = {
+        engine: 'piper',
+        piperTrVoice: 'tr_TR-fettah-medium',
+        piperEnVoice: 'en_US-amy-medium',
+        geminiVoice: 'Aoede',
+        geminiApiKey: '',
+        nativeTrVoiceName: 'auto',
+        nativeEnVoiceName: 'auto'
+      };
+      try {
+        const raw = localStorage.getItem(AI_VOICE_STORAGE_KEY);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        return Object.assign({}, defaults, parsed && typeof parsed === 'object' ? parsed : {});
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    let aiVoiceSettings = loadAiVoiceSettings();
+
+    function saveAiVoiceSettings() {
+      try {
+        localStorage.setItem(AI_VOICE_STORAGE_KEY, JSON.stringify(aiVoiceSettings));
+      } catch (e) {}
+      updateAiVoiceHeaderBadge();
+    }
+
+    const aiVoiceRuntime = {
+      token: 0,
+      currentAudio: null,
+      currentAudioUrl: null,
+      piperModPromise: null,
+      storedVoiceIds: new Set(),
+      storedCheckedOnce: false,
+      downloading: {},
+      downloadStatusText: '',
+      audioBlobCache: new Map(),
+      activeFallbackNotice: false
+    };
+
+    function cacheVoiceBlob(cacheKey, blob) {
+      if (!blob || !cacheKey) return;
+      if (aiVoiceRuntime.audioBlobCache.has(cacheKey)) {
+        aiVoiceRuntime.audioBlobCache.delete(cacheKey);
+      }
+      aiVoiceRuntime.audioBlobCache.set(cacheKey, blob);
+      while (aiVoiceRuntime.audioBlobCache.size > 48) {
+        const oldestKey = aiVoiceRuntime.audioBlobCache.keys().next().value;
+        aiVoiceRuntime.audioBlobCache.delete(oldestKey);
+      }
+    }
+
+    function stopAllSpeech() {
+      aiVoiceRuntime.token++;
+      if (aiVoiceRuntime.currentAudio) {
+        try {
+          aiVoiceRuntime.currentAudio.onended = null;
+          aiVoiceRuntime.currentAudio.onerror = null;
+          aiVoiceRuntime.currentAudio.pause();
+          aiVoiceRuntime.currentAudio.src = '';
+        } catch (e) {}
+        aiVoiceRuntime.currentAudio = null;
+      }
+      if (aiVoiceRuntime.currentAudioUrl) {
+        try { URL.revokeObjectURL(aiVoiceRuntime.currentAudioUrl); } catch (e) {}
+        aiVoiceRuntime.currentAudioUrl = null;
+      }
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function splitSpeechSentences(text) {
+      const cleaned = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!cleaned) return [];
+      const rawParts = cleaned
+        .split(/(?<=[.!?…])\s+|\n+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      const chunks = [];
+      for (const part of rawParts) {
+        if (part.length <= 175) {
+          chunks.push(part);
+        } else {
+          const words = part.split(' ');
+          let cur = '';
+          for (const w of words) {
+            if (cur && (cur.length + 1 + w.length) > 175) {
+              chunks.push(cur);
+              cur = w;
+            } else {
+              cur = cur ? `${cur} ${w}` : w;
+            }
+          }
+          if (cur) chunks.push(cur);
+        }
+      }
+      return chunks;
+    }
+
+    function scoreSpeechVoice(voice, langPrefix) {
+      if (!voice || !voice.lang) return -999;
+      const vLang = String(voice.lang).toLowerCase();
+      const target = String(langPrefix || 'tr').toLowerCase();
+      if (!vLang.startsWith(target)) return -500;
+
+      let score = 40;
+      if (target === 'tr' && vLang.startsWith('tr-tr')) score += 15;
+      if (target === 'en' && (vLang === 'en-us' || vLang === 'en_us')) score += 18;
+      else if (target === 'en' && vLang.startsWith('en-gb')) score += 10;
+
+      const name = String(voice.name || '').toLowerCase();
+      if (name.includes('natural')) score += 110;
+      if (name.includes('neural')) score += 105;
+      if (name.includes('online')) score += 75;
+      if (name.includes('google')) score += 70;
+      if (name.includes('enhanced') || name.includes('premium')) score += 65;
+      if (name.includes('siri')) score += 60;
+      if (target === 'tr' && (name.includes('emel') || name.includes('ahmet') || name.includes('yelda') || name.includes('cem'))) score += 45;
+      if (target === 'en' && (name.includes('aria') || name.includes('jenny') || name.includes('ava') || name.includes('samantha') || name.includes('guy') || name.includes('andrew'))) score += 45;
+
+      if (voice.localService === false && (name.includes('google') || name.includes('natural') || name.includes('online'))) {
+        score += 20;
+      }
+
+      if (name.includes('espeak') || name.includes('compact') || name.includes('mbrola') || name.includes('festival') || name.includes('eloquence')) {
+        score -= 80;
+      }
+      return score;
+    }
+
+    function getRankedNativeVoices(langPrefix) {
+      if (typeof window === 'undefined' || !window.speechSynthesis || !window.speechSynthesis.getVoices) return [];
+      try {
+        const list = window.speechSynthesis.getVoices() || [];
+        return list
+          .map(v => ({ voice: v, score: scoreSpeechVoice(v, langPrefix) }))
+          .filter(item => item.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .map(item => item.voice);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function pickBestNativeVoice(langPrefix, preferredName) {
+      const ranked = getRankedNativeVoices(langPrefix);
+      if (!ranked.length) return null;
+      if (preferredName && preferredName !== 'auto') {
+        const match = ranked.find(v => v.name === preferredName);
+        if (match) return match;
+      }
+      return ranked[0];
+    }
+
+    function speakWithSmartNative(text, lang, rate, token, onDone) {
+      if (typeof window === 'undefined' || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
+        setTimeout(() => { if (token === aiVoiceRuntime.token && onDone) onDone(); }, 550);
+        return;
+      }
+      const chunks = splitSpeechSentences(text);
+      if (!chunks.length) {
+        if (onDone) onDone();
+        return;
+      }
+      const isTr = String(lang).toLowerCase().startsWith('tr');
+      const preferredName = isTr ? aiVoiceSettings.nativeTrVoiceName : aiVoiceSettings.nativeEnVoiceName;
+      const bestVoice = pickBestNativeVoice(isTr ? 'tr' : 'en', preferredName);
+
+      let idx = 0;
+      const speakChunk = () => {
+        if (token !== aiVoiceRuntime.token || !soundEnabled) return;
+        if (idx >= chunks.length) {
+          if (onDone) onDone();
+          return;
+        }
+        const chunkText = chunks[idx++];
+        const u = new SpeechSynthesisUtterance(chunkText);
+        u.lang = isTr ? 'tr-TR' : 'en-US';
+        u.rate = rate;
+        u.pitch = 1.02;
+        if (bestVoice) u.voice = bestVoice;
+
+        let settled = false;
+        const maxWaitMs = Math.max(4500, Math.min(24000, chunkText.length * 165));
+        const watchdog = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            speakChunk();
+          }
+        }, maxWaitMs);
+
+        const nextStep = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(watchdog);
+          speakChunk();
+        };
+
+        u.onend = nextStep;
+        u.onerror = nextStep;
+        try {
+          window.speechSynthesis.speak(u);
+        } catch (e) {
+          nextStep();
+        }
+      };
+      speakChunk();
+    }
+
+    function playAudioBlob(blob, rate, token) {
+      return new Promise((resolve, reject) => {
+        if (token !== aiVoiceRuntime.token || !soundEnabled) {
+          resolve(false);
+          return;
+        }
+        try {
+          const url = URL.createObjectURL(blob);
+          const audio = new Audio(url);
+          audio.playbackRate = Math.max(0.7, Math.min(1.3, Number(rate) || 1.0));
+          aiVoiceRuntime.currentAudio = audio;
+          aiVoiceRuntime.currentAudioUrl = url;
+
+          let settled = false;
+          const finish = (ok) => {
+            if (settled) return;
+            settled = true;
+            if (aiVoiceRuntime.currentAudio === audio) {
+              aiVoiceRuntime.currentAudio = null;
+            }
+            if (aiVoiceRuntime.currentAudioUrl === url) {
+              try { URL.revokeObjectURL(url); } catch (e) {}
+              aiVoiceRuntime.currentAudioUrl = null;
+            } else {
+              try { URL.revokeObjectURL(url); } catch (e) {}
+            }
+            resolve(ok);
+          };
+
+          audio.onended = () => finish(true);
+          audio.onerror = () => finish(false);
+
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch((err) => {
+              finish(false);
+            });
+          }
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    async function loadPiperModule() {
+      if (!aiVoiceRuntime.piperModPromise) {
+        aiVoiceRuntime.piperModPromise = import(PIPER_WEB_CDN_URL).catch((err) => {
+          aiVoiceRuntime.piperModPromise = null;
+          throw err;
+        });
+      }
+      return aiVoiceRuntime.piperModPromise;
+    }
+
+    async function refreshStoredPiperVoices() {
+      try {
+        const mod = await loadPiperModule();
+        if (mod && typeof mod.stored === 'function') {
+          const list = await mod.stored();
+          aiVoiceRuntime.storedVoiceIds = new Set(Array.isArray(list) ? list : []);
+          aiVoiceRuntime.storedCheckedOnce = true;
+          updateAiVoiceHeaderBadge();
+        }
+      } catch (e) {
+        aiVoiceRuntime.storedCheckedOnce = true;
+      }
+      return aiVoiceRuntime.storedVoiceIds;
+    }
+
+    async function downloadPiperVoice(voiceId, progressCallback) {
+      const mod = await loadPiperModule();
+      if (!mod || typeof mod.download !== 'function') {
+        throw new Error('Piper indirme modülü kullanılamıyor');
+      }
+      aiVoiceRuntime.downloading[voiceId] = 1;
+      try {
+        await mod.download(voiceId, (prog) => {
+          let pct = 5;
+          if (prog && prog.total > 0) {
+            pct = Math.max(1, Math.min(99, Math.round((prog.loaded / prog.total) * 100)));
+          }
+          aiVoiceRuntime.downloading[voiceId] = pct;
+          if (progressCallback) progressCallback(pct, prog);
+        });
+        aiVoiceRuntime.storedVoiceIds.add(voiceId);
+        aiVoiceRuntime.downloading[voiceId] = 100;
+        updateAiVoiceHeaderBadge();
+        return true;
+      } finally {
+        delete aiVoiceRuntime.downloading[voiceId];
+      }
+    }
+
+    async function downloadBothPiperVoicesFromModal() {
+      const trId = aiVoiceSettings.piperTrVoice || 'tr_TR-fettah-medium';
+      const enId = aiVoiceSettings.piperEnVoice || 'en_US-amy-medium';
+      const btn = document.getElementById('aiVoiceDownloadBothBtn');
+      const statusEl = document.getElementById('aiVoiceDownloadProgressBox');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ İndiriliyor...';
+      }
+      try {
+        if (!aiVoiceRuntime.storedVoiceIds.has(trId)) {
+          if (statusEl) statusEl.innerHTML = `<div style="color:#38bdf8;font-weight:800;">📥 Türkçe AI Ses (${trId}) indiriliyor... <span id="aiVoicePctText">0%</span></div>`;
+          await downloadPiperVoice(trId, (pct) => {
+            const pEl = document.getElementById('aiVoicePctText');
+            if (pEl) pEl.textContent = `${pct}%`;
+          });
+        }
+        if (!aiVoiceRuntime.storedVoiceIds.has(enId)) {
+          if (statusEl) statusEl.innerHTML = `<div style="color:#34d399;font-weight:800;">📥 İngilizce AI Ses (${enId}) indiriliyor... <span id="aiVoicePctText">0%</span></div>`;
+          await downloadPiperVoice(enId, (pct) => {
+            const pEl = document.getElementById('aiVoicePctText');
+            if (pEl) pEl.textContent = `${pct}%`;
+          });
+        }
+        aiVoiceSettings.engine = 'piper';
+        saveAiVoiceSettings();
+        if (document.getElementById('aiVoiceSettingsModal')) {
+          document.getElementById('aiVoiceSettingsModal').remove();
+          openAiVoiceSettingsModal();
+        }
+        speakTurkish('Merhaba Bartu! Açık kaynak yapay zeka ses motoru artık hazır.', 0.94);
+      } catch (err) {
+        if (statusEl) {
+          statusEl.innerHTML = `<div style="color:#fca5a5;font-weight:800;">⚠️ Bu tarayıcı/ağda model indirilemedi (${err && err.message ? err.message : 'bağlantı hatası'}). Akıllı Doğal Cihaz Sesi kesintisiz çalışmaya devam ediyor!</div>`;
+        }
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '📥 Tekrar Dene (TR + EN İndir)';
+        }
+      }
+    }
+
+    async function speakWithPiperChunked(text, voiceId, rate, token, onDone, fallbackLang) {
+      try {
+        if (!aiVoiceRuntime.storedCheckedOnce) {
+          await refreshStoredPiperVoices();
+        }
+        if (token !== aiVoiceRuntime.token || !soundEnabled) return;
+
+        if (!aiVoiceRuntime.storedVoiceIds.has(voiceId)) {
+          speakWithSmartNative(text, fallbackLang, rate, token, onDone);
+          return;
+        }
+
+        const mod = await loadPiperModule();
+        if (!mod || typeof mod.predict !== 'function') {
+          speakWithSmartNative(text, fallbackLang, rate, token, onDone);
+          return;
+        }
+
+        const chunks = splitSpeechSentences(text);
+        if (!chunks.length) {
+          if (onDone) onDone();
+          return;
+        }
+
+        const synthesizeChunk = async (chunkStr) => {
+          const cKey = `piper:${voiceId}:${chunkStr}`;
+          if (aiVoiceRuntime.audioBlobCache.has(cKey)) {
+            return aiVoiceRuntime.audioBlobCache.get(cKey);
+          }
+          const wavBlob = await mod.predict({ text: chunkStr, voiceId });
+          if (chunkStr.length <= 70 && wavBlob) {
+            cacheVoiceBlob(cKey, wavBlob);
+          }
+          return wavBlob;
+        };
+
+        let nextPromise = synthesizeChunk(chunks[0]);
+        for (let i = 0; i < chunks.length; i++) {
+          if (token !== aiVoiceRuntime.token || !soundEnabled) return;
+          const wavBlob = await nextPromise;
+          if (i + 1 < chunks.length && token === aiVoiceRuntime.token) {
+            nextPromise = synthesizeChunk(chunks[i + 1]).catch(() => null);
+          }
+          if (token !== aiVoiceRuntime.token || !soundEnabled) return;
+          if (!wavBlob) {
+            const rest = chunks.slice(i).join(' ');
+            speakWithSmartNative(rest, fallbackLang, rate, token, onDone);
+            return;
+          }
+          const played = await playAudioBlob(wavBlob, rate, token);
+          if (!played && token === aiVoiceRuntime.token) {
+            const rest = chunks.slice(i).join(' ');
+            speakWithSmartNative(rest, fallbackLang, rate, token, onDone);
+            return;
+          }
+        }
+        if (token === aiVoiceRuntime.token && onDone) onDone();
+      } catch (err) {
+        if (token === aiVoiceRuntime.token && soundEnabled) {
+          speakWithSmartNative(text, fallbackLang, rate, token, onDone);
+        }
+      }
+    }
+
+    function pcmBase64ToWavBlob(base64Pcm, sampleRate = 24000) {
+      let binaryStr = '';
+      if (typeof atob === 'function') {
+        binaryStr = atob(base64Pcm);
+      } else if (typeof Buffer !== 'undefined') {
+        binaryStr = Buffer.from(base64Pcm, 'base64').toString('binary');
+      }
+      const pcmLen = binaryStr.length;
+      const buffer = new ArrayBuffer(44 + pcmLen);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + pcmLen, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true); // ByteRate
+      view.setUint16(32, 2, true); // BlockAlign
+      view.setUint16(34, 16, true); // BitsPerSample
+      writeStr(36, 'data');
+      view.setUint32(40, pcmLen, true);
+
+      const bytes = new Uint8Array(buffer, 44);
+      for (let i = 0; i < pcmLen; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    async function speakWithGeminiTts(text, lang, rate, token, onDone) {
+      const apiKey = (aiVoiceSettings.geminiApiKey || '').trim();
+      if (!apiKey) {
+        const piperId = lang === 'tr' ? aiVoiceSettings.piperTrVoice : aiVoiceSettings.piperEnVoice;
+        if (aiVoiceRuntime.storedVoiceIds.has(piperId)) {
+          speakWithPiperChunked(text, piperId, rate, token, onDone, lang);
+        } else {
+          speakWithSmartNative(text, lang, rate, token, onDone);
+        }
+        return;
+      }
+
+      const voiceName = aiVoiceSettings.geminiVoice || 'Aoede';
+      const isTr = String(lang).toLowerCase().startsWith('tr');
+      const cacheKey = `gemini:${voiceName}:${lang}:${text}`;
+
+      try {
+        let wavBlob = aiVoiceRuntime.audioBlobCache.get(cacheKey);
+        if (!wavBlob) {
+          const promptText = isTr
+            ? `Aşağıdaki Türkçe metni bir ilkokul öğrencisine sıcak, anlaşılır ve doğal bir öğretmen sesiyle oku (ekstra yorum ekleme): ${text}`
+            : `Read the following English text clearly and naturally for a young student (do not add commentary): ${text}`;
+
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }],
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: { voiceName }
+                  }
+                }
+              }
+            })
+          });
+
+          if (!res.ok) throw new Error(`Gemini TTS HTTP ${res.status}`);
+          const data = await res.json();
+          const part = data?.candidates?.[0]?.content?.parts?.[0];
+          const b64 = part?.inlineData?.data;
+          if (!b64) throw new Error('Gemini ses verisi boş');
+
+          const mime = String(part?.inlineData?.mimeType || '');
+          const rateMatch = mime.match(/rate=(\d+)/);
+          const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+
+          if (mime.includes('wav')) {
+            const bin = atob(b64);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            wavBlob = new Blob([arr], { type: 'audio/wav' });
+          } else {
+            wavBlob = pcmBase64ToWavBlob(b64, sampleRate);
+          }
+
+          if (text.length <= 160) {
+            cacheVoiceBlob(cacheKey, wavBlob);
+          }
+        }
+
+        if (token !== aiVoiceRuntime.token || !soundEnabled) return;
+        const ok = await playAudioBlob(wavBlob, rate, token);
+        if (ok && token === aiVoiceRuntime.token) {
+          if (onDone) onDone();
+          return;
+        }
+        throw new Error('Oynatma hatası');
+      } catch (err) {
+        if (token !== aiVoiceRuntime.token || !soundEnabled) return;
+        const piperId = isTr ? aiVoiceSettings.piperTrVoice : aiVoiceSettings.piperEnVoice;
+        if (aiVoiceRuntime.storedVoiceIds.has(piperId)) {
+          speakWithPiperChunked(text, piperId, rate, token, onDone, lang);
+        } else {
+          speakWithSmartNative(text, lang, rate, token, onDone);
+        }
+      }
+    }
+
+    function speakUnified(text, lang = 'tr', rate = 0.92, onEndCallback = null) {
+      recordActivity();
+      if (!soundEnabled || !text || !String(text).trim()) {
+        if (onEndCallback) setTimeout(onEndCallback, 450);
+        return;
+      }
+
+      stopAllSpeech();
+      const myToken = aiVoiceRuntime.token;
+      let finished = false;
+      const safeDone = () => {
+        if (!finished) {
+          finished = true;
+          if (onEndCallback) onEndCallback();
+        }
+      };
+
+      const isTr = String(lang).toLowerCase().startsWith('tr');
+      const engine = aiVoiceSettings.engine || 'piper';
+
+      if (engine === 'gemini') {
+        speakWithGeminiTts(String(text), isTr ? 'tr' : 'en', rate, myToken, safeDone);
+      } else if (engine === 'piper') {
+        const voiceId = isTr ? aiVoiceSettings.piperTrVoice : aiVoiceSettings.piperEnVoice;
+        speakWithPiperChunked(String(text), voiceId, rate, myToken, safeDone, isTr ? 'tr' : 'en');
+      } else {
+        speakWithSmartNative(String(text), isTr ? 'tr' : 'en', rate, myToken, safeDone);
+      }
     }
 
     function speakText(text, rate = 0.85, onEndCallback = null) {
-      recordActivity();
-      if (!soundEnabled || !window.speechSynthesis) {
-        if (onEndCallback) setTimeout(onEndCallback, 750);
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-US';
-      u.rate = rate;
-      let finished = false;
-      const done = () => {
-        if (!finished) {
-          finished = true;
-          if (onEndCallback) onEndCallback();
-        }
-      };
-      if (onEndCallback) {
-        u.onend = done;
-        u.onerror = done;
-      }
-      window.speechSynthesis.speak(u);
+      speakUnified(text, 'en', rate, onEndCallback);
     }
 
     function speakTurkish(text, rate = 0.92, onEndCallback = null) {
-      recordActivity();
-      if (!soundEnabled || !window.speechSynthesis) {
-        if (onEndCallback) setTimeout(onEndCallback, 900);
-        return;
+      speakUnified(text, 'tr', rate, onEndCallback);
+    }
+
+    function updateAiVoiceHeaderBadge() {
+      const lbl = document.getElementById('aiVoiceHeaderLabel');
+      const btn = document.getElementById('aiVoiceHeaderBtn');
+      if (!lbl || !btn) return;
+      const eng = aiVoiceSettings.engine;
+      const trReady = aiVoiceRuntime.storedVoiceIds.has(aiVoiceSettings.piperTrVoice);
+      const enReady = aiVoiceRuntime.storedVoiceIds.has(aiVoiceSettings.piperEnVoice);
+      if (eng === 'gemini' && (aiVoiceSettings.geminiApiKey || '').trim()) {
+        lbl.textContent = 'Gemini AI';
+        btn.style.borderColor = '#38bdf8';
+      } else if (eng === 'piper' && trReady && enReady) {
+        lbl.textContent = 'AI Hazır ✓';
+        btn.style.borderColor = '#34d399';
+      } else if (eng === 'piper') {
+        lbl.textContent = 'AI Ses';
+        btn.style.borderColor = 'rgba(167,139,250,0.65)';
+      } else {
+        lbl.textContent = 'Doğal Ses';
+        btn.style.borderColor = '#fbbf24';
       }
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'tr-TR';
-      u.rate = rate;
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const trVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('tr'));
-      if (trVoice) u.voice = trVoice;
-      let finished = false;
-      const done = () => {
-        if (!finished) {
-          finished = true;
-          if (onEndCallback) onEndCallback();
+    }
+
+    function setAiVoiceEngine(engine) {
+      aiVoiceSettings.engine = engine;
+      saveAiVoiceSettings();
+      if (document.getElementById('aiVoiceSettingsModal')) {
+        document.getElementById('aiVoiceSettingsModal').remove();
+        openAiVoiceSettingsModal();
+      }
+    }
+
+    function openAiVoiceSettingsModal() {
+      recordActivity();
+      const existing = document.getElementById('aiVoiceSettingsModal');
+      if (existing) existing.remove();
+
+      const trId = aiVoiceSettings.piperTrVoice || 'tr_TR-fettah-medium';
+      const enId = aiVoiceSettings.piperEnVoice || 'en_US-amy-medium';
+      const trReady = aiVoiceRuntime.storedVoiceIds.has(trId);
+      const enReady = aiVoiceRuntime.storedVoiceIds.has(enId);
+      const nativeTrList = getRankedNativeVoices('tr');
+      const nativeEnList = getRankedNativeVoices('en');
+      const activeEng = aiVoiceSettings.engine || 'piper';
+
+      const modal = document.createElement('div');
+      modal.id = 'aiVoiceSettingsModal';
+      modal.className = 'rhythm-choice-modal-overlay';
+      modal.innerHTML = `
+        <div class="card" style="max-width:680px;width:94%;max-height:88vh;overflow-y:auto;border:2px solid #8b5cf6;background:#0f172a;box-shadow:0 16px 44px rgba(0,0,0,0.85);">
+          <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:12px;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:30px;">🎙️</span>
+              <div>
+                <h3 style="font-size:19px;color:#fff;margin:0;font-weight:900;">Yapay Zeka (AI) Ses Sistemi</h3>
+                <p style="font-size:12px;color:#c4b5fd;margin:2px 0 0;">Robotik olmayan, gerçek insan &amp; stüdyo kalitesinde Türkçe ve İngilizce seslendirme</p>
+              </div>
+            </div>
+            <button onclick="document.getElementById('aiVoiceSettingsModal').remove()" style="background:#334155;color:#fff;border:none;border-radius:10px;width:36px;height:36px;font-weight:900;cursor:pointer;">✕</button>
+          </div>
+
+          <!-- MOTOR SEÇİCİ SEKMELER -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(175px, 1fr));gap:8px;margin-bottom:16px;">
+            <button onclick="setAiVoiceEngine('piper')" style="text-align:left;padding:12px;border-radius:14px;cursor:pointer;border:2px solid ${activeEng === 'piper' ? '#10b981' : '#334155'};background:${activeEng === 'piper' ? 'rgba(16,185,129,0.16)' : '#1e293b'};color:#fff;">
+              <div style="font-size:13px;font-weight:900;color:#6ee7b7;">🤖 Açık Kaynak AI (Ücretsiz)</div>
+              <div style="font-size:11px;color:#cbd5e1;margin-top:3px;">Piper VITS • API key yok, çevrimdışı çalışır</div>
+            </button>
+            <button onclick="setAiVoiceEngine('gemini')" style="text-align:left;padding:12px;border-radius:14px;cursor:pointer;border:2px solid ${activeEng === 'gemini' ? '#38bdf8' : '#334155'};background:${activeEng === 'gemini' ? 'rgba(56,189,248,0.16)' : '#1e293b'};color:#fff;">
+              <div style="font-size:13px;font-weight:900;color:#7dd3fc;">✨ Gemini Stüdyo Sesi</div>
+              <div style="font-size:11px;color:#cbd5e1;margin-top:3px;">Aoede / Kore / Puck • İsteğe bağlı anahtar</div>
+            </button>
+            <button onclick="setAiVoiceEngine('smart_native')" style="text-align:left;padding:12px;border-radius:14px;cursor:pointer;border:2px solid ${activeEng === 'smart_native' ? '#f59e0b' : '#334155'};background:${activeEng === 'smart_native' ? 'rgba(245,158,11,0.16)' : '#1e293b'};color:#fff;">
+              <div style="font-size:13px;font-weight:900;color:#fde047;">⚡ Akıllı Doğal Cihaz Sesi</div>
+              <div style="font-size:11px;color:#cbd5e1;margin-top:3px;">İndirmesiz anında • En iyi Natural ses seçer</div>
+            </button>
+          </div>
+
+          ${activeEng === 'piper' ? `
+            <div style="background:rgba(16,185,129,0.08);border:1.5px solid #10b981;border-radius:16px;padding:14px;margin-bottom:14px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                <div style="font-size:14px;font-weight:900;color:#6ee7b7;">🤖 Piper Açık Kaynak Nöral Ses (MIT Lisans • Ücretsiz)</div>
+                <span style="font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;background:${trReady && enReady ? 'rgba(16,185,129,0.25)' : 'rgba(245,158,11,0.2)'};color:${trReady && enReady ? '#6ee7b7' : '#fde047'};">
+                  ${trReady && enReady ? '✅ TR + EN Cihazda Hazır' : '📥 İndirince Cihaza Kaydedilir'}
+                </span>
+              </div>
+              <p style="font-size:12px;color:#cbd5e1;margin:0 0 12px;line-height:1.5;">
+                Yapay zeka ses modelleri tarayıcının güvenli yerel belleğine <strong>1 kez</strong> indirilir; sonrasında hem ücretsiz hem internetsiz çalışır. İndirilmeden önce de otomatik olarak <em>Akıllı Doğal Cihaz Sesi</em> ile kesintisiz konuşur.
+              </p>
+
+              <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));gap:10px;margin-bottom:12px;">
+                <div>
+                  <label style="display:block;font-size:11px;font-weight:800;color:#94a3b8;margin-bottom:4px;">🇹🇷 Türkçe AI Ses ${trReady ? '✅ (Hazır)' : '⏳ (İndirilmedi)'}</label>
+                  <select onchange="aiVoiceSettings.piperTrVoice=this.value;saveAiVoiceSettings();openAiVoiceSettingsModal();" style="width:100%;background:#1e293b;color:#fff;border:1.5px solid #475569;border-radius:10px;padding:8px;font-size:12px;font-weight:700;">
+                    ${PIPER_TR_VOICES.map(v => `<option value="${v.id}" ${v.id === trId ? 'selected' : ''}>${v.label}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:11px;font-weight:800;color:#94a3b8;margin-bottom:4px;">🇬🇧 İngilizce AI Ses ${enReady ? '✅ (Hazır)' : '⏳ (İndirilmedi)'}</label>
+                  <select onchange="aiVoiceSettings.piperEnVoice=this.value;saveAiVoiceSettings();openAiVoiceSettingsModal();" style="width:100%;background:#1e293b;color:#fff;border:1.5px solid #475569;border-radius:10px;padding:8px;font-size:12px;font-weight:700;">
+                    ${PIPER_EN_VOICES.map(v => `<option value="${v.id}" ${v.id === enId ? 'selected' : ''}>${v.label}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div id="aiVoiceDownloadProgressBox" style="font-size:12px;margin-bottom:10px;"></div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${!(trReady && enReady) ? `
+                  <button id="aiVoiceDownloadBothBtn" class="action-btn" style="flex:1;min-width:210px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:900;padding:11px 14px;" onclick="downloadBothPiperVoicesFromModal()">
+                    📥 Türkçe &amp; İngilizce AI Sesini İndir (~60 MB)
+                  </button>
+                ` : `
+                  <div style="flex:1;min-width:210px;background:rgba(16,185,129,0.2);border:1.5px solid #10b981;color:#6ee7b7;border-radius:12px;padding:10px 14px;font-size:12px;font-weight:900;text-align:center;">
+                    ✅ Türkçe &amp; İngilizce Yapay Zeka Sesi Aktif ve Hazır!
+                  </div>
+                `}
+                <button class="action-btn" style="background:#0284c7;color:#fff;font-weight:900;padding:10px 14px;" onclick="speakTurkish('Merhaba Bartu! Bugün maceraya ve yeni şeyler öğrenmeye hazır mısın?', 0.94)">
+                  🔊 Türkçe Dene
+                </button>
+                <button class="action-btn" style="background:#7c3aed;color:#fff;font-weight:900;padding:10px 14px;" onclick="speakText('Hello Bartu! Let us count from eleven to twenty together.', 0.88)">
+                  🔊 İngilizce Dene
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          ${activeEng === 'gemini' ? `
+            <div style="background:rgba(56,189,248,0.08);border:1.5px solid #38bdf8;border-radius:16px;padding:14px;margin-bottom:14px;">
+              <div style="font-size:14px;font-weight:900;color:#7dd3fc;margin-bottom:6px;">✨ Gemini Stüdyo Sesi (gemini-2.5-flash-preview-tts)</div>
+              <p style="font-size:12px;color:#cbd5e1;margin:0 0 10px;line-height:1.5;">
+                Kendi ücretsiz Google AI Studio API anahtarını (yalnızca bu cihazda saklanır) girerek tıpkı Gemini uygulamasındaki stüdyo seslerini kullanabilirsin. Anahtar boşsa otomatik olarak açık kaynak/doğal ses kullanılır.
+              </p>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:10px;margin-bottom:10px;">
+                <div>
+                  <label style="display:block;font-size:11px;font-weight:800;color:#94a3b8;margin-bottom:4px;">🎙️ Stüdyo Ses Karakteri</label>
+                  <select onchange="aiVoiceSettings.geminiVoice=this.value;saveAiVoiceSettings();" style="width:100%;background:#1e293b;color:#fff;border:1.5px solid #475569;border-radius:10px;padding:8px;font-size:12px;font-weight:700;">
+                    ${GEMINI_TTS_VOICES.map(v => `<option value="${v.id}" ${v.id === aiVoiceSettings.geminiVoice ? 'selected' : ''}>${v.label}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-size:11px;font-weight:800;color:#94a3b8;margin-bottom:4px;">🔑 Google AI Studio Anahtarı (İsteğe Bağlı)</label>
+                  <input id="geminiTtsKeyInput" type="password" value="${(aiVoiceSettings.geminiApiKey || '').replace(/"/g, '&quot;')}" placeholder="AIza..." onchange="aiVoiceSettings.geminiApiKey=this.value.trim();saveAiVoiceSettings();" style="width:100%;box-sizing:border-box;background:#1e293b;color:#fff;border:1.5px solid #475569;border-radius:10px;padding:8px;font-size:12px;" />
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="action-btn" style="background:#0284c7;color:#fff;font-weight:900;padding:10px 14px;" onclick="aiVoiceSettings.geminiApiKey=(document.getElementById('geminiTtsKeyInput')?.value||'').trim();saveAiVoiceSettings();speakTurkish('Harika iş çıkardın Bartu! Gemini stüdyo sesiyle okumaya başlıyoruz.', 0.94)">
+                  🔊 Gemini Türkçe Test Et
+                </button>
+                <button class="action-btn" style="background:#7c3aed;color:#fff;font-weight:900;padding:10px 14px;" onclick="aiVoiceSettings.geminiApiKey=(document.getElementById('geminiTtsKeyInput')?.value||'').trim();saveAiVoiceSettings();speakText('Great job Bartu! Fifteen, sixteen, seventeen!', 0.9)">
+                  🔊 Gemini İngilizce Test Et
+                </button>
+                ${aiVoiceSettings.geminiApiKey ? `
+                  <button class="action-btn" style="background:#334155;color:#fca5a5;font-weight:800;padding:10px 12px;" onclick="aiVoiceSettings.geminiApiKey='';saveAiVoiceSettings();openAiVoiceSettingsModal();">
+                    🗑️ Anahtarı Sil
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- CİHAZ SESİ İNCE AYARI (HER MODDA YEDEK & SEÇİLEBİLİR) -->
+          <div style="background:#1e293b;border:1px solid #334155;border-radius:14px;padding:12px;margin-bottom:14px;">
+            <div style="font-size:12px;font-weight:900;color:#fde047;margin-bottom:8px;">⚡ Akıllı Doğal Cihaz Sesi Sıralaması (${nativeTrList.length} Türkçe • ${nativeEnList.length} İngilizce ses bulundu)</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:8px;">
+              <div>
+                <label style="display:block;font-size:10px;color:#94a3b8;font-weight:800;margin-bottom:4px;">🇹🇷 Cihaz Türkçe Sesi</label>
+                <select onchange="aiVoiceSettings.nativeTrVoiceName=this.value;saveAiVoiceSettings();" style="width:100%;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:8px;padding:7px;font-size:11px;">
+                  <option value="auto" ${aiVoiceSettings.nativeTrVoiceName === 'auto' ? 'selected' : ''}>✨ Otomatik En Doğal Ses (${nativeTrList[0] ? nativeTrList[0].name : 'Sistem'})</option>
+                  ${nativeTrList.map(v => `<option value="${v.name.replace(/"/g, '&quot;')}" ${aiVoiceSettings.nativeTrVoiceName === v.name ? 'selected' : ''}>${v.name} (${v.lang})</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label style="display:block;font-size:10px;color:#94a3b8;font-weight:800;margin-bottom:4px;">🇬🇧 Cihaz İngilizce Sesi</label>
+                <select onchange="aiVoiceSettings.nativeEnVoiceName=this.value;saveAiVoiceSettings();" style="width:100%;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:8px;padding:7px;font-size:11px;">
+                  <option value="auto" ${aiVoiceSettings.nativeEnVoiceName === 'auto' ? 'selected' : ''}>✨ Otomatik En Doğal Ses (${nativeEnList[0] ? nativeEnList[0].name : 'Sistem'})</option>
+                  ${nativeEnList.map(v => `<option value="${v.name.replace(/"/g, '&quot;')}" ${aiVoiceSettings.nativeEnVoiceName === v.name ? 'selected' : ''}>${v.name} (${v.lang})</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            ${activeEng === 'smart_native' ? `
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                <button class="action-btn" style="background:#0284c7;color:#fff;font-size:12px;font-weight:800;padding:8px 12px;" onclick="speakTurkish('Merhaba Bartu! Doğal cihaz sesiyle cümle cümle okuyorum.', 0.94)">🔊 Türkçe Dene</button>
+                <button class="action-btn" style="background:#7c3aed;color:#fff;font-size:12px;font-weight:800;padding:8px 12px;" onclick="speakText('Eleven, twelve, thirteen, fourteen, fifteen!', 0.88)">🔊 İngilizce Dene</button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div style="text-align:right;">
+            <button class="action-btn" style="background:#3b82f6;color:#fff;font-weight:900;padding:10px 22px;" onclick="stopAllSpeech();document.getElementById('aiVoiceSettingsModal').remove()">
+              Tamam &amp; Kapat
+            </button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      if (window.speechSynthesis && typeof window.speechSynthesis.addEventListener === 'function') {
+        try {
+          window.speechSynthesis.addEventListener('voiceschanged', () => {
+            updateAiVoiceHeaderBadge();
+          });
+        } catch (e) {}
+      }
+      setTimeout(() => {
+        updateAiVoiceHeaderBadge();
+        if (aiVoiceSettings.engine === 'piper') {
+          refreshStoredPiperVoices();
         }
-      };
-      u.onend = done;
-      u.onerror = done;
-      window.speechSynthesis.speak(u);
+      }, 900);
     }
 
     /* ========================================================
@@ -4735,9 +5500,7 @@
         clearTimeout(rhythmAutoTimer);
         rhythmAutoTimer = null;
       }
-      if (window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
+      stopAllSpeech();
     }
 
     function switchRhythmMode(newMode) {
@@ -5163,9 +5926,7 @@
         // Çocuk bir defa bastı: Sürekli dinleme modunu aktif et!
         rhythmAutoMicEnabled = true;
         rhythmLastHeardText = '🎙️ Mikrofon açıldı! Şimdi sıradaki sayıyı yüksek sesle söyle...';
-        if (window.speechSynthesis) {
-          try { window.speechSynthesis.cancel(); } catch (e) {}
-        }
+        stopAllSpeech();
         // Eğer 1. basamaktaysa süreyi mikrofonu açtığı andan itibaren başlat
         if (rhythmPracticeTargetStep === 1 && !rhythmPracticeCompleted && rhythmPracticeStepStats.length === 0) {
           rhythmPracticeStartTime = Date.now();
@@ -20027,9 +20788,7 @@
         clearTimeout(engNumState.autoTimer);
         engNumState.autoTimer = null;
       }
-      if (typeof window !== 'undefined' && window.speechSynthesis) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
-      }
+      stopAllSpeech();
     }
 
     function startEngNumbersAutoTeach() {
@@ -20220,9 +20979,7 @@
       } else {
         engNumState.micEnabled = true;
         engNumState.micLastHeard = '🎙️ Mikrofon açık! Şimdi İngilizce sayıyı yüksek sesle söyle...';
-        if (typeof window !== 'undefined' && window.speechSynthesis) {
-          try { window.speechSynthesis.cancel(); } catch (e) {}
-        }
+        stopAllSpeech();
         if (engNumState.speakTargetIdx === 0 && !engNumState.speakCompleted) {
           engNumState.speakStartTime = Date.now();
         }
@@ -20645,6 +21402,9 @@
             `).join('')}
             <button class="action-btn" style="background:${engNumState.direction === 'backward' ? '#f59e0b' : '#1e293b'};color:${engNumState.direction === 'backward' ? '#0f172a' : '#cbd5e1'};border:1.5px solid #475569;font-size:11px;font-weight:900;padding:6px 10px;" onclick="setEngNumDirection('${engNumState.direction === 'forward' ? 'backward' : 'forward'}')">
               ${engNumState.direction === 'backward' ? '🚀 Geriye (20→1)' : '➡️ İleriye (1→20)'}
+            </button>
+            <button class="action-btn" style="background:rgba(139,92,246,0.22);color:#e9d5ff;border:1.5px solid #8b5cf6;font-size:11px;font-weight:900;padding:6px 10px;" onclick="openAiVoiceSettingsModal()">
+              🎙️ AI Ses
             </button>
           </div>
         </div>
@@ -24673,7 +25433,7 @@
       const btn = document.getElementById('turkishSpeechToggleBtn');
 
       if (turkishReaderSpeechActive) {
-        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        stopAllSpeech();
         turkishReaderSpeechActive = false;
         if (btn) btn.innerHTML = '🔊 Sesli Oku';
       } else {
@@ -24688,8 +25448,8 @@
 
     function selectTurkishReaderPage(pNum) {
       recordActivity();
-      if (turkishReaderSpeechActive && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
+      if (turkishReaderSpeechActive) {
+        stopAllSpeech();
         turkishReaderSpeechActive = false;
       }
       turkishReaderPage = pNum;
@@ -24782,6 +25542,9 @@
                 </button>
                 <button id="turkishSpeechToggleBtn" class="action-btn" style="background:#0284c7;color:#fff;font-size:12px;font-weight:900;padding:7px 12px;" onclick="toggleTurkishReaderSpeech()">
                   🔊 Sesli Oku
+                </button>
+                <button class="action-btn" style="background:rgba(139,92,246,0.28);border:1.5px solid #8b5cf6;color:#e9d5ff;font-size:12px;font-weight:900;padding:7px 10px;" onclick="openAiVoiceSettingsModal()" title="AI Doğal Ses Motorunu Ayarla">
+                  🎙️ AI Ses
                 </button>
               </div>
             </div>
@@ -24913,8 +25676,8 @@
         clearInterval(turkishReaderTimerInterval);
         turkishReaderTimerInterval = null;
       }
-      if (turkishReaderSpeechActive && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
+      if (turkishReaderSpeechActive) {
+        stopAllSpeech();
         turkishReaderSpeechActive = false;
       }
       playChimeSound('correct');
@@ -25293,7 +26056,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
        PWA, SAFARI & CHROME OTOMATİK GÜNCELLEME SİSTEMİ
        (Ana ekrana eklenen ikonların güncel sürümü otomatik alması için)
     ======================================================== */
-    const CURRENT_APP_VERSION = '4.12.0';
+    const CURRENT_APP_VERSION = '4.13.0';
     (function syncFooterVersionLabel() {
       const btn = document.getElementById('footerRefreshVersionBtn');
       if (btn) btn.textContent = `🔄 Sürümü Yenile (v${CURRENT_APP_VERSION})`;

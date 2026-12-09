@@ -1,5 +1,5 @@
 {
-  "version": "4.12.0",
+  "version": "4.13.0",
   "releaseDate": "2026-12-09",
-  "notes": "İngilizce 1-20 Sesli Sayma & Seçmeli Okuma Sınavı (v4.12.0): Elle yazma kaldırıldı; 3. aşama tamamen seçeneklerden seçmeli okuma sınavı (kelimeyi okuyup sayıyı bulma, sayının okunuşunu seçme, dinle & seç, sıralı okuma boşluğu) ve 1-20 sıralı okuyup seçme moduna dönüştürüldü."
+  "notes": "AI Doğal Ses Sistemi (v4.13.0): Robotik seslendirme yerine ücretsiz açık kaynak Piper Nöral Yapay Zeka ses motoru (Türkçe & İngilizce çevrimdışı önbellekli), isteğe bağlı Gemini Stüdyo Sesi (Aoede/Kore/Puck) ve cümle cümle Akıllı Doğal Cihaz Sesi sıralayıcısı eklendi."
 }
