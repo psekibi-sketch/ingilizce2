@@ -1,5 +1,5 @@
 {
-  "version": "4.10.0",
-  "releaseDate": "2026-12-05",
-  "notes": "Hız, Temizlik & Görsel İyileştirme (v4.10.0): Kullanılmayan eski kod ve dosyalar temizlendi; hafıza okuma önbelleği, akıllı süre kaydı, hızlı dokunma tepkisi, 60Hz tablet kalemi çizimi ve paylaşımlı ses motoru ile uygulama hızı artırıldı."
+  "version": "4.11.0",
+  "releaseDate": "2026-12-09",
+  "notes": "İngilizce 1-20 Sesli & Yazılı Sayma Atölyesi (v4.11.0): Öğretmen tahtasına hazırlık için İngilizce menünün en üstüne 1'den 20'ye sesli sistem saydırma, mikrofonla Bartu'nun sesli sayması (Ezber/Tahta modu), 100 puanlı yazılı sınav, sıralı yazma ve finalde yanlışları inceleme sistemi eklendi."
 }
