@@ -1,5 +1,5 @@
 {
-  "version": "4.14.0",
+  "version": "4.14.1",
   "releaseDate": "2026-12-09",
-  "notes": "Evrensel AI Ses, Modern Arayüz & Açık Kaynak AI Resim/Video Stüdyosu (v4.14.0): Piper Nöral AI Ses tüm ders ve sınavlarda varsayılan yapıldı ve otomatik hazırlanıyor; eski sürüm artıkları temizlenip tasarım yenilendi; hikayeler için Pollinations FLUX AI resim üretici ve canlı .webm animasyon çizgi film stüdyosu eklendi."
+  "notes": "Evrensel AI Ses İyileştirmesi (v4.14.1): Türkçe ve İngilizce Piper AI ses oturumları birbirinden tamamen izole edilerek aşama geçişlerindeki robotik ses sorunu çözüldü ve tüm bölümlerde aynı doğal AI ses akışı sağlandı."
 }

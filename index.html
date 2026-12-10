@@ -1195,7 +1195,7 @@
           📲 Ana Ekrana Ekle
         </button>
         <button id="footerRefreshVersionBtn" onclick="manualCheckForUpdates(true)" class="action-btn" style="background:#06b6d4;color:#0f172a;font-size:11px;padding:7px 12px;font-weight:900;" title="Önbelleği temizle ve son sürümü yükle">
-          🔄 Sürümü Yenile (v4.14.0)
+          🔄 Sürümü Yenile (v4.14.1)
         </button>
         <button onclick="switchMainTab('fun_games')" class="action-btn" style="background:#8b5cf6;color:#fff;font-size:11px;padding:7px 12px;font-weight:900;">
           🎈 Oyun &amp; Düello
@@ -2067,7 +2067,7 @@
       return {
         id: 'full_snapshot',
         backupSchema: 'LINGO_BACKUP_V1',
-        appVersion: typeof CURRENT_APP_VERSION !== 'undefined' ? CURRENT_APP_VERSION : '4.14.0',
+        appVersion: typeof CURRENT_APP_VERSION !== 'undefined' ? CURRENT_APP_VERSION : '4.14.1',
         savedAt: nowIso,
         parentLogs: (parentLogs && typeof parentLogs === 'object') ? parentLogs : {},
         lessonRecords: (lessonRecords && typeof lessonRecords === 'object') ? lessonRecords : {},
@@ -3537,7 +3537,11 @@
       token: 0,
       currentAudio: null,
       currentAudioUrl: null,
+      currentSource: null,
+      audioCtx: null,
       piperModPromise: null,
+      piperSessions: {},
+      piperCreateQueue: Promise.resolve(),
       storedVoiceIds: new Set(),
       storedCheckedOnce: false,
       downloading: {},
@@ -3546,8 +3550,27 @@
       activeFallbackNotice: false,
       autoHydrateStarted: false,
       autoHydrateActive: false,
-      autoHydratePct: 0
+      autoHydratePct: 0,
+      lastAutoHydrateTryAt: 0
     };
+
+    function unlockAiAudioContext() {
+      if (typeof window === 'undefined') return null;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      try {
+        if (!aiVoiceRuntime.audioCtx) {
+          aiVoiceRuntime.audioCtx = new AudioCtx();
+        }
+        const ctx = aiVoiceRuntime.audioCtx;
+        if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      } catch (e) {
+        return null;
+      }
+    }
 
     function cacheVoiceBlob(cacheKey, blob) {
       if (!blob || !cacheKey) return;
@@ -3563,6 +3586,14 @@
 
     function stopAllSpeech() {
       aiVoiceRuntime.token++;
+      if (aiVoiceRuntime.currentSource) {
+        try {
+          aiVoiceRuntime.currentSource.onended = null;
+          aiVoiceRuntime.currentSource.stop();
+          aiVoiceRuntime.currentSource.disconnect();
+        } catch (e) {}
+        aiVoiceRuntime.currentSource = null;
+      }
       if (aiVoiceRuntime.currentAudio) {
         try {
           aiVoiceRuntime.currentAudio.onended = null;
@@ -3621,21 +3652,22 @@
       else if (target === 'en' && vLang.startsWith('en-gb')) score += 10;
 
       const name = String(voice.name || '').toLowerCase();
-      if (name.includes('natural')) score += 110;
-      if (name.includes('neural')) score += 105;
-      if (name.includes('online')) score += 75;
-      if (name.includes('google')) score += 70;
-      if (name.includes('enhanced') || name.includes('premium')) score += 65;
+      if (name.includes('natural')) score += 125;
+      if (name.includes('neural') || name.includes('wavenet') || name.includes('studio')) score += 115;
+      if (name.includes('online') || name.includes('network')) score += 90;
+      if (name.includes('google')) score += 85;
+      if (name.includes('enhanced') || name.includes('premium') || name.includes('multilingual')) score += 70;
       if (name.includes('siri')) score += 60;
-      if (target === 'tr' && (name.includes('emel') || name.includes('ahmet') || name.includes('yelda') || name.includes('cem'))) score += 45;
+      if (target === 'tr' && (name.includes('emel') || name.includes('ahmet'))) score += 45;
+      else if (target === 'tr' && (name.includes('yelda') || name.includes('cem'))) score += 12;
       if (target === 'en' && (name.includes('aria') || name.includes('jenny') || name.includes('ava') || name.includes('samantha') || name.includes('guy') || name.includes('andrew'))) score += 45;
 
-      if (voice.localService === false && (name.includes('google') || name.includes('natural') || name.includes('online'))) {
-        score += 20;
+      if (voice.localService === false && (name.includes('google') || name.includes('natural') || name.includes('online') || name.includes('network'))) {
+        score += 25;
       }
 
-      if (name.includes('espeak') || name.includes('compact') || name.includes('mbrola') || name.includes('festival') || name.includes('eloquence')) {
-        score -= 80;
+      if (name.includes('espeak') || name.includes('compact') || name.includes('mbrola') || name.includes('festival') || name.includes('eloquence') || name.includes('tolga') || name.includes('-local')) {
+        score -= 90;
       }
       return score;
     }
@@ -3689,7 +3721,7 @@
         const u = new SpeechSynthesisUtterance(chunkText);
         u.lang = isTr ? 'tr-TR' : 'en-US';
         u.rate = rate;
-        u.pitch = 1.02;
+        u.pitch = 1.0;
         if (bestVoice) u.voice = bestVoice;
 
         let settled = false;
@@ -3719,8 +3751,54 @@
       speakChunk();
     }
 
-    function playAudioBlob(blob, rate, token) {
-      return new Promise((resolve, reject) => {
+    async function playAudioBlob(blob, rate, token) {
+      if (token !== aiVoiceRuntime.token || !soundEnabled || !blob) {
+        return false;
+      }
+      const safeRate = Math.max(0.7, Math.min(1.3, Number(rate) || 1.0));
+
+      // Öncelik 1: Kilidi açılmış Web Audio API (Safari/Android/iOS asenkron oynatmada NotAllowedError vermez)
+      const ctx = unlockAiAudioContext();
+      if (ctx && typeof blob.arrayBuffer === 'function' && typeof ctx.decodeAudioData === 'function') {
+        try {
+          if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+            await ctx.resume();
+          }
+          const arrBuf = await blob.arrayBuffer();
+          if (token !== aiVoiceRuntime.token || !soundEnabled) return false;
+          const decoded = await ctx.decodeAudioData(arrBuf);
+          if (token !== aiVoiceRuntime.token || !soundEnabled) return false;
+
+          return await new Promise((resolve) => {
+            const src = ctx.createBufferSource();
+            src.buffer = decoded;
+            src.playbackRate.value = safeRate;
+            src.connect(ctx.destination);
+            aiVoiceRuntime.currentSource = src;
+
+            let settled = false;
+            const estMs = Math.max(2500, Math.round(((decoded.duration || 3) / safeRate) * 1000) + 1200);
+            const watchdog = setTimeout(() => finish(true), estMs);
+            const finish = (ok) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(watchdog);
+              if (aiVoiceRuntime.currentSource === src) {
+                aiVoiceRuntime.currentSource = null;
+              }
+              try { src.onended = null; src.disconnect(); } catch (e) {}
+              resolve(ok);
+            };
+            src.onended = () => finish(true);
+            src.start(0);
+          });
+        } catch (e) {
+          // AudioContext desteklemezse veya decode başarısızsa HTMLAudio'ya düş
+        }
+      }
+
+      // Öncelik 2: Standart HTML5 Audio öğesi
+      return new Promise((resolve) => {
         if (token !== aiVoiceRuntime.token || !soundEnabled) {
           resolve(false);
           return;
@@ -3728,7 +3806,7 @@
         try {
           const url = URL.createObjectURL(blob);
           const audio = new Audio(url);
-          audio.playbackRate = Math.max(0.7, Math.min(1.3, Number(rate) || 1.0));
+          audio.playbackRate = safeRate;
           aiVoiceRuntime.currentAudio = audio;
           aiVoiceRuntime.currentAudioUrl = url;
 
@@ -3753,12 +3831,10 @@
 
           const playPromise = audio.play();
           if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch((err) => {
-              finish(false);
-            });
+            playPromise.catch(() => finish(false));
           }
         } catch (err) {
-          reject(err);
+          resolve(false);
         }
       });
     }
@@ -3773,6 +3849,29 @@
       return aiVoiceRuntime.piperModPromise;
     }
 
+    async function getPiperSession(mod, voiceId) {
+      if (!mod || !voiceId) return null;
+      if (aiVoiceRuntime.piperSessions[voiceId]) {
+        return aiVoiceRuntime.piperSessions[voiceId];
+      }
+      const createTask = async () => {
+        if (aiVoiceRuntime.piperSessions[voiceId]) {
+          return aiVoiceRuntime.piperSessions[voiceId];
+        }
+        if (mod.TtsSession && typeof mod.TtsSession.create === 'function') {
+          // Kritik düzeltme: piper-tts-web@1.0.5 _instance singleton hatasını aşarak TR ve EN oturumlarını izole et
+          mod.TtsSession._instance = null;
+          const sess = await mod.TtsSession.create({ voiceId });
+          mod.TtsSession._instance = null;
+          aiVoiceRuntime.piperSessions[voiceId] = sess;
+          return sess;
+        }
+        return null;
+      };
+      aiVoiceRuntime.piperCreateQueue = aiVoiceRuntime.piperCreateQueue.then(createTask, createTask);
+      return aiVoiceRuntime.piperCreateQueue;
+    }
+
     async function refreshStoredPiperVoices() {
       try {
         const mod = await loadPiperModule();
@@ -3783,7 +3882,7 @@
           updateAiVoiceHeaderBadge();
         }
       } catch (e) {
-        aiVoiceRuntime.storedCheckedOnce = true;
+        // Başarısız denemede storedCheckedOnce'ı kilitleme, sonraki tıklamada tekrar denesin
       }
       return aiVoiceRuntime.storedVoiceIds;
     }
@@ -3862,12 +3961,15 @@
         if (token !== aiVoiceRuntime.token || !soundEnabled) return;
 
         if (!aiVoiceRuntime.storedVoiceIds.has(voiceId)) {
+          if (!aiVoiceSettings.autoDownloadDisabled) {
+            autoHydratePiperAiVoice();
+          }
           speakWithSmartNative(text, fallbackLang, rate, token, onDone);
           return;
         }
 
         const mod = await loadPiperModule();
-        if (!mod || typeof mod.predict !== 'function') {
+        if (!mod || (typeof mod.predict !== 'function' && !mod.TtsSession)) {
           speakWithSmartNative(text, fallbackLang, rate, token, onDone);
           return;
         }
@@ -3883,7 +3985,10 @@
           if (aiVoiceRuntime.audioBlobCache.has(cKey)) {
             return aiVoiceRuntime.audioBlobCache.get(cKey);
           }
-          const wavBlob = await mod.predict({ text: chunkStr, voiceId });
+          const sess = await getPiperSession(mod, voiceId);
+          const wavBlob = (sess && typeof sess.predict === 'function')
+            ? await sess.predict(chunkStr)
+            : await mod.predict({ text: chunkStr, voiceId });
           if (chunkStr.length <= 70 && wavBlob) {
             cacheVoiceBlob(cKey, wavBlob);
           }
@@ -4040,6 +4145,7 @@
 
     function speakUnified(text, lang = 'tr', rate = 0.92, onEndCallback = null) {
       recordActivity();
+      unlockAiAudioContext();
       if (!soundEnabled || !text || !String(text).trim()) {
         if (onEndCallback) setTimeout(onEndCallback, 450);
         return;
@@ -4085,31 +4191,50 @@
       if (aiVoiceRuntime.autoHydrateStarted) return;
       if ((aiVoiceSettings.engine || 'piper') !== 'piper' || aiVoiceSettings.autoDownloadDisabled) return;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      const now = Date.now();
+      if (now - (aiVoiceRuntime.lastAutoHydrateTryAt || 0) < 12000) return;
+      aiVoiceRuntime.lastAutoHydrateTryAt = now;
       aiVoiceRuntime.autoHydrateStarted = true;
       try {
         await refreshStoredPiperVoices();
         const trId = aiVoiceSettings.piperTrVoice || 'tr_TR-fettah-medium';
         const enId = aiVoiceSettings.piperEnVoice || 'en_US-amy-medium';
+        const mod = await loadPiperModule();
         if (aiVoiceRuntime.storedVoiceIds.has(trId) && aiVoiceRuntime.storedVoiceIds.has(enId)) {
+          // İki dilin ONNX oturumlarını da birbirinden izole şekilde önceden ısıt
+          Promise.allSettled([getPiperSession(mod, trId), getPiperSession(mod, enId)]).catch(() => {});
           updateAiVoiceHeaderBadge();
           return;
         }
         aiVoiceRuntime.autoHydrateActive = true;
+        let trPct = aiVoiceRuntime.storedVoiceIds.has(trId) ? 100 : 0;
+        let enPct = aiVoiceRuntime.storedVoiceIds.has(enId) ? 100 : 0;
+        const syncPct = () => {
+          aiVoiceRuntime.autoHydratePct = Math.round((trPct + enPct) * 0.5);
+          updateAiVoiceHeaderBadge();
+        };
+        syncPct();
+        const jobs = [];
         if (!aiVoiceRuntime.storedVoiceIds.has(trId)) {
-          await downloadPiperVoice(trId, (pct) => {
-            aiVoiceRuntime.autoHydratePct = Math.round(pct * 0.5);
-            updateAiVoiceHeaderBadge();
-          });
+          jobs.push(downloadPiperVoice(trId, (pct) => { trPct = pct; syncPct(); }));
         }
         if (!aiVoiceRuntime.storedVoiceIds.has(enId)) {
-          await downloadPiperVoice(enId, (pct) => {
-            aiVoiceRuntime.autoHydratePct = 50 + Math.round(pct * 0.5);
-            updateAiVoiceHeaderBadge();
-          });
+          jobs.push(downloadPiperVoice(enId, (pct) => { enPct = pct; syncPct(); }));
         }
-        aiVoiceRuntime.autoHydratePct = 100;
+        const results = await Promise.allSettled(jobs);
+        const anyFailed = results.some(r => r.status === 'rejected');
+        if (anyFailed) {
+          aiVoiceRuntime.autoHydrateStarted = false;
+        }
+        if (aiVoiceRuntime.storedVoiceIds.has(trId)) {
+          getPiperSession(mod, trId).catch(() => {});
+        }
+        if (aiVoiceRuntime.storedVoiceIds.has(enId)) {
+          getPiperSession(mod, enId).catch(() => {});
+        }
+        aiVoiceRuntime.autoHydratePct = Math.round((trPct + enPct) * 0.5);
       } catch (e) {
-        // Ağ veya tarayıcı OPFS desteklemiyorsa sessizce Smart Native AI yedek ses ile devam eder
+        aiVoiceRuntime.autoHydrateStarted = false;
       } finally {
         aiVoiceRuntime.autoHydrateActive = false;
         updateAiVoiceHeaderBadge();
@@ -11191,7 +11316,7 @@
         p56Stars = 5;
       }
       renderUnit6();
-      speakText('Sayfa sıfırlandı. Tekrar deneyebilirsin!');
+      speakTurkish('Sayfa sıfırlandı. Tekrar deneyebilirsin!');
     }
 
     
@@ -26948,7 +27073,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
        PWA, SAFARI & CHROME OTOMATİK GÜNCELLEME SİSTEMİ
        (Ana ekrana eklenen ikonların güncel sürümü otomatik alması için)
     ======================================================== */
-    const CURRENT_APP_VERSION = '4.14.0';
+    const CURRENT_APP_VERSION = '4.14.1';
     (function syncFooterVersionLabel() {
       const btn = document.getElementById('footerRefreshVersionBtn');
       if (btn) btn.textContent = `🔄 Sürümü Yenile (v${CURRENT_APP_VERSION})`;
