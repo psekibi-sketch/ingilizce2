@@ -1,5 +1,5 @@
 {
-  "version": "4.13.0",
+  "version": "4.14.0",
   "releaseDate": "2026-12-09",
-  "notes": "AI Doğal Ses Sistemi (v4.13.0): Robotik seslendirme yerine ücretsiz açık kaynak Piper Nöral Yapay Zeka ses motoru (Türkçe & İngilizce çevrimdışı önbellekli), isteğe bağlı Gemini Stüdyo Sesi (Aoede/Kore/Puck) ve cümle cümle Akıllı Doğal Cihaz Sesi sıralayıcısı eklendi."
+  "notes": "Evrensel AI Ses, Modern Arayüz & Açık Kaynak AI Resim/Video Stüdyosu (v4.14.0): Piper Nöral AI Ses tüm ders ve sınavlarda varsayılan yapıldı ve otomatik hazırlanıyor; eski sürüm artıkları temizlenip tasarım yenilendi; hikayeler için Pollinations FLUX AI resim üretici ve canlı .webm animasyon çizgi film stüdyosu eklendi."
 }
