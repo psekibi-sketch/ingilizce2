@@ -1,5 +1,5 @@
 {
-  "version": "4.14.4",
+  "version": "4.14.5",
   "releaseDate": "2026-12-10",
-  "notes": "Otomatik Ses İndirme & Anında AI Başlatma (v4.14.4): AI Ses penceresinde Fahrettin veya başka bir ses seçildiğinde indir düğmesine basmadan otomatik indirme eklendi, açılış beklemesi kaldırıldı ve mevcut indirilmiş seslerin yanlışlıkla silinmesi engellendi."
+  "notes": "Kesintisiz Doğal Sayma & Web Audio Güncellemesi (v4.14.5): İlk saymada sessiz kalma, 1 sesli 2 sessiz atlama ve hız bozulması giderildi; Web Audio API oynatma, sıralı AI ses sentezi, sonraki sayıyı önden hazırlama ve 1.0x doğal sayma ritmi eklendi."
 }
