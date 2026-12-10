@@ -1,5 +1,5 @@
 {
-  "version": "4.14.5",
+  "version": "4.14.6",
   "releaseDate": "2026-12-10",
-  "notes": "Kesintisiz Doğal Sayma & Web Audio Güncellemesi (v4.14.5): İlk saymada sessiz kalma, 1 sesli 2 sessiz atlama ve hız bozulması giderildi; Web Audio API oynatma, sıralı AI ses sentezi, sonraki sayıyı önden hazırlama ve 1.0x doğal sayma ritmi eklendi."
+  "notes": "Otomatik Mikrofon & Senkronize Sürekli Dinleme (v4.14.6): Sen Say adımına geçince mikrofon otomatik açılır; kelime imleci senkronizasyonu, yerinde ekran güncellemesi ve yumuşak onay sesi ile tek söyleyişte kesintisiz algılama sağlandı."
 }

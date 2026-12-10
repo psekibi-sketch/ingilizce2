@@ -1195,7 +1195,7 @@
           📲 Ana Ekrana Ekle
         </button>
         <button id="footerRefreshVersionBtn" onclick="manualCheckForUpdates(true)" class="action-btn" style="background:#06b6d4;color:#0f172a;font-size:11px;padding:7px 12px;font-weight:900;" title="Önbelleği temizle ve son sürümü yükle">
-          🔄 Sürümü Yenile (v4.14.5)
+          🔄 Sürümü Yenile (v4.14.6)
         </button>
         <button onclick="switchMainTab('fun_games')" class="action-btn" style="background:#8b5cf6;color:#fff;font-size:11px;padding:7px 12px;font-weight:900;">
           🎈 Oyun &amp; Düello
@@ -1273,6 +1273,17 @@
             osc.start(now + idx * 0.1);
             osc.stop(now + idx * 0.1 + 0.3);
           });
+        } else if (type === 'voice_tick') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          gain.gain.setValueAtTime(0.045, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.055);
         } else if (type === 'rocket') {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -2067,7 +2078,7 @@
       return {
         id: 'full_snapshot',
         backupSchema: 'LINGO_BACKUP_V1',
-        appVersion: typeof CURRENT_APP_VERSION !== 'undefined' ? CURRENT_APP_VERSION : '4.14.5',
+        appVersion: typeof CURRENT_APP_VERSION !== 'undefined' ? CURRENT_APP_VERSION : '4.14.6',
         savedAt: nowIso,
         parentLogs: (parentLogs && typeof parentLogs === 'object') ? parentLogs : {},
         lessonRecords: (lessonRecords && typeof lessonRecords === 'object') ? lessonRecords : {},
@@ -4891,12 +4902,14 @@
         stopRhythmAutoTeach();
       }
       if (typeof stopChildVoiceCount === 'function' && tabId !== 'rhythmic') {
+        rhythmAutoMicEnabled = false;
         stopChildVoiceCount();
       }
       if (typeof stopEngNumbersAutoTeach === 'function' && tabId !== 'eng_numbers_20') {
         stopEngNumbersAutoTeach();
       }
       if (typeof stopEngNumbersVoiceCount === 'function' && tabId !== 'eng_numbers_20') {
+        if (typeof engNumState === 'object' && engNumState) engNumState.micEnabled = false;
         stopEngNumbersVoiceCount();
       }
       if (typeof stopAiVideoTheaterPlayback === 'function' && tabId !== 'ai_creative_studio') {
@@ -6239,12 +6252,14 @@
     }
 
     // 2. AŞAMA: SIRA SENDE (ÇOCUĞUN SAYMASI & SÜRE/PARMAK HESABI ANALİZİ)
-    function initRhythmPractice() {
+    function initRhythmPractice(autoStartMic = true) {
       if (typeof stopChildVoiceCount === 'function') stopChildVoiceCount();
-      // Sınav başlarken ilk mikrofon KAPALI gelsin; çocuk bir defa basınca sürekli açık kalsın
-      rhythmAutoMicEnabled = false;
+      stopAllSpeech();
+      rhythmAutoMicEnabled = !!autoStartMic;
       rhythmVoiceListening = false;
-      rhythmLastHeardText = '';
+      rhythmLastHeardText = autoStartMic
+        ? '🎙️ Mikrofon otomatik açıldı! Şimdi sıradaki sayıyı yüksek sesle söyle...'
+        : '';
       rhythmLastVoiceStepMatched = 0;
       rhythmLastVoiceMatchTime = 0;
 
@@ -6259,16 +6274,19 @@
       rhythmPracticeStepStats = [];
       generateRhythmPracticeChoices();
       renderRhythmicCounting();
-      const info = rhythmData[rhythmActiveMode];
-      const modeSay = (rhythmActiveMode === 2) ? "2'şer 2'şer" :
-                      (rhythmActiveMode === 3) ? "3'er 3'er" :
-                      (rhythmActiveMode === 4) ? "4'er 4'er" : "5'er 5'er";
-      speakTurkish(`Şimdi sıra sende! ${modeSay} ${info.maxNumber}'e kadar sen sayıyorsun! İstersen mikrofonu bir kez açıp arka arkaya söyleyebilirsin!`, 0.95, () => {
-        // Öğretmenin giriş konuşması bittiğinde çocuk henüz 1. adımdaysa süreyi şimdi başlat
-        if (rhythmPracticeTargetStep === 1 && !rhythmPracticeCompleted && rhythmPracticeStepStats.length === 0) {
-          rhythmPracticeStartTime = Date.now();
-        }
-      });
+      if (autoStartMic) {
+        startChildVoiceCount(true);
+      } else {
+        const info = rhythmData[rhythmActiveMode];
+        const modeSay = (rhythmActiveMode === 2) ? "2'şer 2'şer" :
+                        (rhythmActiveMode === 3) ? "3'er 3'er" :
+                        (rhythmActiveMode === 4) ? "4'er 4'er" : "5'er 5'er";
+        speakTurkish(`Şimdi sıra sende! ${modeSay} ${info.maxNumber}'e kadar sen sayıyorsun!`, 0.96, () => {
+          if (rhythmPracticeTargetStep === 1 && !rhythmPracticeCompleted && rhythmPracticeStepStats.length === 0) {
+            rhythmPracticeStartTime = Date.now();
+          }
+        });
+      }
     }
 
     function generateRhythmPracticeChoices() {
@@ -6348,13 +6366,15 @@
         } else {
           rhythmPracticeTargetStep++;
           generateRhythmPracticeChoices();
-          renderRhythmicCounting();
+          if (!updateRhythmPracticeDomInPlace()) {
+            renderRhythmicCounting();
+          }
 
-          // Eğer sürekli mikrofon açıksa bekletmemek için uzun konuşma yapma, anında zil çal ve dinlemeye devam et!
+          // Eğer sürekli mikrofon açıksa yankıyı/gecikmeyi önlemek için kısa hafif onay sesi çal
           if (fromVoice || rhythmAutoMicEnabled) {
-            playChimeSound('correct');
+            playChimeSound('voice_tick');
           } else {
-            speakTurkish(`Aferin, ${currentItem.tr}! Sıradaki sayı kaç?`, 0.95);
+            speakTurkish(`Aferin, ${currentItem.tr}! Sıradaki sayı kaç?`, 0.96);
           }
         }
       } else {
@@ -6362,11 +6382,13 @@
         rhythmCurrentStepAttempts++;
         recordParentActivityLog('math_rhythm', false, `${info.stepSize}'er Ritmik Sayma (${currentItem.step}. Adım)`, `Doğru sayı ${currentItem.num} iken ${chosenNum} seçti`);
         rhythmPracticeWrongFeedback = `❌ ${chosenNum} değil! İpucu: ${rhythmPracticeTargetStep} tane ${info.stepSize} (${rhythmPracticeTargetStep} × ${info.stepSize}) kaç eder?`;
-        renderRhythmicCounting();
+        if (!updateRhythmPracticeDomInPlace()) {
+          renderRhythmicCounting();
+        }
         if (fromVoice || rhythmAutoMicEnabled) {
           playChimeSound('wrong');
         } else {
-          speakTurkish(`Tekrar dene! ${rhythmPracticeTargetStep} tane ${info.stepSize} kaç eder?`, 0.95);
+          speakTurkish(`Tekrar dene! ${rhythmPracticeTargetStep} tane ${info.stepSize} kaç eder?`, 0.96);
         }
       }
     }
@@ -6451,8 +6473,199 @@
     let rhythmLastHeardText = '';
     let rhythmLastVoiceStepMatched = 0;
     let rhythmLastVoiceMatchTime = 0;
-    let rhythmConsumedResultIdx = -1;
-    let rhythmConsumedWordCount = 0;
+    let rhythmSpeechTracker = null;
+
+    // Ortak Sürekli Mikrofon Kelime-Akışı Eşleştirici (Matematik + İngilizce)
+    // Her SpeechRecognition sonucunda event.resultIndex'ten tarar, yalnızca eşleşen kelime kadar ilerler,
+    // revize edilen interim/final sonuçlarda geride kalmaz ve art arda söylenen sayıları tek nefeste yakalar!
+    function processContinuousCountSpeechResult(event, tracker, opts) {
+      if (!event || !event.results || !tracker || !opts) return;
+      const normTokens = (str) => {
+        const raw = String(str || '').toLowerCase().replace(/[.,!?'"’]/g, ' ').trim();
+        return raw ? raw.split(/\s+/).filter(Boolean) : [];
+      };
+      const startResIdx = Math.max(0, Number(event.resultIndex) || 0);
+      for (let rIdx = startResIdx; rIdx < event.results.length; rIdx++) {
+        const res = event.results[rIdx];
+        if (!res || !res[0]) continue;
+        const words0 = normTokens(res[0].transcript);
+        if (!words0.length) continue;
+
+        let startWord = tracker.consumedByIdx[rIdx] || 0;
+        if (startWord > words0.length) {
+          startWord = Math.max(0, words0.length - 1);
+        }
+        // ASR önceki kelimeyi yerinde değiştirdiyse (örn. "1" -> "12" veya "van" -> "one") sıkışmayı önle
+        if (startWord > 0 && startWord === words0.length) {
+          const lastTok = words0[words0.length - 1];
+          if (lastTok !== tracker.lastWordByIdx[rIdx]) {
+            const prevItem = opts.getPrev ? opts.getPrev() : null;
+            if (!prevItem || !opts.doesMatch(lastTok, prevItem)) {
+              startWord = words0.length - 1;
+            } else {
+              tracker.lastWordByIdx[rIdx] = lastTok;
+            }
+          }
+        }
+
+        let anyMatchedInRes = false;
+        let guard = 0;
+        while (startWord < words0.length && guard < 12) {
+          guard++;
+          const target = opts.getTarget();
+          if (!target) break;
+          const rem = words0.slice(startWord);
+          let matchedK = -1;
+          let matchedSpan = 1;
+
+          for (let k = 0; k < rem.length; k++) {
+            if (k + 1 < rem.length) {
+              const twoWords = `${rem[k]} ${rem[k + 1]}`;
+              if (opts.doesMatch(twoWords, target)) {
+                matchedK = k;
+                matchedSpan = 2;
+                break;
+              }
+            }
+            if (opts.doesMatch(rem[k], target) ||
+                (opts.allow12To2Merge && target.num === 2 && tracker.lastMatchedNum === 1 && rem[k] === '12' && (Date.now() - tracker.lastMatchedAt) < 4000)) {
+              matchedK = k;
+              matchedSpan = 1;
+              break;
+            }
+          }
+
+          if (matchedK >= 0) {
+            startWord = startWord + matchedK + matchedSpan;
+            tracker.consumedByIdx[rIdx] = startWord;
+            tracker.lastWordByIdx[rIdx] = words0[startWord - 1] || '';
+            tracker.lastMatchedNum = target.num;
+            tracker.lastMatchedAt = Date.now();
+            anyMatchedInRes = true;
+            opts.onMatch(target);
+            continue;
+          }
+
+          // Alternatif ASR adaylarında yalnızca henüz tüketilmemiş kuyruk kısmını kontrol et
+          let altMatched = false;
+          for (let a = 1; a < res.length; a++) {
+            const altWords = normTokens(res[a] && res[a].transcript);
+            if (!altWords.length) continue;
+            const tailStart = Math.max(0, altWords.length - rem.length);
+            const altRem = altWords.slice(tailStart);
+            for (let k = 0; k < altRem.length; k++) {
+              if (k + 1 < altRem.length && opts.doesMatch(`${altRem[k]} ${altRem[k + 1]}`, target)) {
+                altMatched = true;
+                break;
+              }
+              if (opts.doesMatch(altRem[k], target) ||
+                  (opts.allow12To2Merge && target.num === 2 && tracker.lastMatchedNum === 1 && altRem[k] === '12' && (Date.now() - tracker.lastMatchedAt) < 4000)) {
+                altMatched = true;
+                break;
+              }
+            }
+            if (altMatched) break;
+          }
+          if (altMatched) {
+            startWord = words0.length;
+            tracker.consumedByIdx[rIdx] = startWord;
+            tracker.lastWordByIdx[rIdx] = words0[words0.length - 1] || '';
+            tracker.lastMatchedNum = target.num;
+            tracker.lastMatchedAt = Date.now();
+            anyMatchedInRes = true;
+            opts.onMatch(target);
+            continue;
+          }
+          break;
+        }
+
+        const tailRem = words0.slice(tracker.consumedByIdx[rIdx] || 0);
+        if (!anyMatchedInRes && tailRem.length > 0) {
+          const prevItem = opts.getPrev ? opts.getPrev() : null;
+          const tailStr = tailRem.join(' ');
+          const isPrevRepeat = !!(prevItem && (Date.now() - tracker.lastMatchedAt) < 950 &&
+            (opts.doesMatch(tailStr, prevItem) || tailRem.every(tok => opts.doesMatch(tok, prevItem))));
+          if (res.isFinal) {
+            tracker.consumedByIdx[rIdx] = words0.length;
+            tracker.lastWordByIdx[rIdx] = words0[words0.length - 1] || '';
+            if (!isPrevRepeat && opts.onHeard) {
+              opts.onHeard(tailStr, true);
+            }
+          } else if (!isPrevRepeat && opts.onHeard) {
+            opts.onHeard(tailRem.slice(-3).join(' '), false);
+          }
+        }
+      }
+    }
+
+    function updateRhythmPracticeDomInPlace() {
+      const info = rhythmData[rhythmActiveMode];
+      if (!info || rhythmActiveStage !== 'practice' || rhythmPracticeCompleted) return false;
+      const headEl = document.getElementById('rhythmPracticeHeading');
+      const trailEl = document.getElementById('rhythmPracticeTrail');
+      const stepLblEl = document.getElementById('rhythmPracticeStepLabel');
+      const qPromptEl = document.getElementById('rhythmPracticeQuestionPrompt');
+      const micSubEl = document.getElementById('rhythmPracticeMicStatus');
+      const micTitleEl = document.getElementById('rhythmPracticeMicTitle');
+      const micBtnEl = document.getElementById('rhythmPracticeMicBtn');
+      const choicesEl = document.getElementById('rhythmPracticeChoicesGrid');
+      const fbEl = document.getElementById('rhythmPracticeFeedbackBox');
+      if (!headEl || !trailEl || !choicesEl) return false;
+
+      const currentTarget = info.steps[rhythmPracticeTargetStep - 1];
+      if (!currentTarget) return false;
+      headEl.textContent = `🗣️ ${info.stepSize}'er ${info.stepSize}'er Sırayla Sayalım (${rhythmPracticeTargetStep} / 10)`;
+      if (stepLblEl) {
+        stepLblEl.textContent = `🚀 ${currentTarget.step}. BASAMAK (${currentTarget.step} tane ${info.stepSize} = ${currentTarget.step} × ${info.stepSize})`;
+      }
+      if (qPromptEl) {
+        qPromptEl.textContent = currentTarget.step === 1
+          ? 'İlk sayımız kaçtır? Yüksek sesle söyle veya aşağıdan seç!'
+          : `${info.steps[currentTarget.step - 2].num} sayısından sonra ${info.stepSize} eklersek sıradaki sayı kaç olur?`;
+      }
+      trailEl.innerHTML = info.steps.map(item => {
+        const isCounted = item.step < rhythmPracticeTargetStep;
+        const isCurrent = item.step === rhythmPracticeTargetStep;
+        return `
+          <div style="padding:10px 14px;border-radius:14px;min-width:68px;text-align:center;font-weight:900;border:2px solid ${isCounted ? '#10b981' : (isCurrent ? '#fde047' : '#334155')};background:${isCounted ? 'rgba(16,185,129,0.22)' : (isCurrent ? 'rgba(245,158,11,0.25)' : '#0f172a')};color:${isCounted ? '#6ee7b7' : (isCurrent ? '#fde047' : '#64748b')};">
+            <div style="font-size:10px;margin-bottom:2px;">${item.step}. Adım</div>
+            <div style="font-size:22px;">${isCounted ? item.num : (isCurrent ? '❓' : '🔒')}</div>
+          </div>
+        `;
+      }).join('');
+      if (micTitleEl) {
+        micTitleEl.textContent = rhythmAutoMicEnabled ? '🟢 Mikrofon AÇIK • Sürekli Seni Dinliyor!' : '⚪ Mikrofon Şu An Kapalı';
+        micTitleEl.style.color = rhythmAutoMicEnabled ? '#6ee7b7' : '#fde047';
+      }
+      if (micSubEl) {
+        micSubEl.textContent = rhythmAutoMicEnabled
+          ? (rhythmLastHeardText || 'Hiç beklemeden sıradaki sayıları arka arkaya yüksek sesle söyle!')
+          : 'Yandaki butona 1 kez bas; mikrofon sınav bitene kadar sürekli açık kalır!';
+      }
+      if (micBtnEl) {
+        micBtnEl.textContent = rhythmAutoMicEnabled ? '⏹️ Mikrofonu Kapat' : '🎙️ Mikrofonu Aç (Sürekli Dinle)';
+        micBtnEl.style.background = rhythmAutoMicEnabled ? '#ef4444' : 'linear-gradient(135deg,#10b981,#059669)';
+      }
+      choicesEl.innerHTML = rhythmPracticeChoices.map(numChoice => `
+        <button type="button" class="rhythm-bubble-choice"
+                onpointerdown="this.blur()"
+                onpointerup="this.blur()"
+                ontouchend="this.blur()"
+                onclick="this.blur(); handleChildCountChoice(${numChoice}, this)">
+          ${numChoice}
+        </button>
+      `).join('');
+      if (fbEl) {
+        if (rhythmPracticeWrongFeedback) {
+          fbEl.style.display = 'flex';
+          fbEl.innerHTML = rhythmPracticeWrongFeedback;
+        } else {
+          fbEl.style.display = 'none';
+          fbEl.innerHTML = '';
+        }
+      }
+      return true;
+    }
 
     // Türkçe sayı okunuşlarını ve rakamları hızlıca eşleştiren yardımcı fonksiyon
     function doesTranscriptMatchRhythmItem(rawTranscript, item) {
@@ -6463,6 +6676,18 @@
       const targetTrLower = item.tr.toLowerCase().trim();
       const targetTrCompact = targetTrLower.replace(/\s+/g, '');
       const textCompact = text.replace(/\s+/g, '');
+
+      // Google ASR'ın "on 2" -> "10 2", "yirmi 4" -> "20 4", "otuz 5" -> "30 5" bölmesini birleştir
+      const mergedTensText = text
+        .replace(/\b10\s+([1-9])\b/g, '1$1')
+        .replace(/\b20\s+([1-9])\b/g, '2$1')
+        .replace(/\b30\s+([1-9])\b/g, '3$1')
+        .replace(/\b40\s+([1-9])\b/g, '4$1')
+        .replace(/\bon\s+([1-9])\b/g, '1$1')
+        .replace(/\byirmi\s+([1-9])\b/g, '2$1')
+        .replace(/\botuz\s+([1-9])\b/g, '3$1')
+        .replace(/\bk[ıi]rk\s+([1-9])\b/g, '4$1');
+      if (mergedTensText.split(/\s+/).includes(targetNumStr)) return true;
 
       // 1. Kelime sınırıyla rakam kontrolü (örn. "3", "12", "24")
       const tokens = text.split(/\s+/).filter(Boolean);
@@ -6519,22 +6744,21 @@
     function toggleRhythmAutoMic() {
       recordActivity();
       if (rhythmAutoMicEnabled) {
-        // Kapat
         rhythmAutoMicEnabled = false;
         rhythmLastHeardText = '';
         stopChildVoiceCount();
         renderRhythmicCounting();
       } else {
-        // Çocuk bir defa bastı: Sürekli dinleme modunu aktif et!
         rhythmAutoMicEnabled = true;
         rhythmLastHeardText = '🎙️ Mikrofon açıldı! Şimdi sıradaki sayıyı yüksek sesle söyle...';
         stopAllSpeech();
-        // Eğer 1. basamaktaysa süreyi mikrofonu açtığı andan itibaren başlat
         if (rhythmPracticeTargetStep === 1 && !rhythmPracticeCompleted && rhythmPracticeStepStats.length === 0) {
           rhythmPracticeStartTime = Date.now();
         }
         startChildVoiceCount(true);
-        renderRhythmicCounting();
+        if (!updateRhythmPracticeDomInPlace()) {
+          renderRhythmicCounting();
+        }
       }
     }
 
@@ -6553,8 +6777,7 @@
         rhythmSpeechRecognizer = null;
       }
       rhythmVoiceListening = false;
-      rhythmConsumedResultIdx = -1;
-      rhythmConsumedWordCount = 0;
+      rhythmSpeechTracker = null;
     }
 
     function startChildVoiceCount(isAuto = false) {
@@ -6569,96 +6792,70 @@
       }
 
       if (!SpeechRec) {
+        rhythmAutoMicEnabled = false;
+        rhythmLastHeardText = 'ℹ️ Bu tarayıcıda mikrofon tanıma desteklenmiyor; aşağıdaki baloncuklara dokunarak sayabilirsin.';
         if (!isAuto) {
           speakTurkish(`Yüksek sesle ${currentItem.tr} dedin, harikasın!`, 0.95);
           handleChildCountChoice(currentItem.num, null, true);
+        } else {
+          renderRhythmicCounting();
         }
         return;
       }
 
       if (!isAuto && !rhythmAutoMicEnabled) {
-        // Kullanıcı doğrudan mikrofon butonuna bastıysa sürekli açık moda geçir
         toggleRhythmAutoMic();
         return;
       }
 
       if (rhythmVoiceListening && rhythmSpeechRecognizer) {
-        return; // Zaten aktif dinliyor
+        return;
       }
 
       try {
         stopChildVoiceCount();
         const rec = new SpeechRec();
         rec.lang = 'tr-TR';
-        // HIZLI VE SÜREKLİ ALGILAMA: Sessizlik beklemeden anında yakalaması için interimResults=true ve continuous=true
         rec.continuous = true;
         rec.interimResults = true;
         rec.maxAlternatives = 5;
         rhythmSpeechRecognizer = rec;
         rhythmVoiceListening = true;
-        rhythmConsumedResultIdx = -1;
-        rhythmConsumedWordCount = 0;
-        renderRhythmicCounting();
+        const tracker = {
+          consumedByIdx: {},
+          lastWordByIdx: {},
+          lastMatchedNum: null,
+          lastMatchedAt: 0
+        };
+        rhythmSpeechTracker = tracker;
 
         rec.onresult = (event) => {
           const activeInfo = rhythmData[rhythmActiveMode];
           if (!activeInfo || rhythmPracticeCompleted || rhythmActiveStage !== 'practice') return;
-          const targetItem = activeInfo.steps[rhythmPracticeTargetStep - 1];
-          if (!targetItem) return;
-
-          const latestIdx = event.results.length - 1;
-          const latestResult = event.results[latestIdx];
-          if (!latestResult) return;
-
-          if (latestIdx !== rhythmConsumedResultIdx) {
-            rhythmConsumedResultIdx = latestIdx;
-            rhythmConsumedWordCount = 0;
-          }
-
-          const primaryFull = (latestResult[0].transcript || '').toLowerCase().trim();
-          const primaryWords = primaryFull.split(/\s+/).filter(Boolean);
-          if (primaryWords.length < rhythmConsumedWordCount) {
-            rhythmConsumedWordCount = Math.max(0, primaryWords.length - 1);
-          }
-
-          // Yalnızca henüz işlenmemiş yeni kelimeleri al
-          const newPrimaryWords = primaryWords.slice(rhythmConsumedWordCount);
-          if (newPrimaryWords.length === 0) return;
-
-          let recentCandidates = [newPrimaryWords.slice(-3).join(' ')];
-          for (let i = 1; i < latestResult.length; i++) {
-            const altTr = (latestResult[i].transcript || '').toLowerCase().trim();
-            const altWords = altTr.split(/\s+/).filter(Boolean);
-            recentCandidates.push(altWords.slice(-3).join(' '));
-          }
-          const heardDisplay = recentCandidates[0] || '';
-
-          const nowMs = Date.now();
-          if (rhythmLastVoiceStepMatched === rhythmPracticeTargetStep && (nowMs - rhythmLastVoiceMatchTime) < 300) {
-            return;
-          }
-
-          const matched = recentCandidates.some(cand => doesTranscriptMatchRhythmItem(cand, targetItem));
-          if (matched) {
-            rhythmConsumedWordCount = primaryWords.length;
-            rhythmLastVoiceStepMatched = rhythmPracticeTargetStep;
-            rhythmLastVoiceMatchTime = nowMs;
-            rhythmLastHeardText = `✅ "${targetItem.num} (${targetItem.tr})" duyuldu! Şimdi sıradaki sayıyı söyle!`;
-            handleChildCountChoice(targetItem.num, null, true);
-          } else if (latestResult.isFinal && heardDisplay) {
-            // Az önce kabul edilen önceki basamağın gecikmeli final sonucuysa yoksay
-            const prevItem = rhythmPracticeTargetStep > 1 ? activeInfo.steps[rhythmPracticeTargetStep - 2] : null;
-            if (prevItem && doesTranscriptMatchRhythmItem(heardDisplay, prevItem)) {
-              rhythmConsumedWordCount = primaryWords.length;
-              return;
+          processContinuousCountSpeechResult(event, tracker, {
+            getTarget: () => activeInfo.steps[rhythmPracticeTargetStep - 1] || null,
+            getPrev: () => rhythmPracticeTargetStep > 1 ? activeInfo.steps[rhythmPracticeTargetStep - 2] : null,
+            doesMatch: (phrase, item) => doesTranscriptMatchRhythmItem(phrase, item),
+            onMatch: (matchedItem) => {
+              rhythmLastVoiceStepMatched = rhythmPracticeTargetStep;
+              rhythmLastVoiceMatchTime = Date.now();
+              rhythmLastHeardText = `✅ "${matchedItem.num} (${matchedItem.tr})" duyuldu!`;
+              handleChildCountChoice(matchedItem.num, null, true);
+            },
+            onHeard: (heardText, isFinal) => {
+              const tgt = activeInfo.steps[rhythmPracticeTargetStep - 1];
+              if (!tgt) return;
+              rhythmLastHeardText = isFinal
+                ? `🎙️ "${heardText}" duyuldu. Beklenen: ${tgt.tr} (${tgt.num})`
+                : `🎙️ Dinleniyor: "${heardText}"...`;
+              const subEl = document.getElementById('rhythmPracticeMicStatus');
+              if (subEl) subEl.textContent = rhythmLastHeardText;
             }
-            rhythmConsumedWordCount = primaryWords.length;
-            rhythmLastHeardText = `🎙️ "${heardDisplay}" duyuldu. Sıradaki sayı: ${targetItem.tr} (${targetItem.num})`;
-            renderRhythmicCounting();
-          }
+          });
         };
 
         rec.onerror = (err) => {
+          if (rhythmSpeechRecognizer !== rec) return;
           rhythmVoiceListening = false;
           rhythmSpeechRecognizer = null;
           if (err && (err.error === 'not-allowed' || err.error === 'service-not-allowed')) {
@@ -6666,17 +6863,18 @@
             rhythmLastHeardText = '⚠️ Mikrofon izni verilmedi. Lütfen mikrofon izni verin veya baloncuklara dokunun.';
             renderRhythmicCounting();
           } else if (rhythmAutoMicEnabled && rhythmActiveStage === 'practice' && !rhythmPracticeCompleted && currentMainTab === 'rhythmic') {
-            rhythmAutoMicRestartTimer = setTimeout(() => startChildVoiceCount(true), 120);
+            rhythmAutoMicRestartTimer = setTimeout(() => startChildVoiceCount(true), 35);
           } else {
             renderRhythmicCounting();
           }
         };
 
         rec.onend = () => {
+          if (rhythmSpeechRecognizer !== rec) return;
           rhythmVoiceListening = false;
           rhythmSpeechRecognizer = null;
           if (rhythmAutoMicEnabled && rhythmActiveStage === 'practice' && !rhythmPracticeCompleted && currentMainTab === 'rhythmic') {
-            rhythmAutoMicRestartTimer = setTimeout(() => startChildVoiceCount(true), 100);
+            rhythmAutoMicRestartTimer = setTimeout(() => startChildVoiceCount(true), 30);
           } else {
             renderRhythmicCounting();
           }
@@ -7182,37 +7380,37 @@
                   <span style="background:#10b981;color:#0f172a;font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;">
                     2. AŞAMA • SIRA SENDE! SEN SAYIYORSUN
                   </span>
-                  <h3 style="font-size:20px;color:#fff;margin-top:6px;">🗣️ ${info.stepSize}'er ${info.stepSize}'er Sırayla Sayalım (${rhythmPracticeTargetStep} / 10)</h3>
+                  <h3 id="rhythmPracticeHeading" style="font-size:20px;color:#fff;margin-top:6px;">🗣️ ${info.stepSize}'er ${info.stepSize}'er Sırayla Sayalım (${rhythmPracticeTargetStep} / 10)</h3>
                 </div>
-                <button class="action-btn" style="background:#334155;font-size:12px;" onclick="initRhythmPractice()">🔄 Baştan Başlat</button>
+                <button class="action-btn" style="background:#334155;font-size:12px;" onclick="initRhythmPractice(true)">🔄 Baştan Başlat</button>
               </div>
 
               <!-- Basamak İzleme Yolu -->
-              <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:18px;">
+              <div id="rhythmPracticeTrail" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:18px;">
                 ${trailHtml}
               </div>
 
               <!-- Aktif Soru & Çocuğun Sayma Alanı -->
               <div style="background:#0f172a;border:2px dashed #fde047;border-radius:18px;padding:20px;text-align:center;">
-                <div style="font-size:13px;font-weight:800;color:#fde047;margin-bottom:6px;">
+                <div id="rhythmPracticeStepLabel" style="font-size:13px;font-weight:800;color:#fde047;margin-bottom:6px;">
                   🚀 ${currentTarget.step}. BASAMAK (${currentTarget.step} tane ${info.stepSize} = ${currentTarget.step} × ${info.stepSize})
                 </div>
-                <div style="font-size:20px;font-weight:900;color:#fff;margin-bottom:16px;">
+                <div id="rhythmPracticeQuestionPrompt" style="font-size:20px;font-weight:900;color:#fff;margin-bottom:16px;">
                   ${currentTarget.step === 1
-                    ? `İlk sayımız kaçtır? Yüksek sesle söyle ve aşağıdan seç!`
+                    ? `İlk sayımız kaçtır? Yüksek sesle söyle veya aşağıdan seç!`
                     : `${info.steps[currentTarget.step - 2].num} sayısından sonra ${info.stepSize} eklersek sıradaki sayı kaç olur?`}
                 </div>
 
-                <!-- Sesle Söyleme (İlk Başta Kapalı, 1 Kez Basınca Sürekli Açık) + Baloncuk Seçenekleri -->
+                <!-- Sesle Söyleme (Otomatik Açık, Sürekli Dinler) + Baloncuk Seçenekleri -->
                 <div style="margin-bottom:14px;">
                   <div style="background:linear-gradient(135deg, ${rhythmAutoMicEnabled ? 'rgba(16,185,129,0.24), rgba(5,150,105,0.2)' : 'rgba(30,41,59,0.95), rgba(15,23,42,0.95)'});border:2px solid ${rhythmAutoMicEnabled ? '#10b981' : '#475569'};border-radius:16px;padding:14px 16px;max-width:560px;margin:0 auto 12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
                     <div style="display:flex;align-items:center;gap:12px;text-align:left;flex:1;min-width:220px;">
                       <span style="font-size:32px;">${rhythmAutoMicEnabled ? '🎙️' : '🔇'}</span>
                       <div>
-                        <div style="font-size:14px;font-weight:900;color:${rhythmAutoMicEnabled ? '#6ee7b7' : '#fde047'};">
+                        <div id="rhythmPracticeMicTitle" style="font-size:14px;font-weight:900;color:${rhythmAutoMicEnabled ? '#6ee7b7' : '#fde047'};">
                           ${rhythmAutoMicEnabled ? '🟢 Mikrofon AÇIK • Sürekli Seni Dinliyor!' : '⚪ Mikrofon Şu An Kapalı'}
                         </div>
-                        <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">
+                        <div id="rhythmPracticeMicStatus" style="font-size:12px;color:#cbd5e1;margin-top:2px;">
                           ${rhythmAutoMicEnabled
                             ? (rhythmLastHeardText || 'Hiç beklemeden sıradaki sayıları arka arkaya yüksek sesle söyle!')
                             : 'Yandaki butona 1 kez bas; mikrofon sınav bitene kadar sürekli açık kalır!'}
@@ -7220,7 +7418,7 @@
                       </div>
                     </div>
                     <div>
-                      <button type="button" class="action-btn" style="background:${rhythmAutoMicEnabled ? '#ef4444' : 'linear-gradient(135deg,#10b981,#059669)'};color:#fff;font-size:13px;font-weight:900;padding:11px 18px;border-radius:12px;box-shadow:0 4px 14px rgba(16,185,129,0.3);" onclick="toggleRhythmAutoMic()">
+                      <button id="rhythmPracticeMicBtn" type="button" class="action-btn" style="background:${rhythmAutoMicEnabled ? '#ef4444' : 'linear-gradient(135deg,#10b981,#059669)'};color:#fff;font-size:13px;font-weight:900;padding:11px 18px;border-radius:12px;box-shadow:0 4px 14px rgba(16,185,129,0.3);" onclick="toggleRhythmAutoMic()">
                         ${rhythmAutoMicEnabled ? '⏹️ Mikrofonu Kapat' : '🎙️ Mikrofonu Aç (Sürekli Dinle)'}
                       </button>
                     </div>
@@ -7228,7 +7426,7 @@
                   <div style="font-size:12px;color:#94a3b8;">veya doğru sayı baloncuğuna dokun:</div>
                 </div>
 
-                <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:10px;">
+                <div id="rhythmPracticeChoicesGrid" style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:10px;">
                   ${rhythmPracticeChoices.map(numChoice => `
                     <button type="button" class="rhythm-bubble-choice"
                             onpointerdown="this.blur()"
@@ -7240,11 +7438,9 @@
                   `).join('')}
                 </div>
 
-                ${rhythmPracticeWrongFeedback ? `
-                  <div class="feedback-banner error" style="margin-top:14px;justify-content:center;font-weight:700;">
-                    ${rhythmPracticeWrongFeedback}
-                  </div>
-                ` : ''}
+                <div id="rhythmPracticeFeedbackBox" class="feedback-banner error" style="margin-top:14px;justify-content:center;font-weight:700;display:${rhythmPracticeWrongFeedback ? 'flex' : 'none'};">
+                  ${rhythmPracticeWrongFeedback || ''}
+                </div>
               </div>
             </div>
           `;
@@ -21242,26 +21438,26 @@
        3. Seçmeli Okuma Sınavı (Elle yazma yok, 100 Puan + Yanlışları İnceleme)
     ======================================================== */
     const ENG_NUMBERS_20_DATA = [
-      { num: 1, en: 'one', read: 'Van', tr: 'bir', aliases: ['1', 'one', 'won'] },
-      { num: 2, en: 'two', read: 'Tuu', tr: 'iki', aliases: ['2', 'two', 'to', 'too'] },
-      { num: 3, en: 'three', read: 'Tı-rii', tr: 'üç', aliases: ['3', 'three', 'tree', 'free'] },
-      { num: 4, en: 'four', read: 'For', tr: 'dört', aliases: ['4', 'four', 'for', 'fore'] },
-      { num: 5, en: 'five', read: 'Fayv', tr: 'beş', aliases: ['5', 'five', 'fife'] },
-      { num: 6, en: 'six', read: 'Siks', tr: 'altı', aliases: ['6', 'six', 'sex'] },
-      { num: 7, en: 'seven', read: 'Se-vın', tr: 'yedi', aliases: ['7', 'seven'] },
-      { num: 8, en: 'eight', read: 'Eyt', tr: 'sekiz', aliases: ['8', 'eight', 'ate'] },
-      { num: 9, en: 'nine', read: 'Nayn', tr: 'dokuz', aliases: ['9', 'nine'] },
-      { num: 10, en: 'ten', read: 'Ten', tr: 'on', aliases: ['10', 'ten'] },
-      { num: 11, en: 'eleven', read: 'İ-le-vın', tr: 'on bir', aliases: ['11', 'eleven'] },
-      { num: 12, en: 'twelve', read: 'Tuelv', tr: 'on iki', aliases: ['12', 'twelve'] },
-      { num: 13, en: 'thirteen', read: 'Tör-tiin', tr: 'on üç', aliases: ['13', 'thirteen', '13th'] },
-      { num: 14, en: 'fourteen', read: 'For-tiin', tr: 'on dört', aliases: ['14', 'fourteen'] },
-      { num: 15, en: 'fifteen', read: 'Fif-tiin', tr: 'on beş', aliases: ['15', 'fifteen'] },
-      { num: 16, en: 'sixteen', read: 'Siks-tiin', tr: 'on altı', aliases: ['16', 'sixteen'] },
-      { num: 17, en: 'seventeen', read: 'Se-vın-tiin', tr: 'on yedi', aliases: ['17', 'seventeen'] },
-      { num: 18, en: 'eighteen', read: 'Ey-tiin', tr: 'on sekiz', aliases: ['18', 'eighteen'] },
-      { num: 19, en: 'nineteen', read: 'Nayn-tiin', tr: 'on dokuz', aliases: ['19', 'nineteen'] },
-      { num: 20, en: 'twenty', read: 'Tu-en-ti', tr: 'yirmi', aliases: ['20', 'twenty'] }
+      { num: 1, en: 'one', read: 'Van', tr: 'bir', aliases: ['1', 'one', 'won', 'wan', 'van', 'on'] },
+      { num: 2, en: 'two', read: 'Tuu', tr: 'iki', aliases: ['2', 'two', 'to', 'too', 'tu', 'do'] },
+      { num: 3, en: 'three', read: 'Tı-rii', tr: 'üç', aliases: ['3', 'three', 'tree', 'free', 'tri', 'tiri', 'threee'] },
+      { num: 4, en: 'four', read: 'For', tr: 'dört', aliases: ['4', 'four', 'for', 'fore', 'fo', 'fall'] },
+      { num: 5, en: 'five', read: 'Fayv', tr: 'beş', aliases: ['5', 'five', 'fife', 'faiv', 'fine'] },
+      { num: 6, en: 'six', read: 'Siks', tr: 'altı', aliases: ['6', 'six', 'sex', 'sicks', 'siks', 'sick'] },
+      { num: 7, en: 'seven', read: 'Se-vın', tr: 'yedi', aliases: ['7', 'seven', 'sevin', 'savin', 'heaven'] },
+      { num: 8, en: 'eight', read: 'Eyt', tr: 'sekiz', aliases: ['8', 'eight', 'ate', 'ait', 'eyt', 'hate', 'aid'] },
+      { num: 9, en: 'nine', read: 'Nayn', tr: 'dokuz', aliases: ['9', 'nine', 'nein', 'nayn', 'line', 'mine'] },
+      { num: 10, en: 'ten', read: 'Ten', tr: 'on', aliases: ['10', 'ten', 'then', 'tan', 'den', 'tin'] },
+      { num: 11, en: 'eleven', read: 'İ-le-vın', tr: 'on bir', aliases: ['11', 'eleven', 'levin', '11th'] },
+      { num: 12, en: 'twelve', read: 'Tuelv', tr: 'on iki', aliases: ['12', 'twelve', 'twelf', 'tuelv', '12th'] },
+      { num: 13, en: 'thirteen', read: 'Tör-tiin', tr: 'on üç', aliases: ['13', 'thirteen', '13th', 'thirty', '30', 'therteen'] },
+      { num: 14, en: 'fourteen', read: 'For-tiin', tr: 'on dört', aliases: ['14', 'fourteen', 'forteen', 'forty', '40', '14th'] },
+      { num: 15, en: 'fifteen', read: 'Fif-tiin', tr: 'on beş', aliases: ['15', 'fifteen', 'fifty', '50', '15th'] },
+      { num: 16, en: 'sixteen', read: 'Siks-tiin', tr: 'on altı', aliases: ['16', 'sixteen', 'sixty', '60', '16th'] },
+      { num: 17, en: 'seventeen', read: 'Se-vın-tiin', tr: 'on yedi', aliases: ['17', 'seventeen', 'seventy', '70', '17th'] },
+      { num: 18, en: 'eighteen', read: 'Ey-tiin', tr: 'on sekiz', aliases: ['18', 'eighteen', 'eighty', '80', '18th'] },
+      { num: 19, en: 'nineteen', read: 'Nayn-tiin', tr: 'on dokuz', aliases: ['19', 'nineteen', 'ninety', '90', '19th'] },
+      { num: 20, en: 'twenty', read: 'Tu-en-ti', tr: 'yirmi', aliases: ['20', 'twenty', 'twenny', '20th'] }
     ];
 
     let engNumState = {
@@ -21325,14 +21521,15 @@
       stopEngNumbersVoiceCount();
       const normStage = initialStage === 'read' ? 'write' : (initialStage || 'learn');
       engNumState.stage = normStage;
-      if (engNumState.stage === 'speak') {
-        initEngNumbersSpeakPractice(false);
-      } else if (engNumState.stage === 'write') {
+      if (engNumState.stage === 'write') {
         if (!engNumState.writeQuestions.length || engNumState.writeFinished) {
           startEngNumbersWrittenExam(null);
         }
       }
       switchMainTab('eng_numbers_20');
+      if (engNumState.stage === 'speak') {
+        initEngNumbersSpeakPractice(true);
+      }
     }
 
     function setEngNumStage(stage) {
@@ -21363,7 +21560,7 @@
       stopEngNumbersVoiceCount();
       engNumState.range = rng;
       if (engNumState.stage === 'speak') {
-        initEngNumbersSpeakPractice(false);
+        initEngNumbersSpeakPractice(true);
       } else if (engNumState.stage === 'write' && engNumState.writeMode === 'sequence') {
         initEngNumbersSequenceWrite();
       } else {
@@ -21377,7 +21574,7 @@
       stopEngNumbersVoiceCount();
       engNumState.direction = dir;
       if (engNumState.stage === 'speak') {
-        initEngNumbersSpeakPractice(false);
+        initEngNumbersSpeakPractice(true);
       } else if (engNumState.stage === 'write' && engNumState.writeMode === 'sequence') {
         initEngNumbersSequenceWrite();
       } else {
@@ -21475,11 +21672,14 @@
     }
 
     // 2. AŞAMA: BARTU SESLİ SAYSİN (ÖĞRETMEN TAHTASI MİKROFON MODU)
-    function initEngNumbersSpeakPractice(announce = false) {
+    function initEngNumbersSpeakPractice(autoStartMic = true) {
       stopEngNumbersVoiceCount();
-      engNumState.micEnabled = false;
+      stopAllSpeech();
+      engNumState.micEnabled = !!autoStartMic;
       engNumState.micListening = false;
-      engNumState.micLastHeard = '';
+      engNumState.micLastHeard = autoStartMic
+        ? '🎙️ Mikrofon otomatik açıldı! Şimdi sıradaki sayıyı İngilizce söyle...'
+        : '';
       engNumState.speakTargetIdx = 0;
       engNumState.speakCompleted = false;
       engNumState.speakStartTime = Date.now();
@@ -21491,15 +21691,82 @@
       engNumState.speakStepStats = [];
       generateEngSpeakChoices();
       renderEngNumbers20Workshop();
-      if (announce) {
-        const list = getEngNumSequenceList();
-        speakTurkish(`Şimdi tahtadasın ${getStudentName()}! Mikrofonu aç ve ${list[0].num} ile ${list[list.length - 1].num} arasındaki sayıları İngilizce sesli say!`, 0.95);
+      if (autoStartMic) {
+        startEngNumbersVoiceCount(true);
       }
+    }
+
+    function updateEngSpeakDomInPlace() {
+      if (engNumState.stage !== 'speak' || engNumState.speakCompleted) return false;
+      const list = getEngNumSequenceList();
+      const target = list[engNumState.speakTargetIdx];
+      if (!target) return false;
+      const headEl = document.getElementById('engSpeakHeading');
+      const barEl = document.getElementById('engSpeakProgressBar');
+      const stripEl = document.getElementById('engSpeakTrailStrip');
+      const numEl = document.getElementById('engSpeakTargetNum');
+      const detailEl = document.getElementById('engSpeakTargetDetail');
+      const micBtnEl = document.getElementById('engSpeakMicBtn');
+      const micStatusEl = document.getElementById('engSpeakMicStatus');
+      const wrongEl = document.getElementById('engSpeakWrongBox');
+      const choicesEl = document.getElementById('engSpeakChoicesGrid');
+      if (!headEl || !numEl || !choicesEl) return false;
+
+      const doneCount = engNumState.speakTargetIdx;
+      const pctDone = Math.round((doneCount / list.length) * 100);
+      headEl.textContent = `🎙️ 2. Aşama: Şimdi ${getStudentName()} Sesli Saysın (${doneCount + 1}/${list.length})`;
+      if (barEl) barEl.style.width = `${pctDone}%`;
+      if (stripEl) {
+        stripEl.innerHTML = list.map((it, i) => {
+          const st = i < engNumState.speakTargetIdx ? 'done' : (i === engNumState.speakTargetIdx ? 'cur' : 'wait');
+          return `
+            <span style="padding:3px 8px;border-radius:8px;font-size:11px;font-weight:900;background:${st === 'done' ? '#10b981' : (st === 'cur' ? '#f59e0b' : '#1e293b')};color:${st === 'wait' ? '#64748b' : '#0f172a'};border:1px solid ${st === 'cur' ? '#fde047' : 'transparent'};">
+              ${it.num}${st === 'done' ? ' ✓' : ''}
+            </span>
+          `;
+        }).join('');
+      }
+      numEl.textContent = String(target.num);
+      if (detailEl) {
+        detailEl.innerHTML = engNumState.speakHintMode
+          ? `<div style="font-size:20px;font-weight:900;color:#fff;">${target.en}</div><div style="font-size:13px;font-weight:800;color:#38bdf8;">🗣️ Okunuşu: ${target.read} • (${target.tr})</div>`
+          : `<div style="font-size:18px;font-weight:900;color:#fbbf24;">🙈 ? ? ? (Ezberden Söyle!)</div><div style="font-size:11px;color:#94a3b8;">Türkçesi: ${target.tr}</div>`;
+      }
+      if (micBtnEl) {
+        micBtnEl.textContent = engNumState.micEnabled ? '⏹️ Mikrofonu Kapat (Dinliyor...)' : '🎙️ Mikrofonu Aç & Sesli Say!';
+        micBtnEl.style.background = engNumState.micEnabled ? '#ef4444' : 'linear-gradient(135deg,#10b981,#059669)';
+      }
+      if (micStatusEl) {
+        if (engNumState.micLastHeard) {
+          micStatusEl.style.display = 'block';
+          micStatusEl.textContent = engNumState.micLastHeard;
+        } else {
+          micStatusEl.style.display = 'none';
+          micStatusEl.textContent = '';
+        }
+      }
+      if (wrongEl) {
+        if (engNumState.speakWrongFeedback) {
+          wrongEl.style.display = 'block';
+          wrongEl.textContent = engNumState.speakWrongFeedback;
+        } else {
+          wrongEl.style.display = 'none';
+          wrongEl.textContent = '';
+        }
+      }
+      choicesEl.innerHTML = engNumState.speakChoices.map(ch => `
+        <button class="rhythm-bubble-choice" style="min-height:56px;font-size:18px;padding:12px;" onclick="handleEngSpeakStepChoice(${ch.num}, false)">
+          ${ch.en}
+        </button>
+      `).join('');
+      return true;
     }
 
     function toggleEngNumHintMode() {
       engNumState.speakHintMode = !engNumState.speakHintMode;
-      renderEngNumbers20Workshop();
+      if (!updateEngSpeakDomInPlace()) {
+        renderEngNumbers20Workshop();
+      }
     }
 
     function generateEngSpeakChoices() {
@@ -21530,8 +21797,10 @@
       engNumState.speakCurrentStepHinted = true;
       engNumState.speakMistakes++;
       engNumState.speakWrongFeedback = `💡 İpucu dinlendi: ${target.num} = "${target.en}" (${target.read})`;
-      renderEngNumbers20Workshop();
-      speakText(target.en, 0.78);
+      if (!updateEngSpeakDomInPlace()) {
+        renderEngNumbers20Workshop();
+      }
+      speakText(target.en, 0.84);
     }
 
     function handleEngSpeakStepChoice(chosenNum, fromVoice = false) {
@@ -21571,13 +21840,15 @@
           unlockBadge('eng_numbers_20_master');
           playChimeSound('fanfare');
           renderEngNumbers20Workshop();
-          speakTurkish(`Tebrikler ${getStudentName()}! Tahtada sesli saymayı bitirdin. Puanın 100 üzerinden ${finalScore}!`, 0.94);
+          speakTurkish(`Tebrikler ${getStudentName()}! Tahtada sesli saymayı bitirdin. Puanın 100 üzerinden ${finalScore}!`, 0.96);
         } else {
           engNumState.speakTargetIdx++;
           generateEngSpeakChoices();
-          renderEngNumbers20Workshop();
+          if (!updateEngSpeakDomInPlace()) {
+            renderEngNumbers20Workshop();
+          }
           if (fromVoice || engNumState.micEnabled) {
-            playChimeSound('correct');
+            playChimeSound('voice_tick');
           } else {
             speakText(target.en, 1.0);
           }
@@ -21589,18 +21860,21 @@
         recordParentActivityLog('eng_numbers_20', false, `Sesli Sayma: ${target.num} (${target.en})`, `"${pickedObj ? pickedObj.en : chosenNum}" dedi/seçti`);
         engNumState.speakWrongFeedback = `❌ "${pickedObj ? pickedObj.en : chosenNum}" değil! Sıradaki sayı: ${target.num}`;
         playChimeSound('wrong');
-        renderEngNumbers20Workshop();
+        if (!updateEngSpeakDomInPlace()) {
+          renderEngNumbers20Workshop();
+        }
       }
     }
 
     function doesTranscriptMatchEngNum(rawTranscript, item) {
       if (!rawTranscript || !item) return false;
-      const text = rawTranscript.toLowerCase().replace(/[.,!?'-]/g, ' ').trim();
+      const text = rawTranscript.toLowerCase().replace(/[.,!?'"’-]/g, ' ').trim();
       if (!text) return false;
       const tokens = text.split(/\s+/).filter(Boolean);
-      if (tokens.includes(String(item.num)) || tokens.includes(item.en)) return true;
+      const compact = text.replace(/\s+/g, '');
+      if (tokens.includes(String(item.num)) || tokens.includes(item.en) || compact === item.en) return true;
       for (const al of (item.aliases || [])) {
-        if (tokens.includes(al)) return true;
+        if (tokens.includes(al) || compact === al) return true;
       }
       return false;
     }
@@ -21611,7 +21885,9 @@
         engNumState.micEnabled = false;
         engNumState.micLastHeard = '';
         stopEngNumbersVoiceCount();
-        renderEngNumbers20Workshop();
+        if (!updateEngSpeakDomInPlace()) {
+          renderEngNumbers20Workshop();
+        }
       } else {
         engNumState.micEnabled = true;
         engNumState.micLastHeard = '🎙️ Mikrofon açık! Şimdi İngilizce sayıyı yüksek sesle söyle...';
@@ -21620,7 +21896,9 @@
           engNumState.speakStartTime = Date.now();
         }
         startEngNumbersVoiceCount(true);
-        renderEngNumbers20Workshop();
+        if (!updateEngSpeakDomInPlace()) {
+          renderEngNumbers20Workshop();
+        }
       }
     }
 
@@ -21654,8 +21932,10 @@
       }
       if (!SpeechRec) {
         engNumState.micEnabled = false;
-        engNumState.micLastHeard = 'ℹ️ Tarayıcıda mikrofon tanıma desteklenmiyor; aşağıdaki butonlarla veya "Söyledim / Geç" ile devam edebilirsin.';
-        renderEngNumbers20Workshop();
+        engNumState.micLastHeard = 'ℹ️ Tarayıcıda mikrofon tanıma desteklenmiyor; aşağıdaki butonlarla devam edebilirsin.';
+        if (!updateEngSpeakDomInPlace()) {
+          renderEngNumbers20Workshop();
+        }
         return;
       }
       if (engNumState.micListening && engNumState.micRecognizer) return;
@@ -21668,72 +21948,63 @@
         rec.maxAlternatives = 5;
         engNumState.micRecognizer = rec;
         engNumState.micListening = true;
-        renderEngNumbers20Workshop();
+        const tracker = {
+          consumedByIdx: {},
+          lastWordByIdx: {},
+          lastMatchedNum: null,
+          lastMatchedAt: 0
+        };
 
         rec.onresult = (event) => {
           const activeList = getEngNumSequenceList();
           if (engNumState.speakCompleted || engNumState.stage !== 'speak') return;
-          const activeTarget = activeList[engNumState.speakTargetIdx];
-          if (!activeTarget) return;
-
-          const latestIdx = event.results.length - 1;
-          const latestResult = event.results[latestIdx];
-          if (!latestResult) return;
-
-          if (latestIdx !== engNumState.micConsumedIdx) {
-            engNumState.micConsumedIdx = latestIdx;
-            engNumState.micConsumedWords = 0;
-          }
-          const primaryWords = (latestResult[0].transcript || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
-          if (primaryWords.length < engNumState.micConsumedWords) {
-            engNumState.micConsumedWords = Math.max(0, primaryWords.length - 1);
-          }
-          const newWords = primaryWords.slice(engNumState.micConsumedWords);
-          if (newWords.length === 0) return;
-
-          const cands = [newWords.slice(-3).join(' ')];
-          for (let i = 1; i < latestResult.length; i++) {
-            const altW = (latestResult[i].transcript || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
-            cands.push(altW.slice(-3).join(' '));
-          }
-          const nowMs = Date.now();
-          if (engNumState.micLastStepMatched === engNumState.speakTargetIdx && (nowMs - engNumState.micLastMatchTime) < 300) return;
-
-          if (cands.some(c => doesTranscriptMatchEngNum(c, activeTarget))) {
-            engNumState.micConsumedWords = primaryWords.length;
-            engNumState.micLastStepMatched = engNumState.speakTargetIdx;
-            engNumState.micLastMatchTime = nowMs;
-            engNumState.micLastHeard = `✅ "${activeTarget.en}" (${activeTarget.num}) harika duyuldu!`;
-            handleEngSpeakStepChoice(activeTarget.num, true);
-          } else if (latestResult.isFinal) {
-            const prevItem = engNumState.speakTargetIdx > 0 ? activeList[engNumState.speakTargetIdx - 1] : null;
-            if (prevItem && doesTranscriptMatchEngNum(cands[0], prevItem)) {
-              engNumState.micConsumedWords = primaryWords.length;
-              return;
+          processContinuousCountSpeechResult(event, tracker, {
+            allow12To2Merge: true,
+            getTarget: () => activeList[engNumState.speakTargetIdx] || null,
+            getPrev: () => engNumState.speakTargetIdx > 0 ? activeList[engNumState.speakTargetIdx - 1] : null,
+            doesMatch: (phrase, item) => doesTranscriptMatchEngNum(phrase, item),
+            onMatch: (matchedItem) => {
+              engNumState.micLastStepMatched = engNumState.speakTargetIdx;
+              engNumState.micLastMatchTime = Date.now();
+              engNumState.micLastHeard = `✅ "${matchedItem.en}" (${matchedItem.num}) harika duyuldu!`;
+              handleEngSpeakStepChoice(matchedItem.num, true);
+            },
+            onHeard: (heardText, isFinal) => {
+              const tgt = activeList[engNumState.speakTargetIdx];
+              if (!tgt) return;
+              engNumState.micLastHeard = isFinal
+                ? `🎙️ "${heardText}" duyuldu. Beklenen: ${tgt.num} (${engNumState.speakHintMode ? tgt.en : '?'})`
+                : `🎙️ Dinleniyor: "${heardText}"...`;
+              const statusEl = document.getElementById('engSpeakMicStatus');
+              if (statusEl) {
+                statusEl.style.display = 'block';
+                statusEl.textContent = engNumState.micLastHeard;
+              }
             }
-            engNumState.micConsumedWords = primaryWords.length;
-            engNumState.micLastHeard = `🎙️ "${cands[0]}" duyuldu. Beklenen: ${activeTarget.num} (${engNumState.speakHintMode ? activeTarget.en : '?'})`;
-            renderEngNumbers20Workshop();
-          }
+          });
         };
 
         rec.onerror = (err) => {
+          if (engNumState.micRecognizer !== rec) return;
           engNumState.micListening = false;
           engNumState.micRecognizer = null;
           if (err && (err.error === 'not-allowed' || err.error === 'service-not-allowed')) {
             engNumState.micEnabled = false;
             engNumState.micLastHeard = '⚠️ Mikrofon izni kapalı. Aşağıdaki kartlardan seçebilirsin.';
-            renderEngNumbers20Workshop();
+            if (!updateEngSpeakDomInPlace()) {
+              renderEngNumbers20Workshop();
+            }
           } else if (engNumState.micEnabled && !engNumState.speakCompleted && currentMainTab === 'eng_numbers_20' && engNumState.stage === 'speak') {
-            engNumState.micRestartTimer = setTimeout(() => startEngNumbersVoiceCount(true), 160);
+            engNumState.micRestartTimer = setTimeout(() => startEngNumbersVoiceCount(true), 35);
           }
         };
 
         rec.onend = () => {
+          if (engNumState.micRecognizer !== rec) return;
           engNumState.micListening = false;
           engNumState.micRecognizer = null;
           if (engNumState.micEnabled && !engNumState.speakCompleted && currentMainTab === 'eng_numbers_20' && engNumState.stage === 'speak') {
-            engNumState.micRestartTimer = setTimeout(() => startEngNumbersVoiceCount(true), 120);
+            engNumState.micRestartTimer = setTimeout(() => startEngNumbersVoiceCount(true), 30);
           }
         };
 
@@ -22161,7 +22432,7 @@
               `}
 
               <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
-                <button class="action-btn" style="background:#10b981;color:#0f172a;font-weight:900;padding:11px 16px;" onclick="initEngNumbersSpeakPractice(false)">
+                <button class="action-btn" style="background:#10b981;color:#0f172a;font-weight:900;padding:11px 16px;" onclick="initEngNumbersSpeakPractice(true)">
                   🔁 Tekrar Sesli Say (Daha Hızlı)
                 </button>
                 <button class="action-btn" style="background:#f59e0b;color:#0f172a;font-weight:900;padding:11px 16px;" onclick="setEngNumStage('write')">
@@ -22179,7 +22450,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
                 <div>
                   <span style="background:#38bdf8;color:#0f172a;font-size:10px;font-weight:900;padding:2px 8px;border-radius:6px;">ÖĞRETMEN TAHTASI SÖZLÜ MODU</span>
-                  <h3 style="font-size:18px;color:#fff;font-weight:900;margin:3px 0 0;">🎙️ 2. Aşama: Şimdi ${getStudentName()} Sesli Saysın (${doneCount + 1}/${list.length})</h3>
+                  <h3 id="engSpeakHeading" style="font-size:18px;color:#fff;font-weight:900;margin:3px 0 0;">🎙️ 2. Aşama: Şimdi ${getStudentName()} Sesli Saysın (${doneCount + 1}/${list.length})</h3>
                 </div>
                 <button class="action-btn" style="background:${engNumState.speakHintMode ? '#1e293b' : '#f59e0b'};color:${engNumState.speakHintMode ? '#fde047' : '#0f172a'};border:1.5px solid #fde047;font-size:11px;font-weight:900;padding:7px 12px;" onclick="toggleEngNumHintMode()">
                   ${engNumState.speakHintMode ? '🙈 Ezber Moduna Geç (Yazıyı Gizle)' : '👀 İpucunu Göster'}
@@ -22187,11 +22458,11 @@
               </div>
 
               <div style="width:100%;height:8px;background:#0f172a;border-radius:999px;overflow:hidden;margin-bottom:14px;border:1px solid #334155;">
-                <div style="width:${pctDone}%;height:100%;background:linear-gradient(90deg,#38bdf8,#10b981);transition:width 0.2s;"></div>
+                <div id="engSpeakProgressBar" style="width:${pctDone}%;height:100%;background:linear-gradient(90deg,#38bdf8,#10b981);transition:width 0.2s;"></div>
               </div>
 
               <!-- TAMAMLANAN SAYILAR ŞERİDİ -->
-              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;background:rgba(15,23,42,0.75);padding:10px;border-radius:12px;border:1px solid #334155;">
+              <div id="engSpeakTrailStrip" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;background:rgba(15,23,42,0.75);padding:10px;border-radius:12px;border:1px solid #334155;">
                 ${list.map((it, i) => {
                   const st = i < engNumState.speakTargetIdx ? 'done' : (i === engNumState.speakTargetIdx ? 'cur' : 'wait');
                   return `
@@ -22205,17 +22476,19 @@
               <!-- AKTİF HEDEF KARTI -->
               <div style="background:#0f172a;border:2.5px solid #fde047;border-radius:18px;padding:18px;text-align:center;margin-bottom:14px;">
                 <div style="font-size:12px;font-weight:800;color:#94a3b8;margin-bottom:4px;">Sıradaki Sayıyı Yüksek Sesle İngilizce Söyle:</div>
-                <div style="font-size:64px;font-weight:900;line-height:1;color:#fde047;margin:6px 0;">${target.num}</div>
-                ${engNumState.speakHintMode ? `
-                  <div style="font-size:20px;font-weight:900;color:#fff;">${target.en}</div>
-                  <div style="font-size:13px;font-weight:800;color:#38bdf8;">🗣️ Okunuşu: ${target.read} • (${target.tr})</div>
-                ` : `
-                  <div style="font-size:18px;font-weight:900;color:#fbbf24;">🙈 ? ? ? (Ezberden Söyle!)</div>
-                  <div style="font-size:11px;color:#94a3b8;">Türkçesi: ${target.tr}</div>
-                `}
+                <div id="engSpeakTargetNum" style="font-size:64px;font-weight:900;line-height:1;color:#fde047;margin:6px 0;">${target.num}</div>
+                <div id="engSpeakTargetDetail">
+                  ${engNumState.speakHintMode ? `
+                    <div style="font-size:20px;font-weight:900;color:#fff;">${target.en}</div>
+                    <div style="font-size:13px;font-weight:800;color:#38bdf8;">🗣️ Okunuşu: ${target.read} • (${target.tr})</div>
+                  ` : `
+                    <div style="font-size:18px;font-weight:900;color:#fbbf24;">🙈 ? ? ? (Ezberden Söyle!)</div>
+                    <div style="font-size:11px;color:#94a3b8;">Türkçesi: ${target.tr}</div>
+                  `}
+                </div>
 
                 <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
-                  <button class="action-btn" style="background:${engNumState.micEnabled ? '#ef4444' : 'linear-gradient(135deg,#10b981,#059669)'};color:#fff;font-size:14px;font-weight:900;padding:11px 18px;" onclick="toggleEngNumbersMic()">
+                  <button id="engSpeakMicBtn" class="action-btn" style="background:${engNumState.micEnabled ? '#ef4444' : 'linear-gradient(135deg,#10b981,#059669)'};color:#fff;font-size:14px;font-weight:900;padding:11px 18px;" onclick="toggleEngNumbersMic()">
                     ${engNumState.micEnabled ? '⏹️ Mikrofonu Kapat (Dinliyor...)' : '🎙️ Mikrofonu Aç & Sesli Say!'}
                   </button>
                   <button class="action-btn" style="background:#334155;color:#fde047;font-size:12px;font-weight:900;padding:11px 14px;" onclick="giveEngNumVoiceHint()">
@@ -22223,23 +22496,19 @@
                   </button>
                 </div>
 
-                ${engNumState.micLastHeard ? `
-                  <div style="margin-top:10px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.4);border-radius:10px;padding:7px 10px;font-size:12px;color:#bae6fd;font-weight:800;">
-                    ${engNumState.micLastHeard}
-                  </div>
-                ` : ''}
-                ${engNumState.speakWrongFeedback ? `
-                  <div style="margin-top:8px;background:rgba(239,68,68,0.18);border:1px solid #ef4444;border-radius:10px;padding:7px 10px;font-size:12px;color:#fca5a5;font-weight:900;">
-                    ${engNumState.speakWrongFeedback}
-                  </div>
-                ` : ''}
+                <div id="engSpeakMicStatus" style="display:${engNumState.micLastHeard ? 'block' : 'none'};margin-top:10px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.4);border-radius:10px;padding:7px 10px;font-size:12px;color:#bae6fd;font-weight:800;">
+                  ${engNumState.micLastHeard || ''}
+                </div>
+                <div id="engSpeakWrongBox" style="display:${engNumState.speakWrongFeedback ? 'block' : 'none'};margin-top:8px;background:rgba(239,68,68,0.18);border:1px solid #ef4444;border-radius:10px;padding:7px 10px;font-size:12px;color:#fca5a5;font-weight:900;">
+                  ${engNumState.speakWrongFeedback || ''}
+                </div>
               </div>
 
               <!-- SESLE VEYA DOKUNARAK HIZLI SEÇİM BALONLARI -->
               <div style="font-size:12px;font-weight:800;color:#cbd5e1;margin-bottom:8px;text-align:center;">
                 👇 İstersen söylediğin kelimenin doğru karşılığına da dokunabilirsin:
               </div>
-              <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+              <div id="engSpeakChoicesGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
                 ${engNumState.speakChoices.map(ch => `
                   <button class="rhythm-bubble-choice" style="min-height:56px;font-size:18px;padding:12px;" onclick="handleEngSpeakStepChoice(${ch.num}, false)">
                     ${ch.en}
@@ -27534,7 +27803,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
        PWA, SAFARI & CHROME OTOMATİK GÜNCELLEME SİSTEMİ
        (Ana ekrana eklenen ikonların güncel sürümü otomatik alması için)
     ======================================================== */
-    const CURRENT_APP_VERSION = '4.14.5';
+    const CURRENT_APP_VERSION = '4.14.6';
     (function syncFooterVersionLabel() {
       const btn = document.getElementById('footerRefreshVersionBtn');
       if (btn) btn.textContent = `🔄 Sürümü Yenile (v${CURRENT_APP_VERSION})`;
