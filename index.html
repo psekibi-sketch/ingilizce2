@@ -1152,26 +1152,19 @@
         <button id="headerHomeBtn" onclick="selectHomeSubject('home')" title="Ana Menüye Dön" style="display:none;background:linear-gradient(135deg, #6366f1, #06b6d4);color:#fff;border:none;border-radius:12px;padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(99,102,241,0.35);">
           🏠 Ana Menü
         </button>
-        <div class="logo-icon" onclick="selectHomeSubject('home')" style="cursor:pointer;" title="Ana Menüye Dön">📚</div>
         <div class="title-area" onclick="selectHomeSubject('home')" style="cursor:pointer;">
           <h1 id="headerMainTitle">Lingo Ders Arkadaşım</h1>
-          <p id="subHeaderTitle">2. Sınıf • Türkçe, Matematik &amp; İngilizce Paketi</p>
+          <p id="subHeaderTitle" style="display:none;"></p>
         </div>
       </div>
       <div class="header-widgets">
         <button id="starCoinBadge" onclick="switchMainTab('pet_hub')" title="Yıldız Kumbarası & Lingo Dostum" style="background:rgba(245,158,11,0.18);border:1.5px solid rgba(245,158,11,0.55);color:#fde047;padding:5px 10px;border-radius:12px;font-size:12px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
           <span id="headerPetEmoji">🐱</span> ⭐ <span id="headerStarCount">0</span>
         </button>
-        <div class="timer-badge" id="studyTimerBadge" title="Günlük kullanım süresi (Ekranda açık olduğu sürece devam eder, arka plana geçince durur)">
+        <div class="timer-badge" id="studyTimerBadge" title="Günlük aktif çalışma süresi">
           ⏱️ <span id="studyTimerText">00:00</span>
         </div>
-        <button class="sound-btn" id="installAppHeaderBtn" onclick="triggerPwaInstallPrompt(true)" title="Uygulamayı Ana Ekrana Ekle" style="display:none;font-size:12px;width:auto;padding:0 10px;border-radius:12px;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.4);color:#34d399;font-weight:800;">
-          📲 <span style="font-size:11px;">Ekle</span>
-        </button>
-        <button class="sound-btn" id="updateAppQuickBtn" onclick="manualCheckForUpdates(true)" title="Yeni Sürümü Kontrol Et & Yenile" style="font-size:12px;width:auto;padding:0 10px;border-radius:12px;background:rgba(6,182,212,0.15);border:1px solid rgba(6,182,212,0.3);color:#38bdf8;font-weight:700;">
-          🔄 <span style="font-size:11px;">Yenile</span>
-        </button>
-        <button class="sound-btn" id="aiVoiceHeaderBtn" onclick="openAiVoiceSettingsModal()" title="AI Doğal Ses Motoru Ayarları" style="font-size:12px;width:auto;padding:0 10px;border-radius:12px;background:rgba(139,92,246,0.22);border:1.5px solid rgba(167,139,250,0.55);color:#e9d5ff;font-weight:900;display:inline-flex;align-items:center;gap:4px;">
+        <button class="sound-btn" id="aiVoiceHeaderBtn" onclick="openAiVoiceSettingsModal()" title="Ses Motoru Ayarları" style="font-size:12px;width:auto;padding:0 10px;border-radius:12px;background:rgba(139,92,246,0.22);border:1.5px solid rgba(167,139,250,0.55);color:#e9d5ff;font-weight:900;display:inline-flex;align-items:center;gap:4px;">
           🎙️ <span id="aiVoiceHeaderLabel" style="font-size:11px;">AI Ses</span>
         </button>
         <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()" title="Sesi Aç/Kapat">🔊</button>
@@ -1182,34 +1175,27 @@
   <!-- MAIN CONTENT CONTAINER -->
   <main id="appContent"></main>
 
-
-  <!-- APP FOOTER & GITHUB EXPORT / ROZETLER -->
-  <footer id="appFooter" style="margin-top:auto;padding:24px 16px 16px;text-align:center;border-top:1px solid rgba(255,255,255,0.08);background:rgba(15,23,42,0.7);font-size:12px;color:#94a3b8;">
-    <div style="max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-      <div>
-        📚 <strong>Lingo Ders Arkadaşım</strong> • 2. Sınıf Türkçe, Matematik &amp; İngilizce Paketi
-        <div style="font-size:11px;color:#64748b;margin-top:2px;">Hikaye Kitapları, Problem Çözme, Sesli Anlatım &amp; Sınavlar • MEB Müfredatına Uygun</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <button id="installAppFooterBtn" onclick="triggerPwaInstallPrompt(true)" class="action-btn" style="display:none;background:#10b981;color:#fff;font-size:11px;padding:7px 12px;font-weight:900;" title="Telefonunuza uygulama olarak ekleyin">
-          📲 Ana Ekrana Ekle
-        </button>
-        <button id="footerRefreshVersionBtn" onclick="manualCheckForUpdates(true)" class="action-btn" style="background:#06b6d4;color:#0f172a;font-size:11px;padding:7px 12px;font-weight:900;" title="Önbelleği temizle ve son sürümü yükle">
-          🔄 Sürümü Yenile (v4.14.6)
-        </button>
-        <button onclick="switchMainTab('fun_games')" class="action-btn" style="background:#8b5cf6;color:#fff;font-size:11px;padding:7px 12px;font-weight:900;">
-          🎈 Oyun &amp; Düello
-        </button>
-        <button onclick="switchMainTab('pet_hub')" class="action-btn" style="background:#ec4899;color:#fff;font-size:11px;padding:7px 12px;font-weight:900;">
-          🐾 Dostum &amp; Çark
-        </button>
-        <button onclick="openParentGateModal()" class="action-btn" style="background:#475569;color:#f8fafc;border:1px solid #64748b;font-size:11px;padding:7px 12px;font-weight:900;" title="Ebeveyn Kontrolü ve Günlük Gelişim Raporu">
-          👨‍👩‍👧 Ebeveyn Ekranı
-        </button>
-        <button onclick="openBadgesModal()" class="action-btn" style="background:#f59e0b;color:#0f172a;font-size:11px;padding:7px 12px;font-weight:900;">
-          🏆 Rozet Vitrini (<span id="unlockedBadgesCount">0</span>/<span id="totalBadgesCount">22</span>)
-        </button>
-      </div>
+  <!-- APP FOOTER -->
+  <footer id="appFooter" style="margin-top:auto;padding:14px 16px;text-align:center;border-top:1px solid rgba(255,255,255,0.08);background:rgba(15,23,42,0.7);font-size:12px;color:#94a3b8;">
+    <div style="max-width:920px;margin:0 auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;">
+      <button onclick="switchMainTab('fun_games')" class="action-btn" style="background:#8b5cf6;color:#fff;font-size:11px;padding:7px 12px;font-weight:900;">
+        🎈 Oyun &amp; Düello
+      </button>
+      <button onclick="switchMainTab('pet_hub')" class="action-btn" style="background:#ec4899;color:#fff;font-size:11px;padding:7px 12px;font-weight:900;">
+        🐾 Dostum &amp; Çark
+      </button>
+      <button onclick="openParentGateModal()" class="action-btn" style="background:#475569;color:#f8fafc;border:1px solid #64748b;font-size:11px;padding:7px 12px;font-weight:900;" title="Ebeveyn Kontrolü ve Gelişim Raporu">
+        👨‍👩‍👧 Ebeveyn Ekranı
+      </button>
+      <button onclick="openBadgesModal()" class="action-btn" style="background:#f59e0b;color:#0f172a;font-size:11px;padding:7px 12px;font-weight:900;">
+        🏆 Rozetler (<span id="unlockedBadgesCount">0</span>/<span id="totalBadgesCount">22</span>)
+      </button>
+      <button id="installAppFooterBtn" onclick="triggerPwaInstallPrompt(true)" class="action-btn" style="display:none;background:#10b981;color:#fff;font-size:11px;padding:7px 12px;font-weight:900;">
+        📲 Ana Ekrana Ekle
+      </button>
+      <button id="footerRefreshVersionBtn" onclick="manualCheckForUpdates(true)" class="action-btn" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;font-size:11px;padding:7px 12px;font-weight:800;" title="Güncellemeleri kontrol et">
+        🔄 Sürümü Yenile (v4.15.0)
+      </button>
     </div>
   </footer>
 
@@ -1533,7 +1519,7 @@
       { id: 'math_geometry', subject: 'math', icon: '🔺📦', title: 'Geometrik Şekiller ve Cisimler', subtitle: '2B Şekiller, 3B Cisimler & Testi', color: '#a855f7', openAction: "switchMainTab('math_geometry')" },
       { id: 'math_division', subject: 'math', icon: '➗', title: 'Bölme İşlemi & Testi', subtitle: 'Eşit Paylaştırma & Tahta', color: '#06b6d4', openAction: "switchMainTab('math_division')" },
       { id: 'math_multiplication', subject: 'math', icon: '✖️', title: 'Çarpma İşlemi & Testi', subtitle: 'Tekrarlı Toplama & Tahta', color: '#8b5cf6', openAction: "switchMainTab('math_multiplication')" },
-      { id: 'math_problems', subject: 'math', icon: '🧠', title: 'Hikayeli Problem Atölyesi', subtitle: '10 MEB Maarif Modeli Problemi', color: '#f59e0b', openAction: "switchMainTab('math_problems')" },
+      { id: 'math_problems', subject: 'math', icon: '🧠', title: 'Hikayeli Problem Atölyesi', subtitle: '10 Hikayeli Problem', color: '#f59e0b', openAction: "switchMainTab('math_problems')" },
       { id: 'math_subtraction', subject: 'math', icon: '➖', title: 'Çıkarma İşlemi & Testi', subtitle: 'Onluk Bozmalı/Bozmasız Tahta', color: '#ef4444', openAction: "switchMainTab('math_subtraction')" },
       { id: 'math_addition', subject: 'math', icon: '➕', title: 'Toplama İşlemi & Testi', subtitle: 'Eldeli/Eldesiz İşlem Tahtası', color: '#10b981', openAction: "switchMainTab('math_addition')" },
       { id: 'rhythm_exam', subject: 'math', icon: '🏆', title: 'Ritmik Sayma Sınavı (10 Soru)', subtitle: '2, 3, 4 ve 5\'er Çarpım Sınavı', color: '#f59e0b', openAction: "selectRhythmStepAndOpen(5,'exam');initRhythmExam('all');" },
@@ -1909,6 +1895,377 @@
       `;
     }
 
+    /* ========================================================
+       YENİ ÖZELLİKLER:
+       1) KALDIĞIN YERDEN DEVAM ET (SON DERS TAKİBİ)
+       2) 7 GÜNLÜK ÇALIŞMA SERİSİ
+       3) TÜM DERSLERDE ANINDA KONU ARAMA
+       4) GÜNÜN 5 SORULUK KARMA MİNİ SINAVI
+       5) AKILLI YANLIŞ TEKRARI (HATALARIMI ÇALIŞ)
+    ======================================================== */
+    const LAST_LESSON_STORAGE_KEY = 'lingo_last_studied_v1';
+    const DISMISSED_MISTAKES_KEY = 'lingo_dismissed_mistakes_v1';
+
+    function saveLastStudiedLesson(info) {
+      try {
+        if (!info || !info.tabId) return;
+        localStorage.setItem(LAST_LESSON_STORAGE_KEY, JSON.stringify({
+          tabId: info.tabId,
+          bookId: info.bookId || '',
+          title: info.title || 'Son Çalışılan Ders',
+          icon: info.icon || '📘',
+          ts: Date.now()
+        }));
+      } catch (e) {}
+    }
+
+    function getLastStudiedLesson() {
+      try {
+        const raw = localStorage.getItem(LAST_LESSON_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && parsed.tabId) ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function resumeLastStudiedLesson() {
+      const last = getLastStudiedLesson();
+      if (!last) return;
+      if (last.tabId === 'turkish_reader' && last.bookId && typeof openTurkishBookReader === 'function') {
+        openTurkishBookReader(last.bookId);
+      } else {
+        switchMainTab(last.tabId);
+      }
+    }
+
+    function getWeeklyStreakDays() {
+      const logs = typeof loadAllParentLogs === 'function' ? loadAllParentLogs() : {};
+      const dayNames = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
+      const now = new Date();
+      const jsDay = now.getDay(); // 0=Sun..6=Sat
+      const mondayOffset = jsDay === 0 ? -6 : 1 - jsDay;
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + mondayOffset);
+      const todayKey = getTodayDateKey();
+      const result = [];
+      for (let i = 0; i < 7; i++) {
+        const dt = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        const key = `${y}-${m}-${d}`;
+        const log = logs[key];
+        const active = !!(log && ((log.activeSeconds || 0) >= 20 || (log.totalCorrect || 0) > 0 || (log.milestones || []).length > 0));
+        result.push({ label: dayNames[i], key, active, isToday: key === todayKey });
+      }
+      return result;
+    }
+
+    function filterHomeCatalogSearch(query) {
+      const box = document.getElementById('homeSearchResults');
+      if (!box) return;
+      const q = (query || '').trim().toLocaleLowerCase('tr-TR');
+      if (!q) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      const catalog = getFullLessonCatalog().filter(item => item.subject !== 'other' || item.id === 'ai_creative_studio');
+      const matched = catalog.filter(item => {
+        const hay = `${item.title || ''} ${item.subtitle || ''}`.toLocaleLowerCase('tr-TR');
+        return hay.includes(q);
+      }).slice(0, 8);
+
+      box.style.display = 'block';
+      if (matched.length === 0) {
+        box.innerHTML = `<div style="padding:12px;text-align:center;font-size:12px;color:#94a3b8;">"${q}" ile eşleşen konu veya hikaye bulunamadı.</div>`;
+        return;
+      }
+      const subjLabel = { turkish: 'Türkçe', math: 'Matematik', english: 'İngilizce', games: 'Oyun', other: 'Stüdyo' };
+      box.innerHTML = matched.map(item => `
+        <div onclick="${item.openAction}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.88);border:1px solid ${item.color}55;cursor:pointer;margin-bottom:6px;">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <span style="font-size:22px;">${item.icon}</span>
+            <div style="min-width:0;">
+              <div style="font-size:13px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.title}</div>
+              <div style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${subjLabel[item.subject] || 'Ders'} • ${item.subtitle}</div>
+            </div>
+          </div>
+          <span style="background:${item.color};color:#0f172a;font-size:11px;font-weight:900;padding:4px 10px;border-radius:8px;flex-shrink:0;">Aç ➔</span>
+        </div>
+      `).join('');
+    }
+
+    function getAggregatedRecentMistakes() {
+      const logs = typeof loadAllParentLogs === 'function' ? loadAllParentLogs() : {};
+      let dismissed = [];
+      try {
+        dismissed = JSON.parse(localStorage.getItem(DISMISSED_MISTAKES_KEY) || '[]');
+      } catch (e) { dismissed = []; }
+      const dismissedSet = new Set(Array.isArray(dismissed) ? dismissed : []);
+      const seen = new Set();
+      const out = [];
+      const dateKeys = Object.keys(logs).sort().reverse().slice(0, 7);
+      dateKeys.forEach(dk => {
+        const day = logs[dk];
+        const list = (day && Array.isArray(day.mistakes)) ? day.mistakes : [];
+        list.forEach(m => {
+          const itemTxt = String(m.item || '').trim();
+          const detailTxt = String(m.detail || '').trim();
+          if (!itemTxt) return;
+          const sig = `${itemTxt}||${detailTxt}`;
+          if (dismissedSet.has(sig) || seen.has(sig)) return;
+          seen.add(sig);
+          out.push({
+            sig,
+            date: dk,
+            time: m.time || '',
+            categoryTitle: m.categoryTitle || 'Ders',
+            item: itemTxt,
+            detail: detailTxt
+          });
+        });
+      });
+      return out.slice(0, 15);
+    }
+
+    function openMistakeReviewModal() {
+      recordActivity();
+      const existing = document.getElementById('mistakeReviewModal');
+      if (existing) existing.remove();
+      const mistakes = getAggregatedRecentMistakes();
+      const modal = document.createElement('div');
+      modal.id = 'mistakeReviewModal';
+      modal.className = 'rhythm-choice-modal-overlay';
+      modal.innerHTML = `
+        <div class="card" style="max-width:560px;width:94%;max-height:85vh;overflow-y:auto;padding:22px;border:2px solid #f43f5e;background:#0f172a;text-align:left;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+            <div>
+              <h3 style="font-size:19px;color:#fff;font-weight:900;margin:0;">🎯 Hatalarımı Tekrarla</h3>
+              <p style="font-size:12px;color:#94a3b8;margin:2px 0 0;">Son çalışmalardaki zorlandığın noktaları dinleyip pekiştir.</p>
+            </div>
+            <button onclick="document.getElementById('mistakeReviewModal').remove()" style="background:#334155;color:#fff;border:none;border-radius:10px;padding:6px 12px;font-weight:800;cursor:pointer;">✕</button>
+          </div>
+          ${mistakes.length === 0 ? `
+            <div style="text-align:center;padding:28px 16px;background:rgba(16,185,129,0.12);border:1.5px solid #10b981;border-radius:14px;">
+              <div style="font-size:44px;margin-bottom:8px;">🌟</div>
+              <div style="font-size:16px;font-weight:900;color:#6ee7b7;margin-bottom:4px;">Harikasın! Bekleyen Hata Yok</div>
+              <div style="font-size:12px;color:#cbd5e1;">Son günlerdeki tüm sorularını temizledin. Ders çalışmaya veya Günün Mini Sınavına devam edebilirsin!</div>
+            </div>
+          ` : `
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${mistakes.map((m, idx) => `
+                <div style="background:#1e293b;border:1px solid rgba(244,63,94,0.45);border-radius:14px;padding:12px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                    <span style="font-size:11px;font-weight:800;color:#fda4af;">${m.categoryTitle}</span>
+                    <span style="font-size:10px;color:#94a3b8;">${m.date} ${m.time}</span>
+                  </div>
+                  <div style="font-size:13px;font-weight:800;color:#fff;margin-bottom:4px;">${m.item}</div>
+                  ${m.detail ? `<div style="font-size:12px;color:#fde047;margin-bottom:8px;">💡 ${m.detail}</div>` : ''}
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="action-btn" style="background:#0284c7;color:#fff;font-size:11px;padding:6px 10px;" onclick="speakMistakeReviewItem(${idx})">🔊 Sesli Dinle</button>
+                    <button class="action-btn" style="background:#10b981;color:#052e16;font-size:11px;font-weight:900;padding:6px 10px;" onclick="markMistakeReviewed(${idx})">✅ Öğrendim</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    function speakMistakeReviewItem(idx) {
+      const mistakes = getAggregatedRecentMistakes();
+      const m = mistakes[idx];
+      if (!m) return;
+      const txt = `${m.item}. ${m.detail || ''}`.replace(/<[^>]+>/g, '');
+      speakTurkish(txt);
+    }
+
+    function markMistakeReviewed(idx) {
+      const mistakes = getAggregatedRecentMistakes();
+      const m = mistakes[idx];
+      if (!m) return;
+      try {
+        const prev = JSON.parse(localStorage.getItem(DISMISSED_MISTAKES_KEY) || '[]');
+        const arr = Array.isArray(prev) ? prev : [];
+        if (!arr.includes(m.sig)) arr.push(m.sig);
+        if (arr.length > 200) arr.splice(0, arr.length - 200);
+        localStorage.setItem(DISMISSED_MISTAKES_KEY, JSON.stringify(arr));
+      } catch (e) {}
+      playChimeSound('correct');
+      openMistakeReviewModal();
+      if (currentMainTab === 'menu' && currentHomeSubject === 'home') renderUnitsOverview();
+    }
+
+    let dailyMixedQuizState = { questions: [], index: 0, score: 0, answered: false, wrongList: [] };
+
+    function buildDailyMixedQuizQuestions() {
+      const qs = [];
+      // 1. Matematik: Toplama / Çıkarma
+      const a = 12 + Math.floor(Math.random() * 45);
+      const b = 11 + Math.floor(Math.random() * 35);
+      const sum = a + b;
+      const mOpts = Array.from(new Set([sum, sum + 10, sum - 2, sum + 3])).slice(0, 4);
+      while (mOpts.length < 4) mOpts.push(sum + mOpts.length + 1);
+      qs.push({
+        subj: '🔢 Matematik',
+        q: `${a} + ${b} işleminin sonucu kaçtır?`,
+        speakLang: 'tr',
+        speakText: `${a} artı ${b} kaç eder?`,
+        opts: mOpts.sort(() => Math.random() - 0.5).map(String),
+        ans: String(sum),
+        exp: `${a} + ${b} = ${sum} eder.`
+      });
+
+      // 2. Matematik: Çarpma / Kesir / Saat
+      const multList = [
+        { q: '4 tane 5 (4 × 5) kaç eder?', opts: ['15', '20', '25', '18'], ans: '20', exp: '4 tane 5 sayarsak: 5, 10, 15, 20 eder.' },
+        { q: '1 bütün ekmekte kaç tane yarım ekmek vardır?', opts: ['2 yarım', '3 yarım', '4 yarım', '1 yarım'], ans: '2 yarım', exp: '1 bütün 2 eş yarımdan oluşur.' },
+        { q: 'Saat tam 03:30 iken saat kaçtır?', opts: ['Saat üç', 'Saat üç buçuk', 'Saat dörde çeyrek var', 'Saat dört buçuk'], ans: 'Saat üç buçuk', exp: 'Yelkovan 6 üzerinde yani :30 olduğunda buçuk olur.' },
+        { q: '2 düzine kalem kaç tanedir?', opts: ['20', '22', '24', '12'], ans: '24', exp: '1 düzine 12 tanedir. 12 + 12 = 24 kalem eder.' }
+      ];
+      const pickM2 = multList[Math.floor(Math.random() * multList.length)];
+      qs.push({ subj: '🔢 Matematik', speakLang: 'tr', speakText: pickM2.q, q: pickM2.q, opts: [...pickM2.opts].sort(() => Math.random() - 0.5), ans: pickM2.ans, exp: pickM2.exp });
+
+      // 3. İngilizce: 1-20 Sayılar
+      const engNums = [
+        { n: 12, en: 'Twelve', wrong: ['Eleven', 'Twenty', 'Two'] },
+        { n: 15, en: 'Fifteen', wrong: ['Five', 'Fourteen', 'Fifty'] },
+        { n: 13, en: 'Thirteen', wrong: ['Three', 'Thirty', 'Sixteen'] },
+        { n: 18, en: 'Eighteen', wrong: ['Eight', 'Nineteen', 'Twelve'] },
+        { n: 20, en: 'Twenty', wrong: ['Twelve', 'Ten', 'Two'] }
+      ];
+      const pickEn1 = engNums[Math.floor(Math.random() * engNums.length)];
+      qs.push({
+        subj: '🇬🇧 İngilizce',
+        speakLang: 'en',
+        speakText: pickEn1.en,
+        q: `Dinlediğin veya gördüğün "${pickEn1.en}" İngilizce sayısı hangisidir?`,
+        opts: [pickEn1.en + ' (' + pickEn1.n + ')', ...pickEn1.wrong].sort(() => Math.random() - 0.5),
+        ans: pickEn1.en + ' (' + pickEn1.n + ')',
+        exp: `${pickEn1.en} = ${pickEn1.n} demektir.`
+      });
+
+      // 4. İngilizce: Kelime / Diyalog
+      const engVoc = [
+        { en: 'Strawberry', q: '"Strawberry" meyvesi hangisidir?', opts: ['🍓 Çilek', '🍉 Karpuz', '🍌 Muz', '🍎 Elma'], ans: '🍓 Çilek', exp: 'Strawberry = Çilek demektir.' },
+        { en: 'May I come in?', q: 'Sınıfa girerken izin istemek için hangisi söylenir?', opts: ['May I come in?', 'Good night!', 'I can swim.', 'It is rainy.'], ans: 'May I come in?', exp: 'May I come in? = İçeri girebilir miyim?' },
+        { en: 'Where is the cat? It is under the table.', q: '"The cat is UNDER the table." cümlesinde kedi nerededir?', opts: ['Masanın altında', 'Masanın üstünde', 'Kutunun içinde', 'Bahçede'], ans: 'Masanın altında', exp: 'Under = Altında demektir.' },
+        { en: 'I can ride a bike.', q: '"I can ride a bike." ne demektir?', opts: ['Bisiklet sürebilirim.', 'Yüzebilirim.', 'Resim çizebilirim.', 'Şarkı söyleyebilirim.'], ans: 'Bisiklet sürebilirim.', exp: 'Ride a bike = Bisiklet sürmek.' }
+      ];
+      const pickEn2 = engVoc[Math.floor(Math.random() * engVoc.length)];
+      qs.push({ subj: '🇬🇧 İngilizce', speakLang: 'en', speakText: pickEn2.en, q: pickEn2.q, opts: [...pickEn2.opts].sort(() => Math.random() - 0.5), ans: pickEn2.ans, exp: pickEn2.exp });
+
+      // 5. Türkçe: Kelime & Anlama
+      const trPool = [
+        { q: '"Siyah" kelimesinin zıt (karşıt) anlamlısı hangisidir?', opts: ['Beyaz', 'Karanlık', 'Kırmızı', 'Gece'], ans: 'Beyaz', exp: 'Siyah ve Beyaz zıt anlamlı kelimelerdir.' },
+        { q: '"Cevap" kelimesinin eş anlamlısı hangisidir?', opts: ['Yanıt', 'Soru', 'Kitap', 'Ödev'], ans: 'Yanıt', exp: 'Cevap ve Yanıt aynı anlama gelir.' },
+        { q: 'Hangi cümlenin sonuna soru işareti (?) konmalıdır?', opts: ['Bugün okula gidecek misin', 'Kitabımı masaya koydum', 'Yaşasın tatil başladı', 'Kardeşim uyuyor'], ans: 'Bugün okula gidecek misin', exp: 'Soru bildiren cümlelerin sonuna (?) konur.' },
+        { q: '"Yaşlı" kelimesinin zıt anlamlısı hangisidir?', opts: ['Genç', 'Büyük', 'Yavaş', 'Uzun'], ans: 'Genç', exp: 'Yaşlı kelimesinin karşıtı Gençtir.' }
+      ];
+      const pickTr = trPool[Math.floor(Math.random() * trPool.length)];
+      qs.push({ subj: '📖 Türkçe', speakLang: 'tr', speakText: pickTr.q, q: pickTr.q, opts: [...pickTr.opts].sort(() => Math.random() - 0.5), ans: pickTr.ans, exp: pickTr.exp });
+
+      return qs;
+    }
+
+    function openDailyMixedQuiz() {
+      recordActivity();
+      dailyMixedQuizState = {
+        questions: buildDailyMixedQuizQuestions(),
+        index: 0,
+        score: 0,
+        answered: false,
+        wrongList: []
+      };
+      renderDailyMixedQuizModal();
+    }
+
+    function speakDailyMixedQuestion() {
+      const q = dailyMixedQuizState.questions[dailyMixedQuizState.index];
+      if (!q) return;
+      if (q.speakLang === 'en') speakText(q.speakText);
+      else speakTurkish(q.speakText);
+    }
+
+    function renderDailyMixedQuizModal() {
+      const existing = document.getElementById('dailyMixedQuizModal');
+      if (existing) existing.remove();
+      const st = dailyMixedQuizState;
+      const modal = document.createElement('div');
+      modal.id = 'dailyMixedQuizModal';
+      modal.className = 'rhythm-choice-modal-overlay';
+
+      if (st.index >= st.questions.length) {
+        const finalScore = st.score;
+        if (typeof addStarCoins === 'function') addStarCoins(25, true);
+        recordParentMilestone('math', 'Günün Karma Mini Sınavı', `${finalScore}/100 Puan`);
+        modal.innerHTML = `
+          <div class="card" style="max-width:500px;width:94%;padding:24px;border:2px solid #10b981;background:#0f172a;text-align:center;">
+            <div style="font-size:48px;margin-bottom:6px;">🏆</div>
+            <h3 style="font-size:22px;color:#fde047;font-weight:900;margin:0 0 6px;">Günün Mini Sınavı Tamamlandı!</h3>
+            <div style="font-size:34px;font-weight:900;color:#6ee7b7;margin-bottom:8px;">${finalScore} / 100 Puan</div>
+            <div style="font-size:12px;color:#fde047;font-weight:800;margin-bottom:14px;">+25 ⭐ Yıldız Kumbarana Eklendi!</div>
+            ${st.wrongList.length > 0 ? `
+              <div style="text-align:left;background:#1e293b;border:1px solid #ef4444;border-radius:12px;padding:12px;margin-bottom:14px;">
+                <div style="font-size:12px;font-weight:900;color:#fca5a5;margin-bottom:6px;">Yanlış Yapılanlar:</div>
+                ${st.wrongList.map(w => `<div style="font-size:11px;color:#e2e8f0;margin-bottom:6px;">• <strong>${w.q}</strong><br><span style="color:#6ee7b7;">Doğru: ${w.ans}</span></div>`).join('')}
+              </div>
+            ` : `<div style="font-size:13px;color:#34d399;margin-bottom:14px;">Tüm soruları ilk denemede doğru bildin!</div>`}
+            <div style="display:flex;gap:8px;justify-content:center;">
+              <button class="action-btn" style="background:#0284c7;color:#fff;padding:10px 16px;" onclick="openDailyMixedQuiz()">🔄 Yeni 5 Soru</button>
+              <button class="action-btn" style="background:#334155;color:#fff;padding:10px 16px;" onclick="document.getElementById('dailyMixedQuizModal').remove();renderUnitsOverview();">Kapat</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+        return;
+      }
+
+      const q = st.questions[st.index];
+      modal.innerHTML = `
+        <div class="card" style="max-width:520px;width:94%;padding:22px;border:2px solid #38bdf8;background:#0f172a;text-align:left;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span style="background:rgba(56,189,248,0.2);color:#7dd3fc;font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px;">${q.subj} • Soru ${st.index + 1}/5</span>
+            <button onclick="document.getElementById('dailyMixedQuizModal').remove()" style="background:#334155;color:#fff;border:none;border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:800;">✕</button>
+          </div>
+          <div style="font-size:17px;font-weight:900;color:#fff;line-height:1.4;margin-bottom:10px;">${q.q}</div>
+          <button class="action-btn" style="background:rgba(139,92,246,0.25);border:1px solid #8b5cf6;color:#e9d5ff;font-size:12px;padding:6px 12px;margin-bottom:14px;" onclick="speakDailyMixedQuestion()">🔊 Soruyu Dinle</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            ${q.opts.map(opt => `
+              <button class="option-btn" onclick="answerDailyMixedQuestion(this, \`${opt.replace(/`/g, '')}\`)">${opt}</button>
+            `).join('')}
+          </div>
+          <div id="dailyMixedFeedback"></div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    function answerDailyMixedQuestion(btn, chosen) {
+      if (dailyMixedQuizState.answered) return;
+      const q = dailyMixedQuizState.questions[dailyMixedQuizState.index];
+      dailyMixedQuizState.answered = true;
+      const isOk = chosen === q.ans;
+      const fb = document.getElementById('dailyMixedFeedback');
+      if (isOk) {
+        btn.classList.add('correct');
+        dailyMixedQuizState.score += 20;
+        playChimeSound('correct');
+        recordParentActivityLog(q.subj.includes('İngilizce') ? 'english_quiz' : 'math', true, q.q, `Doğru: ${q.ans}`);
+        if (fb) fb.innerHTML = `<div class="feedback-banner success"><span>✅ Harika! ${q.exp}</span><button class="action-btn" style="background:#10b981;color:#052e16;" onclick="dailyMixedQuizState.index++;dailyMixedQuizState.answered=false;renderDailyMixedQuizModal();">İleri ➔</button></div>`;
+      } else {
+        btn.classList.add('wrong');
+        playChimeSound('wrong');
+        dailyMixedQuizState.wrongList.push(q);
+        recordParentActivityLog(q.subj.includes('İngilizce') ? 'english_quiz' : 'math', false, q.q, `Doğru cevap: ${q.ans} (${q.exp})`);
+        if (fb) fb.innerHTML = `<div class="feedback-banner error"><span>❌ Doğru cevap: <strong>${q.ans}</strong> — ${q.exp}</span><button class="action-btn" style="background:#f59e0b;color:#0f172a;" onclick="dailyMixedQuizState.index++;dailyMixedQuizState.answered=false;renderDailyMixedQuizModal();">İleri ➔</button></div>`;
+      }
+    }
+
     function getTodayDateKey() {
       const now = new Date();
       const y = now.getFullYear();
@@ -2078,7 +2435,7 @@
       return {
         id: 'full_snapshot',
         backupSchema: 'LINGO_BACKUP_V1',
-        appVersion: typeof CURRENT_APP_VERSION !== 'undefined' ? CURRENT_APP_VERSION : '4.14.6',
+        appVersion: typeof CURRENT_APP_VERSION !== 'undefined' ? CURRENT_APP_VERSION : '4.15.0',
         savedAt: nowIso,
         parentLogs: (parentLogs && typeof parentLogs === 'object') ? parentLogs : {},
         lessonRecords: (lessonRecords && typeof lessonRecords === 'object') ? lessonRecords : {},
@@ -4922,156 +5279,177 @@
         headerHomeBtn.style.display = (tabId === 'menu' && currentHomeSubject === 'home') ? 'none' : 'inline-flex';
       }
 
+      const subHeaderEl = document.getElementById('subHeaderTitle');
+      if (subHeaderEl) {
+        subHeaderEl.style.display = (tabId === 'menu' && currentHomeSubject === 'home') ? 'none' : 'block';
+      }
+
       if (tabId === 'menu') {
-        document.getElementById('subHeaderTitle').textContent = '2. Sınıf • Türkçe, Matematik & İngilizce Paketi';
+        if (currentHomeSubject === 'turkish') {
+          subHeaderEl.textContent = '📖 2. Sınıf Türkçe • Hikayeler & Okuma Anlama';
+        } else if (currentHomeSubject === 'math') {
+          subHeaderEl.textContent = '🔢 2. Sınıf Matematik • Tüm Konular & BİLSEM';
+        } else if (currentHomeSubject === 'english') {
+          subHeaderEl.textContent = '🇬🇧 2. Sınıf İngilizce • Üniteler & Sesli Çalışma';
+        } else {
+          subHeaderEl.textContent = '2. Sınıf Öğrenme Merkezi';
+        }
         renderUnitsOverview();
       } else if (tabId === 'ai_creative_studio') {
-        document.getElementById('subHeaderTitle').textContent = '🎨🎬 Açık Kaynak AI Resim & Animasyon Video Stüdyosu';
+        subHeaderEl.textContent = '🎨🎬 AI Resim & Çizgi Film Stüdyosu';
         renderAiCreativeStudio();
       } else if (tabId === 'turkish_stories') {
-        document.getElementById('subHeaderTitle').textContent = '📖 2. Sınıf Türkçe • Okuma & Anlama Hikaye Kitapları';
+        subHeaderEl.textContent = '📖 2. Sınıf Türkçe • Okuma Hikayeleri';
         renderTurkishStoriesHub();
       } else if (tabId === 'turkish_reader') {
-        document.getElementById('subHeaderTitle').textContent = '📖 Türkçe Hikaye Okuma & Anlama Testi';
+        subHeaderEl.textContent = '📖 Türkçe Hikaye Okuma & Anlama Testi';
         renderTurkishReaderScreen();
       } else if (tabId === 'rhythmic') {
-        document.getElementById('subHeaderTitle').textContent = '🔢 2, 3, 4 ve 5\'er Ritmik Sayma • Çarpım Tablosuna Hazırlık';
+        subHeaderEl.textContent = '🔢 2, 3, 4 ve 5\'er Ritmik Sayma';
         openRhythmicCountingModule();
       } else if (tabId === 'unit1') {
-        document.getElementById('subHeaderTitle').textContent = `1. Ünite: Words & Greetings (Sayfa ${currentUnit1Page})`;
+        subHeaderEl.textContent = `1. Ünite: Words & Greetings (Sayfa ${currentUnit1Page})`;
         renderUnit1();
       } else if (tabId === 'unit2') {
-        document.getElementById('subHeaderTitle').textContent = `2. Ünite: Classroom Life (Sayfa ${currentUnit2Page})`;
+        subHeaderEl.textContent = `2. Ünite: Classroom Life (Sayfa ${currentUnit2Page})`;
         renderUnit2();
       } else if (tabId === 'unit3') {
-        document.getElementById('subHeaderTitle').textContent = `3. Ünite: Personal Life (Sayfa ${currentUnit3Page})`;
+        subHeaderEl.textContent = `3. Ünite: Personal Life (Sayfa ${currentUnit3Page})`;
         renderUnit3();
       } else if (tabId === 'unit4') {
-        document.getElementById('subHeaderTitle').textContent = `4. Ünite: Family Life (Sayfa ${currentUnit4Page})`;
+        subHeaderEl.textContent = `4. Ünite: Family Life (Sayfa ${currentUnit4Page})`;
         renderUnit4();
       } else if (tabId === 'unit5') {
-        document.getElementById('subHeaderTitle').textContent = `5. Ünite: Homes & Houses (Sayfa ${currentUnit5Page})`;
+        subHeaderEl.textContent = `5. Ünite: Homes & Houses (Sayfa ${currentUnit5Page})`;
         renderUnit5();
       } else if (tabId === 'unit6') {
-        document.getElementById('subHeaderTitle').textContent = `6. Ünite: Life in the City (Sayfa ${currentUnit6Page})`;
+        subHeaderEl.textContent = `6. Ünite: Life in the City (Sayfa ${currentUnit6Page})`;
         renderUnit6();
       } else if (tabId === 'days_sort') {
-        document.getElementById('subHeaderTitle').textContent = 'Haftanın Günleri Sıralama Ödevi';
+        subHeaderEl.textContent = 'Haftanın Günleri Sıralama';
         renderDaysSort();
       } else if (tabId === 'quiz') {
-        document.getElementById('subHeaderTitle').textContent = '🇬🇧 İngilizce Konu Testleri, Sesli Telaffuz & 20 Sorulu Büyük Sınav';
+        subHeaderEl.textContent = '🇬🇧 İngilizce Konu Testleri & Sınavlar';
         renderQuizHub();
       } else if (tabId === 'flashcards') {
-        document.getElementById('subHeaderTitle').textContent = 'Kelimeler & Flaş Kartlar';
+        subHeaderEl.textContent = 'Kelimeler & Flaş Kartlar';
         renderFlashcards();
       } else if (tabId === 'guide') {
-        document.getElementById('subHeaderTitle').textContent = 'Günler ve Telaffuz Rehberi';
+        subHeaderEl.textContent = 'Günler ve Telaffuz Rehberi';
         renderDaysGuide();
       } else if (tabId === 'speed_math') {
-        document.getElementById('subHeaderTitle').textContent = '⚡ 1 Dakika Hızlı Parmak • Zamana Karşı Ritmik Sayma';
+        subHeaderEl.textContent = '⚡ Hızlı Ritmik Sayma';
         renderSpeedMath();
       } else if (tabId === 'listen_match') {
-        document.getElementById('subHeaderTitle').textContent = '🎧 Dinle & Resmi Yakala • Görsel İngilizce Eşleştirme';
+        subHeaderEl.textContent = '🎧 Dinle & Resmi Yakala';
         renderListenMatch();
       } else if (tabId === 'math_addition') {
-        document.getElementById('subHeaderTitle').textContent = '➕ 2. Sınıf Toplama İşlemi (Eldeli & Eldesiz)';
+        subHeaderEl.textContent = '➕ 2. Sınıf Toplama İşlemi';
         renderMathAddition();
       } else if (tabId === 'math_subtraction') {
-        document.getElementById('subHeaderTitle').textContent = '➖ 2. Sınıf Çıkarma İşlemi (Onluk Bozmalı & Bozmasız)';
+        subHeaderEl.textContent = '➖ 2. Sınıf Çıkarma İşlemi';
         renderMathSubtraction();
       } else if (tabId === 'math_problems') {
-        document.getElementById('subHeaderTitle').textContent = '🧠 2. Sınıf MEB Maarif Modeli Hikayeli Problemler';
+        subHeaderEl.textContent = '🧠 2. Sınıf Hikayeli Problemler';
         renderMathProblems();
       } else if (tabId === 'math_addition_quiz') {
-        document.getElementById('subHeaderTitle').textContent = '➕ 2. Sınıf Toplama Testi (Seviyeli & Dinamik)';
+        subHeaderEl.textContent = '➕ 2. Sınıf Toplama Testi';
         renderMathQuizScreen('addition');
       } else if (tabId === 'math_subtraction_quiz') {
-        document.getElementById('subHeaderTitle').textContent = '➖ 2. Sınıf Çıkarma Testi (Seviyeli & Dinamik)';
+        subHeaderEl.textContent = '➖ 2. Sınıf Çıkarma Testi';
         renderMathQuizScreen('subtraction');
       } else if (tabId === 'math_multiplication') {
-        document.getElementById('subHeaderTitle').textContent = '✖️ 2. Sınıf MEB Maarif Modeli Doğal Sayılarla Çarpma İşlemi';
+        subHeaderEl.textContent = '✖️ 2. Sınıf Çarpma İşlemi';
         renderMathMultiplication();
       } else if (tabId === 'math_multiplication_quiz') {
-        document.getElementById('subHeaderTitle').textContent = '✖️ 2. Sınıf Çarpma İşlemi Testi (Seviyeli & Dinamik)';
+        subHeaderEl.textContent = '✖️ 2. Sınıf Çarpma Testi';
         renderMathQuizScreen('multiplication');
       } else if (tabId === 'math_division') {
-        document.getElementById('subHeaderTitle').textContent = '➗ 2. Sınıf MEB Maarif Modeli Doğal Sayılarla Bölme İşlemi';
+        subHeaderEl.textContent = '➗ 2. Sınıf Bölme İşlemi';
         renderMathDivision();
       } else if (tabId === 'math_division_quiz') {
-        document.getElementById('subHeaderTitle').textContent = '➗ 2. Sınıf Bölme İşlemi Testi (Seviyeli & Dinamik)';
+        subHeaderEl.textContent = '➗ 2. Sınıf Bölme Testi';
         renderMathQuizScreen('division');
       } else if (tabId === 'unit7') {
-        document.getElementById('subHeaderTitle').textContent = '7. Ünite: In My House (Evimiz, Odalar & Eşyalar)';
+        subHeaderEl.textContent = '7. Ünite: In My House';
         renderUnitHouse();
       } else if (tabId === 'unit8') {
-        document.getElementById('subHeaderTitle').textContent = '8. Ünite: In the City (Şehir Mekanları & Taşıtlar)';
+        subHeaderEl.textContent = '8. Ünite: In the City';
         renderUnitCity();
       } else if (tabId === 'math_geometry') {
-        document.getElementById('subHeaderTitle').textContent = '🔺📦 2. Sınıf Geometrik Şekiller ve Geometrik Cisimler (Konu & Ödev Tahtası)';
+        subHeaderEl.textContent = '🔺📦 Geometrik Şekiller ve Cisimler';
         renderMathGeometry();
       } else if (tabId === 'math_geometry_quiz') {
-        document.getElementById('subHeaderTitle').textContent = '📐 2. Sınıf Geometrik Şekiller ve Cisimler Testi (3 Seviyeli & Dinamik)';
+        subHeaderEl.textContent = '📐 Geometri Testi';
         renderMathGeometryQuiz();
       } else if (tabId === 'math_clock') {
-        document.getElementById('subHeaderTitle').textContent = '⏰ 2. Sınıf Saatleri Öğreniyorum (İnteraktif Analog & Dijital Saat)';
+        subHeaderEl.textContent = '⏰ Saatleri Öğreniyorum';
         renderMathClock();
       } else if (tabId === 'math_money') {
-        document.getElementById('subHeaderTitle').textContent = '🪙 2. Sınıf Paralarımız (TL & Kuruş) ve Kırtasiye Market Oyunu';
+        subHeaderEl.textContent = '🪙 Paralarımız & Kırtasiye Marketi';
         renderMathMoney();
       } else if (tabId === 'math_numbers') {
-        document.getElementById('subHeaderTitle').textContent = '🔢 2. Sınıf Doğal Sayılar: Basamak Değeri, Onluğa Yuvarlama, Deste & Düzine';
+        subHeaderEl.textContent = '🔢 Doğal Sayılar & Yuvarlama';
         renderMathNumbersModule();
       } else if (tabId === 'math_fractions') {
-        document.getElementById('subHeaderTitle').textContent = '🍕 2. Sınıf Kesirler: Bütün, Yarım ve Çeyrek (Görsel Modelleme & Test)';
+        subHeaderEl.textContent = '🍕 Kesirler: Bütün, Yarım ve Çeyrek';
         renderMathFractionsModule();
       } else if (tabId === 'math_measurement') {
-        document.getElementById('subHeaderTitle').textContent = '📏⚖️🥛 2. Sınıf Uzunluk (m/cm), Tartma (kg/g) ve Sıvı Ölçme Laboratuvarı';
+        subHeaderEl.textContent = '📏 Uzunluk, Tartma & Sıvı Ölçme';
         renderMathMeasurementModule();
       } else if (tabId === 'math_patterns_symmetry') {
-        document.getElementById('subHeaderTitle').textContent = '🦋🔄 2. Sınıf Geometrik & Sayı Örüntüleri, Simetri ve Uzamsal İlişkiler';
+        subHeaderEl.textContent = '🦋 Örüntüler & Simetri';
         renderMathPatternsSymmetryModule();
       } else if (tabId === 'math_data_graphs') {
-        document.getElementById('subHeaderTitle').textContent = '📊📋 2. Sınıf Veri Toplama: Çetele, Sıklık Tablosu ve Nesne/Şekil Grafiği';
+        subHeaderEl.textContent = '📊 Tablo ve Grafik Okuma';
         renderMathDataGraphsModule();
       } else if (tabId === 'math_bilsem') {
-        document.getElementById('subHeaderTitle').textContent = '🧠 BİLSEM Zeka & Mantık Sınavı (10 Soruluk Dinamik Test)';
+        subHeaderEl.textContent = '🧠 BİLSEM Zeka & Mantık Sınavı';
         openBilsemExamScreen(false);
       } else if (tabId === 'eng_numbers_20') {
-        document.getElementById('subHeaderTitle').textContent = '🔢🇬🇧 1\'den 20\'ye İngilizce Sayma • Sesli Öğretmen Tahtası & Yazılı Sınav';
+        subHeaderEl.textContent = '🔢 1\'den 20\'ye İngilizce Sayma & Okuma';
         renderEngNumbers20Workshop();
       } else if (tabId === 'eng_classroom_exam') {
-        document.getElementById('subHeaderTitle').textContent = '🇬🇧📝 İngilizce 100 Puanlı Dinamik Sınav (10 Soru • Sınıf & Sayılar)';
+        subHeaderEl.textContent = '🇬🇧 İngilizce 100 Puanlı Sınav';
         openEngClassroomExamScreen(false);
       } else if (tabId === 'eng_toys_games') {
-        document.getElementById('subHeaderTitle').textContent = '🧸🪁 9. Ünite: Toys & Games (Oyuncaklar, Oyunlar, Renkler & Kaç Tane?)';
+        subHeaderEl.textContent = '🧸 9. Ünite: Toys & Games';
         renderEngToysGamesModule();
       } else if (tabId === 'eng_animals_pets') {
-        document.getElementById('subHeaderTitle').textContent = '🐾🐶 10. Ünite: My Pet & Animals (Hayvanlar, Konumlar In/On/Under & Yetenekler)';
+        subHeaderEl.textContent = '🐾 10. Ünite: My Pet & Animals';
         renderEngAnimalsPetsModule();
       } else if (tabId === 'eng_fruits_food') {
-        document.getElementById('subHeaderTitle').textContent = '🍓🍎 11. Ünite: Fruits, Food & Drinks (Meyveler, Yiyecekler & I Like / Don\'t Like)';
+        subHeaderEl.textContent = '🍓 11. Ünite: Fruits, Food & Drinks';
         renderEngFruitsFoodModule();
       } else if (tabId === 'eng_actions_weather') {
-        document.getElementById('subHeaderTitle').textContent = '🚴☀️ 12. Ünite: Actions, Abilities & Weather (Yapabildiklerimiz: Can / Can\'t & Hava Durumu)';
+        subHeaderEl.textContent = '🚴 12. Ünite: Actions & Weather';
         renderEngActionsWeatherModule();
       } else if (tabId === 'eng_maarif_dialogues') {
-        document.getElementById('subHeaderTitle').textContent = '🗣️🔤 13. Ünite: Maarif Konuşma Atölyesi, Sayılar (1-20) & Sesli Alfabe (A-Z)';
+        subHeaderEl.textContent = '🗣️ 13. Ünite: Günlük Diyaloglar & Alfabe';
         renderEngMaarifDialoguesModule();
       } else if (tabId === 'pet_hub') {
-        document.getElementById('subHeaderTitle').textContent = '🐾 Lingo Dostum, Yıldız Kumbarası, Günlük Şans Çarkı & Görev Sandığı';
+        subHeaderEl.textContent = '🐾 Lingo Dostum, Yıldız Kumbarası & Şans Çarkı';
         renderPetAndWheelHub();
       } else if (tabId === 'fun_games') {
-        document.getElementById('subHeaderTitle').textContent = '🎈 Eğitsel Oyunlar: Balon Patlatma, 60 Saniye Şampiyonu & 2 Kişilik Düello';
+        subHeaderEl.textContent = '🎈 Eğitsel Oyunlar & 2 Kişilik Düello';
         renderFunGamesHub();
       }
       if (typeof updateHeaderStarUI === 'function') updateHeaderStarUI();
       if (tabId !== 'menu') {
-        const subTitleEl = document.getElementById('subHeaderTitle');
-        if (subTitleEl) recordParentVisitedLesson(subTitleEl.textContent);
+        if (subHeaderEl) recordParentVisitedLesson(subHeaderEl.textContent);
+        const nonLessonTabs = ['pet_hub', 'fun_games', 'turkish_reader', 'turkish_stories'];
+        if (!nonLessonTabs.includes(tabId) && typeof saveLastStudiedLesson === 'function') {
+          const cleanLabel = (subHeaderEl ? subHeaderEl.textContent : tabId).trim();
+          saveLastStudiedLesson({
+            tabId,
+            title: cleanLabel.replace(/^[^\w\p{L}0-9]+/u, '').trim() || cleanLabel,
+            icon: (cleanLabel.match(/^\p{Extended_Pictographic}/u) || ['📘'])[0]
+          });
+        }
       }
     }
 
-    let currentHomeSubject = 'home'; // 'home' (sadece 2 ana başlık portalı), 'math', 'english'
+    let currentHomeSubject = 'home';
 
     function selectHomeSubject(subj) {
       recordActivity();
@@ -5079,6 +5457,13 @@
       if (currentMainTab !== 'menu') {
         switchMainTab('menu');
       } else {
+        const subHeaderEl = document.getElementById('subHeaderTitle');
+        if (subHeaderEl) {
+          subHeaderEl.style.display = subj === 'home' ? 'none' : 'block';
+          if (subj === 'turkish') subHeaderEl.textContent = '📖 2. Sınıf Türkçe • Hikayeler & Okuma Anlama';
+          else if (subj === 'math') subHeaderEl.textContent = '🔢 2. Sınıf Matematik • Tüm Konular & BİLSEM';
+          else if (subj === 'english') subHeaderEl.textContent = '🇬🇧 2. Sınıf İngilizce • Üniteler & Sesli Çalışma';
+        }
         renderUnitsOverview();
       }
       const headerHomeBtn = document.getElementById('headerHomeBtn');
@@ -5093,69 +5478,67 @@
        ⚠️ GENEL KURAL: TÜM MENÜ DİZİLERİNDE EN SON EKLENEN DERS/ÖZELLİK DAİMA EN ÜSTE (INDEX 0) EKLENİR!
     ======================================================== */
     function renderUnitsOverview() {
-      // ⚠️ KURAL: Yeni ana ders eklendiğinde DAİMA bu dizinin EN ÜSTÜNE (0. sıraya) eklenir!
       const homeSubjectPortals = [
         {
           id: 'turkish',
           icon: '📖',
           title: 'TÜRKÇE DERSİ',
-          badge: `EN YENİ • ${typeof turkishBooksBank !== 'undefined' ? turkishBooksBank.length : 16} HİKAYE & AI STÜDYO`,
+          badge: `${typeof turkishBooksBank !== 'undefined' ? turkishBooksBank.length : 16} HİKAYE & AI STÜDYO`,
           badgeBg: '#f59e0b',
           badgeColor: '#0f172a',
           borderColor: '#f59e0b',
           activeBorderColor: '#fde047',
-          bg: 'linear-gradient(135deg, rgba(245,158,11,0.22), rgba(234,88,12,0.18))',
+          bg: 'linear-gradient(135deg, rgba(245,158,11,0.20), rgba(234,88,12,0.14))',
           descColor: '#fef3c7',
           arrowColor: '#fde047',
-          desc: 'Fortnite & One Piece (Bartu) • Sackboy & Astrobot • AI Resim & Çizgi Film Video Stüdyosu • Maarif Sınavı'
+          desc: 'Okuma & Anlama Hikayeleri • Sesli Kitap • AI Resim & Çizgi Film Stüdyosu'
         },
         {
           id: 'math',
           icon: '🔢',
           title: 'MATEMATİK DERSİ',
-          badge: 'TAM 2. SINIF MEB MÜFREDATI (14 KONU)',
+          badge: '14 KONU & BİLSEM',
           badgeBg: '#ec4899',
           badgeColor: '#fff',
           borderColor: '#8b5cf6',
           activeBorderColor: '#ec4899',
-          bg: 'linear-gradient(135deg, rgba(139,92,246,0.22), rgba(236,72,153,0.18))',
+          bg: 'linear-gradient(135deg, rgba(139,92,246,0.20), rgba(236,72,153,0.14))',
           descColor: '#fce7f3',
           arrowColor: '#fde047',
-          desc: 'Tablo & Grafik • Ölçme • Örüntü & Simetri • Kesirler • Doğal Sayılar • Dört İşlem • Geometri, Saat & Para'
+          desc: 'BİLSEM • Dört İşlem • Ritmik Sayma • Kesirler • Ölçme • Saat, Para & Geometri'
         },
         {
           id: 'english',
           icon: '🇬🇧',
           title: 'İNGİLİZCE DERSİ',
-          badge: 'EN YENİ • 1-20 SESLİ & OKUMA',
+          badge: '13 ÜNİTE & SAYILAR',
           badgeBg: '#10b981',
           badgeColor: '#0f172a',
           borderColor: '#2563eb',
           activeBorderColor: '#38bdf8',
-          bg: 'linear-gradient(135deg, rgba(37,99,235,0.22), rgba(6,182,212,0.18))',
+          bg: 'linear-gradient(135deg, rgba(37,99,235,0.20), rgba(6,182,212,0.14))',
           descColor: '#bae6fd',
           arrowColor: '#38bdf8',
-          desc: '1-20 Sesli Sayma & Okuma Sınavı • 100 Puanlı Dinamik İngilizce Sınavı • Maarif Konuşma & Alfabe • Sayfa 9-56'
+          desc: '1-20 Sesli Sayma & Okuma Sınavı • 100 Puanlı Sınav • Ünite Testleri'
         }
       ];
 
-      // ⚠️ KURAL: Yeni Matematik konusu eklendiğinde DAİMA bu dizinin EN ÜSTÜNE (0. sıraya) eklenir!
       const mathTopicCards = [
         {
           id: 'math_bilsem',
           icon: '🧠',
-          badge: 'YENİ • BİLSEM HAZIRLIK',
+          badge: 'BİLSEM HAZIRLIK',
           badgeBg: '#f43f5e',
           badgeColor: '#fff',
           borderColor: '#f43f5e',
-          bg: 'linear-gradient(145deg, rgba(244,63,94,0.20), rgba(15,23,42,0.96))',
+          bg: 'linear-gradient(145deg, rgba(244,63,94,0.18), rgba(15,23,42,0.96))',
           titleColor: '#fecdd3',
           title: 'BİLSEM Zeka & Mantık Sınavı',
-          subtitle: '10 Soruluk Sınav • Her Seferinde Farklı Sorular',
-          desc: 'Matris, 90° döndürme, ayna simetrisi, 3D küp sayma, terazi denklemi, şifre ve yön kodlama soruları! Sınav sonunda 100 üzerinden puan ve yanlış analizi.',
+          subtitle: '10 Soruluk Dinamik Sınav',
+          desc: 'Matris, 90° döndürme, ayna simetrisi, 3D küp sayma, terazi, şifre ve yön kodlama soruları.',
           cardClick: "switchMainTab('math_bilsem')",
           buttons: [
-            { label: '🧠 10 Soruluk Yeni BİLSEM Sınavını Başlat ➔', bg: '#f43f5e', color: '#fff', action: "startBilsemExam();switchMainTab('math_bilsem')", full: true }
+            { label: '🧠 10 Soruluk BİLSEM Sınavını Başlat ➔', bg: '#f43f5e', color: '#fff', action: "startBilsemExam();switchMainTab('math_bilsem')", full: true }
           ]
         },
         {
@@ -5165,145 +5548,145 @@
           badgeBg: '#6366f1',
           badgeColor: '#fff',
           borderColor: '#6366f1',
-          bg: 'linear-gradient(145deg, rgba(99,102,241,0.18), rgba(15,23,42,0.95))',
+          bg: 'linear-gradient(145deg, rgba(99,102,241,0.16), rgba(15,23,42,0.95))',
           titleColor: '#c7d2fe',
           title: 'Tablo ve Grafik Okuma',
-          subtitle: 'Çetele Tablosu • Sıklık Tablosu • Şekil Grafiği',
-          desc: 'Çetele çubukları (beşli grup), Sıklık Tablosu, Nesne ve Şekil Grafiği oluşturma ve grafik yorumlama problemleri!',
+          subtitle: 'Çetele • Sıklık Tablosu • Şekil Grafiği',
+          desc: 'Çetele çubukları, Sıklık Tablosu, Nesne ve Şekil Grafiği oluşturma ve yorumlama.',
           cardClick: "switchMainTab('math_data_graphs')",
           buttons: [
-            { label: '📊 1. Tablo & Grafik', bg: '#6366f1', color: '#fff', action: "mathDataGraphsSubTab='learn';switchMainTab('math_data_graphs')" },
-            { label: '🎯 2. Grafik Testi', bg: '#4338ca', color: '#fff', action: "mathDataGraphsSubTab='quiz';switchMainTab('math_data_graphs')" }
+            { label: '📊 Konu & Grafik', bg: '#6366f1', color: '#fff', action: "mathDataGraphsSubTab='learn';switchMainTab('math_data_graphs')" },
+            { label: '🎯 Grafik Testi', bg: '#4338ca', color: '#fff', action: "mathDataGraphsSubTab='quiz';switchMainTab('math_data_graphs')" }
           ]
         },
         {
           id: 'math_measurement',
           icon: '📏⚖️',
-          badge: 'YENİ • ÖLÇME ÜNİTESİ',
+          badge: 'ÖLÇME ÜNİTESİ',
           badgeBg: '#22c55e',
           badgeColor: '#0f172a',
           borderColor: '#22c55e',
-          bg: 'linear-gradient(145deg, rgba(34,197,94,0.16), rgba(15,23,42,0.95))',
+          bg: 'linear-gradient(145deg, rgba(34,197,94,0.15), rgba(15,23,42,0.95))',
           titleColor: '#bbf7d0',
           title: 'Uzunluk, Tartma & Sıvı Ölçme',
-          subtitle: 'Karış/Metre (m-cm) • Kilogram (kg) • Bardak/Sürahi',
-          desc: 'Karış, adım, kulaç ve Metre/Santimetre (1 m = 100 cm), Kilogram (kg) terazi tartımı ve bardak-sürahi sıvı ölçme deneyleri!',
+          subtitle: 'Metre (m-cm) • Kilogram (kg) • Sıvı',
+          desc: 'Karış, adım, Metre/Santimetre (1 m = 100 cm), Kilogram (kg) ve sıvı ölçme.',
           cardClick: "switchMainTab('math_measurement')",
           buttons: [
-            { label: '📏 1. Ölçme Atölyesi', bg: '#22c55e', color: '#0f172a', action: "mathMeasurementSubTab='learn';switchMainTab('math_measurement')" },
-            { label: '🎯 2. Ölçme Testi', bg: '#15803d', color: '#fff', action: "mathMeasurementSubTab='quiz';switchMainTab('math_measurement')" }
+            { label: '📏 Ölçme Atölyesi', bg: '#22c55e', color: '#0f172a', action: "mathMeasurementSubTab='learn';switchMainTab('math_measurement')" },
+            { label: '🎯 Ölçme Testi', bg: '#15803d', color: '#fff', action: "mathMeasurementSubTab='quiz';switchMainTab('math_measurement')" }
           ]
         },
         {
           id: 'math_patterns_symmetry',
           icon: '🦋',
-          badge: 'YENİ • ÖRÜNTÜ & SİMETRİ',
+          badge: 'ÖRÜNTÜ & SİMETRİ',
           badgeBg: '#14b8a6',
           badgeColor: '#0f172a',
           borderColor: '#14b8a6',
-          bg: 'linear-gradient(145deg, rgba(20,184,166,0.16), rgba(15,23,42,0.95))',
+          bg: 'linear-gradient(145deg, rgba(20,184,166,0.15), rgba(15,23,42,0.95))',
           titleColor: '#99f6e4',
           title: 'Örüntüler, Simetri & Yön',
-          subtitle: 'Simetri Doğrusu • Şekil/Sayı Örüntüsü • Konum',
-          desc: 'Geometrik ve sayı örüntülerinde kuralı bulma, kelebek ve harflerde simetri doğrusu aynası, sağ-sol-arasında uzamsal ilişkiler!',
+          subtitle: 'Simetri Doğrusu • Şekil/Sayı Örüntüsü',
+          desc: 'Geometrik ve sayı örüntülerinde kural bulma, simetri doğrusu ve yön ilişkileri.',
           cardClick: "switchMainTab('math_patterns_symmetry')",
           buttons: [
-            { label: '🦋 1. Konu & Ayna', bg: '#14b8a6', color: '#0f172a', action: "mathPatternsSubTab='learn';switchMainTab('math_patterns_symmetry')" },
-            { label: '🎯 2. Simetri Testi', bg: '#0d9488', color: '#fff', action: "mathPatternsSubTab='quiz';switchMainTab('math_patterns_symmetry')" }
+            { label: '🦋 Konu & Ayna', bg: '#14b8a6', color: '#0f172a', action: "mathPatternsSubTab='learn';switchMainTab('math_patterns_symmetry')" },
+            { label: '🎯 Simetri Testi', bg: '#0d9488', color: '#fff', action: "mathPatternsSubTab='quiz';switchMainTab('math_patterns_symmetry')" }
           ]
         },
         {
           id: 'math_fractions',
           icon: '🍕',
-          badge: 'YENİ • KESİRLER ÖDEVİ',
+          badge: 'KESİRLER',
           badgeBg: '#ec4899',
           badgeColor: '#fff',
           borderColor: '#ec4899',
-          bg: 'linear-gradient(145deg, rgba(236,72,153,0.16), rgba(15,23,42,0.95))',
+          bg: 'linear-gradient(145deg, rgba(236,72,153,0.15), rgba(15,23,42,0.95))',
           titleColor: '#fbcfe8',
           title: 'Kesirler: Bütün, Yarım, Çeyrek',
           subtitle: '1 Bütün = 2 Yarım = 4 Çeyrek',
-          desc: 'Pizza, elma ve simit dilimleme atölyesiyle bütün-yarım-çeyrek dönüşümleri, nesne gruplarının yarısını/çeyreğini bulma ve testi!',
+          desc: 'Dilimleme atölyesiyle bütün-yarım-çeyrek dönüşümleri ve nesne grupları.',
           cardClick: "switchMainTab('math_fractions')",
           buttons: [
-            { label: '🍕 1. Kesir Atölyesi', bg: '#ec4899', color: '#fff', action: "mathFractionsSubTab='learn';switchMainTab('math_fractions')" },
-            { label: '🎯 2. Kesirler Testi', bg: '#be185d', color: '#fff', action: "mathFractionsSubTab='quiz';switchMainTab('math_fractions')" }
+            { label: '🍕 Kesir Atölyesi', bg: '#ec4899', color: '#fff', action: "mathFractionsSubTab='learn';switchMainTab('math_fractions')" },
+            { label: '🎯 Kesirler Testi', bg: '#be185d', color: '#fff', action: "mathFractionsSubTab='quiz';switchMainTab('math_fractions')" }
           ]
         },
         {
           id: 'math_numbers',
           icon: '🔟',
-          badge: 'YENİ • SAYILAR VE İŞLEMLER',
+          badge: 'DOĞAL SAYILAR',
           badgeBg: '#38bdf8',
           badgeColor: '#0f172a',
           borderColor: '#38bdf8',
-          bg: 'linear-gradient(145deg, rgba(56,189,248,0.16), rgba(15,23,42,0.95))',
+          bg: 'linear-gradient(145deg, rgba(56,189,248,0.15), rgba(15,23,42,0.95))',
           titleColor: '#bae6fd',
           title: 'Doğal Sayılar & Yuvarlama',
-          subtitle: 'Basamak Değeri • Deste & Düzine • Tek & Çift',
-          desc: 'Onluk ve birlikler, basamak değeri, en yakın onluğa yuvarlama makinesi, deste (10) - düzine (12), tek/çift sayılar ve sıralama!',
+          subtitle: 'Basamak • Deste & Düzine • Tek & Çift',
+          desc: 'Onluk-birlik, basamak değeri, onluğa yuvarlama, deste (10) ve düzine (12).',
           cardClick: "switchMainTab('math_numbers')",
           buttons: [
-            { label: '📖 1. Konu & Atölye', bg: '#38bdf8', color: '#0f172a', action: "mathNumbersSubTab='learn';switchMainTab('math_numbers')" },
-            { label: '🎯 2. Sayılar Testi', bg: '#0284c7', color: '#fff', action: "mathNumbersSubTab='quiz';switchMainTab('math_numbers')" }
+            { label: '📖 Konu & Atölye', bg: '#38bdf8', color: '#0f172a', action: "mathNumbersSubTab='learn';switchMainTab('math_numbers')" },
+            { label: '🎯 Sayılar Testi', bg: '#0284c7', color: '#fff', action: "mathNumbersSubTab='quiz';switchMainTab('math_numbers')" }
           ]
         },
         {
           id: 'math_money',
           icon: '🪙',
-          badge: 'MATEMATİK • PARALARIMIZ',
+          badge: 'PARALARIMIZ',
           badgeBg: '#f97316',
           badgeColor: '#fff',
           borderColor: '#f97316',
-          bg: 'linear-gradient(145deg, rgba(249,115,22,0.16), rgba(15,23,42,0.95))',
+          bg: 'linear-gradient(145deg, rgba(249,115,22,0.15), rgba(15,23,42,0.95))',
           titleColor: '#fed7aa',
           title: 'Paralarımız (TL & Kuruş)',
-          subtitle: 'Madeni & Kağıt Paralar • Kırtasiye Kasası',
-          desc: 'Türk Lirası ve Kuruş ilişkisi (100 Kr = 1 TL), banknotlarımızı tanıma ve Kırtasiye Marketinde etiket fiyatını ödeme oyunu!',
+          subtitle: 'Madeni & Kağıt Paralar • Market Oyunu',
+          desc: 'Türk Lirası ve Kuruş ilişkisi (100 Kr = 1 TL) ve Kırtasiye Market oyunu.',
           cardClick: "switchMainTab('math_money')",
           buttons: [
-            { label: '🪙 Paralarımız & Kırtasiye Marketi Aç ➔', bg: '#f97316', color: '#fff', full: true, action: "switchMainTab('math_money')" }
+            { label: '🪙 Paralarımız & Marketi Aç ➔', bg: '#f97316', color: '#fff', full: true, action: "switchMainTab('math_money')" }
           ]
         },
         {
           id: 'math_clock',
           icon: '⏰',
-          badge: 'MATEMATİK • ZAMAN ÖLÇME',
+          badge: 'ZAMAN ÖLÇME',
           badgeBg: '#eab308',
           badgeColor: '#0f172a',
           borderColor: '#eab308',
-          bg: 'linear-gradient(145deg, rgba(234,179,8,0.16), rgba(15,23,42,0.95))',
+          bg: 'linear-gradient(145deg, rgba(234,179,8,0.15), rgba(15,23,42,0.95))',
           titleColor: '#fef08a',
           title: 'Saatleri Öğreniyorum',
-          subtitle: 'Tam, Buçuk ve Çeyrek Saatler (Akrep & Yelkovan)',
-          desc: 'Analog ve dijital saat üzerinde akrep ile yelkovanı hareket ettirerek tam, buçuk ve çeyrek saatleri sesli öğren ve ayarla!',
+          subtitle: 'Tam, Buçuk ve Çeyrek Saatler',
+          desc: 'Analog ve dijital saat üzerinde akrep ile yelkovanı hareket ettirerek öğren.',
           cardClick: "switchMainTab('math_clock')",
           buttons: [
-            { label: '⏰ İnteraktif Saat Dersini Aç ➔', bg: '#eab308', color: '#0f172a', full: true, action: "switchMainTab('math_clock')" }
+            { label: '⏰ Saat Dersini Aç ➔', bg: '#eab308', color: '#0f172a', full: true, action: "switchMainTab('math_clock')" }
           ]
         },
         {
           id: 'math_geometry',
           icon: '🔺📦',
-          badge: 'MATEMATİK • GEOMETRİ ÖDEVİ',
+          badge: 'GEOMETRİ',
           badgeBg: '#a855f7',
           badgeColor: '#fff',
           borderColor: '#a855f7',
-          bg: 'linear-gradient(145deg, rgba(168,85,247,0.16), rgba(15,23,42,0.95))',
+          bg: 'linear-gradient(145deg, rgba(168,85,247,0.15), rgba(15,23,42,0.95))',
           titleColor: '#e9d5ff',
           title: 'Geometrik Şekiller ve Cisimler',
           subtitle: 'Kenar, Köşe, Yüz ve Ayrıt Sayıları',
-          desc: 'Üçgen, Kare, Dikdörtgen, Çember, Daire ve Küp, Kare/Dikdörtgen/Üçgen Prizma, Silindir, Koni, Küre konu anlatımı ve testi!',
+          desc: '2B şekiller ve 3B cisimler konu anlatımı, kenar/köşe tablosu ve testi.',
           cardClick: "switchMainTab('math_geometry')",
           buttons: [
-            { label: '📐 1. Konu & Tahta', bg: '#a855f7', color: '#fff', action: "switchMainTab('math_geometry')" },
-            { label: '🎯 2. Geometri Testi', bg: '#db2777', color: '#fff', action: "switchMainTab('math_geometry_quiz')" }
+            { label: '📐 Konu & Tahta', bg: '#a855f7', color: '#fff', action: "switchMainTab('math_geometry')" },
+            { label: '🎯 Geometri Testi', bg: '#db2777', color: '#fff', action: "switchMainTab('math_geometry_quiz')" }
           ]
         },
         {
           id: 'math_division',
           icon: '➗',
-          badge: 'EŞİT PAYLAŞTIRMA & GRUPLAMA',
+          badge: 'EŞİT PAYLAŞTIRMA',
           badgeBg: '#06b6d4',
           badgeColor: '#0f172a',
           borderColor: '#06b6d4',
@@ -5311,18 +5694,18 @@
           titleColor: '#fff',
           title: 'Bölme İşlemi',
           subtitleColor: '#67e8f9',
-          subtitle: 'Bölünen, Bölen, Bölüm, Kalan & Ardışık Çıkarma',
-          desc: 'Nesneleri eşit paylaştırma modellemesi, ardışık çıkarma bağlantısı, adım adım interaktif bölme tahtası ve testi.',
+          subtitle: 'Bölünen, Bölen, Bölüm & Paylaştırma',
+          desc: 'Eşit paylaştırma modellemesi, ardışık çıkarma bağlantısı, bölme tahtası ve testi.',
           cardClick: "switchMainTab('math_division')",
           buttons: [
-            { label: '📖 1. Konu & Tahta', bg: '#06b6d4', color: '#0f172a', action: "switchMainTab('math_division')" },
-            { label: '🎯 2. Bölme Testi', bg: '#f59e0b', color: '#0f172a', action: "startMathQuiz('division')" }
+            { label: '📖 Konu & Tahta', bg: '#06b6d4', color: '#0f172a', action: "switchMainTab('math_division')" },
+            { label: '🎯 Bölme Testi', bg: '#f59e0b', color: '#0f172a', action: "startMathQuiz('division')" }
           ]
         },
         {
           id: 'math_multiplication',
           icon: '✖️',
-          badge: 'TEKRARLI TOPLAMA & KAT',
+          badge: 'TEKRARLI TOPLAMA',
           badgeBg: '#8b5cf6',
           badgeColor: '#fff',
           borderColor: '#8b5cf6',
@@ -5330,18 +5713,18 @@
           titleColor: '#fff',
           title: 'Çarpma İşlemi',
           subtitleColor: '#c4b5fd',
-          subtitle: '1. Çarpan, 2. Çarpan, Çarpım, 1 ve 0 Kuralı',
-          desc: 'Görsel tabaklar ve modellerle tekrarlı toplama mantığı, adım adım interaktif çarpma tahtası ve seviyeli çarpma testi.',
+          subtitle: 'Çarpan, Çarpım, 1 ve 0 Kuralı',
+          desc: 'Görsel modellerle tekrarlı toplama mantığı, çarpma tahtası ve seviyeli testi.',
           cardClick: "switchMainTab('math_multiplication')",
           buttons: [
-            { label: '📖 1. Konu & Tahta', bg: '#8b5cf6', color: '#fff', action: "switchMainTab('math_multiplication')" },
-            { label: '🎯 2. Çarpma Testi', bg: '#f59e0b', color: '#0f172a', action: "startMathQuiz('multiplication')" }
+            { label: '📖 Konu & Tahta', bg: '#8b5cf6', color: '#fff', action: "switchMainTab('math_multiplication')" },
+            { label: '🎯 Çarpma Testi', bg: '#f59e0b', color: '#0f172a', action: "startMathQuiz('multiplication')" }
           ]
         },
         {
           id: 'math_problems',
           icon: '🧠',
-          badge: 'MEB MAARİF MODELİ',
+          badge: 'HİKAYELİ PROBLEMLER',
           badgeBg: '#f59e0b',
           badgeColor: '#0f172a',
           borderColor: '#f59e0b',
@@ -5349,7 +5732,7 @@
           titleColor: '#fde047',
           title: 'Hikayeli Problem Atölyesi',
           subtitle: 'Günlük Hayat Problemleri & Sesli Okuma',
-          desc: '"Problemi Anlayalım - Hangi İşlem? - Çözüm" adımlarıyla 2. sınıf düzeyinde 10 hikayeli problem ve sesli dinleme.',
+          desc: 'Adım adım problem anlama, işlem seçme ve sesli dinleme ile 10 problem.',
           cardClick: "switchMainTab('math_problems')",
           buttons: [
             { label: 'Problemleri Çöz ➔', bg: '#f59e0b', color: '#0f172a', full: true, action: "switchMainTab('math_problems')" }
@@ -5367,13 +5750,12 @@
           title: 'Çıkarma İşlemi',
           subtitleColor: '#fca5a5',
           subtitle: 'Eksilen, Çıkan, Fark & Onluk Bozma',
-          desc: 'Küçük sayıdan büyük sayı çıkmadığında komşudan onluk alma animasyonu, terimler ve hemen dersin altındaki çıkarma tahtası.',
+          desc: 'Komşudan onluk alma animasyonu, çıkarma tahtası ve 3 seviyeli test.',
           cardClick: "switchMainTab('math_subtraction')",
           buttons: [
-            { label: '📖 1. Konu Anlatımı', bg: '#ef4444', color: '#fff', action: "switchMainTab('math_subtraction');window.scrollTo({top:0,behavior:'smooth'})" },
-            { label: '✏️ 2. İnteraktif Tahta', bg: '#06b6d4', color: '#0f172a', action: "switchMainTab('math_subtraction');setTimeout(()=>scrollToInteractiveBoard('interactiveSubtractionSection'),150)" }
-          ],
-          extraButton: { label: '🎯 3. Çıkarma Testi (10 Soru) ➔', bg: 'linear-gradient(135deg, #ef4444, #dc2626)', color: '#fff', action: "startMathQuiz('subtraction')" }
+            { label: '📖 Konu & Tahta', bg: '#ef4444', color: '#fff', action: "switchMainTab('math_subtraction');window.scrollTo({top:0,behavior:'smooth'})" },
+            { label: '🎯 Çıkarma Testi', bg: '#f59e0b', color: '#0f172a', action: "startMathQuiz('subtraction')" }
+          ]
         },
         {
           id: 'math_addition',
@@ -5387,17 +5769,15 @@
           title: 'Toplama İşlemi',
           subtitleColor: '#6ee7b7',
           subtitle: '10 Birlik = 1 Onluk! Basamak Tahtası',
-          desc: 'Onluk taban bloklarıyla modelleme, adım adım eldeli toplama ve hemen dersin altındaki interaktif işlem tahtası.',
+          desc: 'Onluk taban blokları, eldeli toplama tahtası ve 3 seviyeli test.',
           cardClick: "switchMainTab('math_addition')",
           buttons: [
-            { label: '📖 1. Konu Anlatımı', bg: '#10b981', color: '#fff', action: "switchMainTab('math_addition');window.scrollTo({top:0,behavior:'smooth'})" },
-            { label: '✏️ 2. İnteraktif Tahta', bg: '#06b6d4', color: '#0f172a', action: "switchMainTab('math_addition');setTimeout(()=>scrollToInteractiveBoard('interactiveAdditionSection'),150)" }
-          ],
-          extraButton: { label: '🎯 3. Toplama Testi (10 Soru) ➔', bg: 'linear-gradient(135deg, #10b981, #059669)', color: '#fff', action: "startMathQuiz('addition')" }
+            { label: '📖 Konu & Tahta', bg: '#10b981', color: '#fff', action: "switchMainTab('math_addition');window.scrollTo({top:0,behavior:'smooth'})" },
+            { label: '🎯 Toplama Testi', bg: '#f59e0b', color: '#0f172a', action: "startMathQuiz('addition')" }
+          ]
         }
       ];
 
-      // ⚠️ KURAL: Yeni ritmik sayma modu eklendiğinde EN ÜSTE (0. sıraya) eklenir!
       const mathModules = [
         { mode: 5, icon: '⭐', title: "5'er Ritmik Sayma", range: "5'ten 50'ye Kadar", mult: "5 × 1 = 5 ... 10 × 5 = 50", color: "#f59e0b", badge: "5'er Sayma" },
         { mode: 2, icon: '🎈', title: "2'şer Ritmik Sayma", range: "2'den 20'ye Kadar", mult: "2 × 1 = 2 ... 10 × 2 = 20", color: "#38bdf8", badge: "2'şer Sayma" },
@@ -5405,129 +5785,126 @@
         { mode: 3, icon: '🍓', title: "3'er Ritmik Sayma", range: "3'ten 30'a Kadar", mult: "3 × 1 = 3 ... 10 × 3 = 30", color: "#ec4899", badge: "3'er Sayma" }
       ];
 
-      // ⚠️ KURAL: Yeni İngilizce ek ünitesi/özelliği eklendiğinde DAİMA bu dizinin EN ÜSTÜNE (0. sıraya) eklenir!
       const englishExtraUnitsMenu = [
         {
           id: 'eng_numbers_20',
-          icon: '🔢🇬🇧',
-          badge: 'EN YENİ • ÖĞRETMEN TAHTASI 1-20 EZBER',
+          icon: '🔢',
+          badge: '1-20 SAYMA & OKUMA',
           badgeBg: '#10b981',
           badgeColor: '#0f172a',
           borderColor: '#10b981',
-          bg: 'linear-gradient(145deg, rgba(16,185,129,0.24), rgba(15,23,42,0.96))',
+          bg: 'linear-gradient(145deg, rgba(16,185,129,0.20), rgba(15,23,42,0.96))',
           titleColor: '#6ee7b7',
           title: '1\'den 20\'ye İngilizce Sayma (Sesli & Okuma)',
-          desc: 'Öğretmen tahtası için özel: <strong>1) Sistem sesli saysın</strong>, <strong>2) Bartu mikrofonla sesli saysın</strong>, <strong>3) Seçmeli okuma sınavı (elle yazma yok!)</strong> + 100 puan &amp; yanlışları incele!',
+          desc: '<strong>1) Sistem Saysın</strong>, <strong>2) Bartu Mikrofonla Saysın</strong>, <strong>3) Seçmeli Okuma Sınavı</strong> + 100 puan &amp; yanlış analizi.',
           cardClick: "openEngNumbers20Workshop('learn')",
           buttonsRow: [
-            { label: '🔊 1. Sistem Saysın', bg: '#0284c7', color: '#fff', action: "openEngNumbers20Workshop('learn')" },
-            { label: '🎙️ 2. Bartu Saysın', bg: '#10b981', color: '#0f172a', action: "openEngNumbers20Workshop('speak')" },
-            { label: '📖 3. Okuma Sınavı', bg: '#f59e0b', color: '#0f172a', action: "openEngNumbers20Workshop('write')" }
+            { label: '🔊 1. Dinle', bg: '#0284c7', color: '#fff', action: "openEngNumbers20Workshop('learn')" },
+            { label: '🎙️ 2. Sen Say', bg: '#10b981', color: '#0f172a', action: "openEngNumbers20Workshop('speak')" },
+            { label: '📖 3. Sınav', bg: '#f59e0b', color: '#0f172a', action: "openEngNumbers20Workshop('write')" }
           ]
         },
         {
           id: 'eng_classroom_exam',
-          icon: '🇬🇧📝',
-          badge: '100 PUANLIK DİNAMİK İNGİLİZCE SINAVI',
+          icon: '📝',
+          badge: '100 PUANLIK SINAV',
           badgeBg: '#0ea5e9',
           badgeColor: '#0f172a',
           borderColor: '#0ea5e9',
-          bg: 'linear-gradient(145deg, rgba(14,165,233,0.22), rgba(15,23,42,0.96))',
+          bg: 'linear-gradient(145deg, rgba(14,165,233,0.20), rgba(15,23,42,0.96))',
           titleColor: '#7dd3fc',
-          title: 'İngilizce 100 Puanlı Sınav (Her Seferinde Yeni)',
-          desc: 'Sınıf eşyaları, <strong>1-20 sayılar (Look &amp; Circle)</strong>, <strong>This is / These are</strong>, yazım ve dinleme soruları. Her girişte farklı 10 soru (10×10 = 100 Puan), tablet kalemi ve finalde yanlışları gösterir!',
+          title: 'İngilizce 100 Puanlı Sınav (Karışık)',
+          desc: 'Sınıf eşyaları, <strong>1-20 sayılar</strong>, <strong>This is / These are</strong> ve dinleme soruları. Her girişte yeni 10 soru.',
           cardClick: "switchMainTab('eng_classroom_exam')",
-          singleBtn: { label: '📝 10 Soruluk Yeni İngilizce Sınavını Başlat ➔', bg: '#0ea5e9', color: '#0f172a', action: "startEngClassroomExam(false);switchMainTab('eng_classroom_exam')" }
+          singleBtn: { label: '📝 10 Soruluk Sınavı Başlat ➔', bg: '#0ea5e9', color: '#0f172a', action: "startEngClassroomExam(false);switchMainTab('eng_classroom_exam')" }
         },
         {
           id: 'eng_maarif_dialogues',
-          icon: '🗣️🔤',
-          badge: '13. ÜNİTE • EN SON EKLENEN • MAARİF KONUŞMA',
+          icon: '🗣️',
+          badge: '13. ÜNİTE • KONUŞMA & ALFABE',
           badgeBg: '#8b5cf6',
           badgeColor: '#fff',
           borderColor: '#8b5cf6',
-          bg: 'linear-gradient(135deg, rgba(139,92,246,0.18), rgba(30,41,59,0.95))',
+          bg: 'linear-gradient(135deg, rgba(139,92,246,0.16), rgba(30,41,59,0.95))',
           titleColor: '#c4b5fd',
           title: 'Günlük Diyaloglar, Sayılar (1-20) & A-Z Alfabe',
-          desc: 'Nezaket ifadeleri (<strong>May I...? / Here you are / Thank you</strong>), Kendini Tanıtma, <strong>11-20 Sayılar</strong> ve <strong>A-Z Sesli Alfabe & Phonics</strong>.',
-          lessonBtn: { label: '📖 1. Diyalog & Alfabe Sahnesi', bg: '#7c3aed' },
-          quizBtn: { label: '🎯 2. Ünite Testi (10 Soru)', bg: '#6d28d9' }
+          desc: 'Nezaket ifadeleri (<strong>May I...? / Here you are / Thank you</strong>), Kendini Tanıtma ve <strong>A-Z Sesli Alfabe</strong>.',
+          lessonBtn: { label: '📖 Diyalog & Alfabe', bg: '#7c3aed' },
+          quizBtn: { label: '🎯 Test (10 Soru)', bg: '#6d28d9' }
         },
         {
           id: 'eng_actions_weather',
-          icon: '🚴☀️',
+          icon: '🚴',
           badge: '12. ÜNİTE • CAN / CAN\'T & WEATHER',
           badgeBg: '#06b6d4',
           badgeColor: '#0f172a',
           borderColor: '#06b6d4',
-          bg: 'linear-gradient(135deg, rgba(6,182,212,0.16), rgba(30,41,59,0.95))',
+          bg: 'linear-gradient(135deg, rgba(6,182,212,0.15), rgba(30,41,59,0.95))',
           titleColor: '#67e8f9',
           title: 'Hareketler, Yapabildiklerimiz & Hava Durumu',
-          desc: 'Dance, sing, swim, ride a bike, play football • <strong>I can / I can\'t / Can you...?</strong> • <strong>Sunny, rainy, snowy, hot, cold</strong>.',
-          lessonBtn: { label: '📖 1. Konu & Yetenek Stüdyosu', bg: '#0891b2' },
-          quizBtn: { label: '🎯 2. Ünite Testi (10 Soru)', bg: '#0e7490' }
+          desc: 'Dance, sing, swim, ride a bike • <strong>I can / Can you...?</strong> • <strong>Sunny, rainy, snowy</strong>.',
+          lessonBtn: { label: '📖 Konu & Atölye', bg: '#0891b2' },
+          quizBtn: { label: '🎯 Test (10 Soru)', bg: '#0e7490' }
         },
         {
           id: 'eng_fruits_food',
-          icon: '🍓🍎',
+          icon: '🍓',
           badge: '11. ÜNİTE • FRUITS & LIKES',
           badgeBg: '#ec4899',
           badgeColor: '#fff',
           borderColor: '#ec4899',
-          bg: 'linear-gradient(135deg, rgba(236,72,153,0.16), rgba(30,41,59,0.95))',
+          bg: 'linear-gradient(135deg, rgba(236,72,153,0.15), rgba(30,41,59,0.95))',
           titleColor: '#f9a8d4',
           title: 'Meyveler, İçecekler & I Like / Don\'t Like',
-          desc: 'Apple, banana, strawberry, cherry, watermelon, milk, cake • <strong>I like... Yummy! 😋 / I don\'t like... Yuck! 😝 / Do you like...?</strong>',
-          lessonBtn: { label: '📖 1. Konu & Meyve Tabağı', bg: '#db2777' },
-          quizBtn: { label: '🎯 2. Ünite Testi (10 Soru)', bg: '#be185d' }
+          desc: 'Apple, banana, strawberry, milk, cake • <strong>I like... Yummy! / I don\'t like...</strong>.',
+          lessonBtn: { label: '📖 Konu & Tabak', bg: '#db2777' },
+          quizBtn: { label: '🎯 Test (10 Soru)', bg: '#be185d' }
         },
         {
           id: 'eng_animals_pets',
-          icon: '🐾🐶',
+          icon: '🐾',
           badge: '10. ÜNİTE • ANIMALS & PETS',
           badgeBg: '#10b981',
           badgeColor: '#0f172a',
           borderColor: '#10b981',
-          bg: 'linear-gradient(135deg, rgba(16,185,129,0.16), rgba(30,41,59,0.95))',
+          bg: 'linear-gradient(135deg, rgba(16,185,129,0.15), rgba(30,41,59,0.95))',
           titleColor: '#6ee7b7',
           title: 'Evcil Hayvanlar, Doğa & In / On / Under',
-          desc: 'Cat, dog, bird, fish, rabbit, turtle, frog, lion, monkey • <strong>Where is the cat? (in / on / under)</strong> • <strong>It can fly / swim / jump!</strong>',
-          lessonBtn: { label: '📖 1. Konu & Konum Sahnesi', bg: '#059669' },
-          quizBtn: { label: '🎯 2. Ünite Testi (10 Soru)', bg: '#047857' }
+          desc: 'Cat, dog, bird, fish, rabbit, turtle • <strong>Where is the cat? (in / on / under)</strong>.',
+          lessonBtn: { label: '📖 Konu & Sahne', bg: '#059669' },
+          quizBtn: { label: '🎯 Test (10 Soru)', bg: '#047857' }
         },
         {
           id: 'eng_toys_games',
-          icon: '🧸🪁',
+          icon: '🧸',
           badge: '9. ÜNİTE • TOYS & GAMES',
           badgeBg: '#f59e0b',
           badgeColor: '#0f172a',
           borderColor: '#f59e0b',
-          bg: 'linear-gradient(135deg, rgba(245,158,11,0.16), rgba(30,41,59,0.95))',
+          bg: 'linear-gradient(135deg, rgba(245,158,11,0.15), rgba(30,41,59,0.95))',
           titleColor: '#fde047',
           title: 'Oyuncaklar, Oyunlar & Kaç Tane?',
-          desc: 'Ball, doll, kite, teddy bear, robot, blocks, chess • <strong>How many...?</strong> • <strong>What color is it?</strong> • <strong>Have you got a...?</strong>',
-          lessonBtn: { label: '📖 1. Konu & Oyuncak Kutusu', bg: '#d97706' },
-          quizBtn: { label: '🎯 2. Ünite Testi (10 Soru)', bg: '#b45309' }
+          desc: 'Ball, doll, kite, teddy bear, robot, blocks • <strong>How many...? / What color is it?</strong>.',
+          lessonBtn: { label: '📖 Konu & Kutu', bg: '#d97706' },
+          quizBtn: { label: '🎯 Test (10 Soru)', bg: '#b45309' }
         }
       ];
 
-      // ⚠️ KURAL: Yeni İngilizce ünite kartı eklendiğinde DAİMA bu dizinin EN ÜSTÜNE (0. sıraya) eklenir!
       const unitsData = [
-        { id: 'unit8', num: '8. Ünite • Özel Atölye', title: 'In the City', pages: 'Ders & Mekanlar', icon: '🚗', desc: 'Şehir mekanları (school, park, hospital, zoo, cinema) ve ulaşım araçları.', color: '#06b6d4' },
-        { id: 'unit7', num: '7. Ünite • Özel Atölye', title: 'In My House', pages: 'Ders & Odalar', icon: '🏠', desc: 'Evin bölümleri (living room, bedroom, kitchen), eşyalar (sofa, bed, table) ve nerede soruları.', color: '#ec4899' },
-        { id: 'unit6', num: '6. Ünite • Maarif Tema 6', title: 'Life in the City', pages: 'Sayfa 49 - 56', icon: '🌆', desc: 'Şehir mekanları (school, park, hospital, zoo, museum, cinema) ve dünya.', color: '#06b6d4' },
-        { id: 'unit5', num: '5. Ünite • Maarif Tema 5', title: 'Homes & Houses', pages: 'Sayfa 41 - 48', icon: '🏡', desc: 'Evin bölümleri (bedroom, kitchen, bathroom), mobilyalar, Where is the dog?', color: '#ec4899' },
-        { id: 'unit4', num: '4. Ünite • Maarif Tema 4', title: 'Family Life', pages: 'Sayfa 33 - 40', icon: '👨‍👩‍👧‍👦', desc: 'Aile bireyleri (mother, father, baby, grandfather), cümle kurma.', color: '#f59e0b' },
-        { id: 'unit3', num: '3. Ünite • Maarif Tema 3', title: 'Personal Life', pages: 'Sayfa 25 - 32', icon: '👤', desc: 'Vücut organları (head, nose, eye), giysiler, boyama ve alıştırmalar.', color: '#8b5cf6' },
-        { id: 'unit2', num: '2. Ünite • Maarif Tema 2', title: 'Classroom Life', pages: 'Sayfa 17 - 24', icon: '🏫', desc: 'Sınıf eşyaları, yönergeler (Open the door), çiçek şifresi, hikaye ve sayma.', color: '#10b981' },
-        { id: 'unit1', num: '1. Ünite • Maarif Tema 1', title: 'Words & Greetings', pages: 'Sayfa 9 - 16', icon: '👋', desc: 'Selamlaşma, duygular (fine, happy, tired), 1-10 sayılar, renkler ve günler.', color: '#3b82f6' }
+        { id: 'unit8', num: '8. Ünite', title: 'In the City', pages: 'Şehir & Taşıtlar', icon: '🚗', desc: 'Şehir mekanları (school, park, hospital, zoo, cinema) ve ulaşım araçları.', color: '#06b6d4' },
+        { id: 'unit7', num: '7. Ünite', title: 'In My House', pages: 'Ev & Odalar', icon: '🏠', desc: 'Evin bölümleri (living room, bedroom, kitchen), eşyalar ve nerede soruları.', color: '#ec4899' },
+        { id: 'unit6', num: '6. Ünite', title: 'Life in the City', pages: 'Sayfa 49 - 56', icon: '🌆', desc: 'Şehir mekanları (school, park, hospital, zoo, museum, cinema) ve dünya.', color: '#06b6d4' },
+        { id: 'unit5', num: '5. Ünite', title: 'Homes & Houses', pages: 'Sayfa 41 - 48', icon: '🏡', desc: 'Evin bölümleri (bedroom, kitchen, bathroom), mobilyalar, Where is the dog?', color: '#ec4899' },
+        { id: 'unit4', num: '4. Ünite', title: 'Family Life', pages: 'Sayfa 33 - 40', icon: '👨‍👩‍👧‍👦', desc: 'Aile bireyleri (mother, father, baby, grandfather), cümle kurma.', color: '#f59e0b' },
+        { id: 'unit3', num: '3. Ünite', title: 'Personal Life', pages: 'Sayfa 25 - 32', icon: '👤', desc: 'Vücut organları (head, nose, eye), giysiler, boyama ve alıştırmalar.', color: '#8b5cf6' },
+        { id: 'unit2', num: '2. Ünite', title: 'Classroom Life', pages: 'Sayfa 17 - 24', icon: '🏫', desc: 'Sınıf eşyaları, yönergeler (Open the door), hikaye ve sayma.', color: '#10b981' },
+        { id: 'unit1', num: '1. Ünite', title: 'Words & Greetings', pages: 'Sayfa 9 - 16', icon: '👋', desc: 'Selamlaşma, duygular (fine, happy, tired), 1-10 sayılar, renkler ve günler.', color: '#3b82f6' }
       ];
 
-      // ⚠️ KURAL: Yeni İngilizce pratik aracı eklendiğinde EN ÜSTE (0. sıraya) eklenir!
       const englishPracticeToolsMenu = [
         { tab: 'listen_match', icon: '🎧', title: 'Dinle ve Resmi Yakala', desc: 'Söylenen kelimeyi dinleyip doğru resmi bulma oyunu.', btnLabel: 'Oyna ➔', btnBg: '#f43f5e', border: '2px solid #f43f5e' },
         { tab: 'flashcards', icon: '🃏', title: 'Sesli Kelime Kartları', desc: 'Ünitelerin resimli ve sesli telaffuz kartları.', btnLabel: 'İncele', btnBg: '#8b5cf6', border: '1px solid var(--border)' },
-        { tab: 'days_sort', icon: '📅', title: 'Haftanın Günleri Sıralama', desc: "Pazartesi'den Pazar'a günleri doğru sıraya dizme oyunu.", btnLabel: 'Oyna', btnBg: '#3b82f6', border: '1px solid var(--border)' },
+        { tab: 'days_sort', icon: '📅', title: 'Haftanın Günleri Sıralama', desc: "Pazartesi'den Pazar'a günleri sıraya dizme oyunu.", btnLabel: 'Oyna', btnBg: '#3b82f6', border: '1px solid var(--border)' },
         { tab: 'guide', icon: '📖', title: 'Günler Rehberi', desc: 'Tüm günlerin telaffuzları, ipuçları ve bilgileri.', btnLabel: 'Aç', btnBg: '#10b981', border: '1px solid var(--border)' }
       ];
 
@@ -5536,75 +5913,77 @@
       const showEnglish = currentHomeSubject === 'english';
       const isHomeOnly = currentHomeSubject === 'home';
       const petSummary = typeof getPetSummaryForMenu === 'function' ? getPetSummaryForMenu() : { petEmoji: '🐱', petName: 'Pamuk Kedi', level: 1, stars: 20, questsDone: 0, avatarEmoji: '🦸' };
+      const lastLesson = typeof getLastStudiedLesson === 'function' ? getLastStudiedLesson() : null;
+      const weeklyDays = typeof getWeeklyStreakDays === 'function' ? getWeeklyStreakDays() : [];
+      const activeDaysCount = weeklyDays.filter(d => d.active).length;
+      const pendingMistakes = typeof getAggregatedRecentMistakes === 'function' ? getAggregatedRecentMistakes() : [];
 
-      const gamePortalAgg = typeof getSubjectAggregateStats === 'function' ? getSubjectAggregateStats('games') : { totalStudies: 0, monthStudies: 0, avgScore: 0, latestTimeLabel: '' };
       const html = `
         ${isHomeOnly ? `
-        <!-- EĞLENCE, DİJİTAL DOSTUM, GÜNLÜK ÇARK VE OYUN MERKEZİ ÜST BANNER (EN SON EKLENEN MERKEZ) -->
-        <div class="card" style="border:2px solid rgba(245,158,11,0.5);background:linear-gradient(135deg,rgba(245,158,11,0.16),rgba(236,72,153,0.14),rgba(15,23,42,0.95));margin-bottom:18px;padding:16px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <div style="width:58px;height:58px;border-radius:16px;background:rgba(255,255,255,0.08);border:2px solid #f59e0b;display:flex;align-items:center;justify-content:center;font-size:34px;position:relative;cursor:pointer;" onclick="switchMainTab('pet_hub')">
+        <!-- GÜNLÜK ÇALIŞMA ŞERİDİ (SERİ, DEVAM ET, MİNİ SINAV, HATA TEKRARI & DOSTUM) -->
+        <div class="card" style="border:1.5px solid rgba(56,189,248,0.45);background:linear-gradient(135deg,rgba(30,41,59,0.96),rgba(15,23,42,0.98));margin-bottom:14px;padding:14px 16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="switchMainTab('pet_hub')">
+              <div style="width:44px;height:44px;border-radius:12px;background:rgba(245,158,11,0.16);border:1.5px solid #f59e0b;display:flex;align-items:center;justify-content:center;font-size:26px;position:relative;">
                 ${petSummary.petEmoji}
-                <span style="position:absolute;bottom:-6px;right:-6px;background:#10b981;color:#fff;font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;">Sv.${petSummary.level}</span>
+                <span style="position:absolute;bottom:-5px;right:-6px;background:#10b981;color:#fff;font-size:9px;font-weight:900;padding:1px 5px;border-radius:999px;">Sv.${petSummary.level}</span>
               </div>
               <div>
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                  <span style="background:rgba(245,158,11,0.25);color:#fde047;font-size:11px;font-weight:900;padding:2px 9px;border-radius:999px;">${petSummary.avatarEmoji} Yıldız Kumbarası: ⭐ ${petSummary.stars}</span>
-                  <span style="background:rgba(16,185,129,0.22);color:#6ee7b7;font-size:11px;font-weight:900;padding:2px 9px;border-radius:999px;">🎁 Günlük Görev: ${petSummary.questsDone}/3</span>
-                  ${gamePortalAgg.totalStudies > 0 ? `<span style="background:rgba(236,72,153,0.22);color:#fbcfe8;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px;">🎮 Oyun: Bu ay ${gamePortalAgg.monthStudies} • Ort ${gamePortalAgg.avgScore} P</span>` : ''}
-                </div>
-                <div style="font-size:17px;font-weight:900;color:#fff;margin-top:3px;">${petSummary.petName} Seni Bekliyor! 🎡</div>
-                <div style="font-size:12px;color:#cbd5e1;">Ders çalışarak ⭐ kazan, dostunu büyüt, şans çarkını çevir ve 2 kişilik düello yap!</div>
+                <div style="font-size:14px;font-weight:900;color:#fff;">Merhaba ${getStudentName()}! ${petSummary.avatarEmoji}</div>
+                <div style="font-size:11px;color:#fde047;font-weight:800;">⭐ ${petSummary.stars} Yıldız • 🎁 Görev: ${petSummary.questsDone}/3 • 🔥 ${activeDaysCount}/7 Gün</div>
               </div>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="action-btn" style="background:linear-gradient(135deg,#ec4899,#8b5cf6);color:#fff;padding:9px 14px;font-size:12px;font-weight:900;box-shadow:0 4px 14px rgba(236,72,153,0.35);" onclick="openAiCreativeStudio('video')">
-                🎨 AI Resim &amp; 🎬 Video Stüdyo
-              </button>
-              <button class="action-btn" style="background:linear-gradient(135deg,#10b981,#0284c7);color:#fff;padding:9px 14px;font-size:12px;font-weight:900;" onclick="switchMainTab('fun_games')">
-                🎈 Oyunlar &amp; ⚔️ 2 Kişilik Düello
-              </button>
-              <button class="action-btn" style="background:linear-gradient(135deg,#f59e0b,#db2777);color:#fff;padding:9px 14px;font-size:12px;font-weight:900;" onclick="switchMainTab('pet_hub')">
-                🐾 Dostum &amp; 🎡 Şans Çarkı
-              </button>
+
+            <!-- 7 GÜNLÜK ÇALIŞMA SERİSİ -->
+            <div style="display:flex;align-items:center;gap:5px;background:rgba(15,23,42,0.75);padding:6px 10px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);">
+              ${weeklyDays.map(d => `
+                <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+                  <span style="width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;background:${d.active ? '#10b981' : (d.isToday ? 'rgba(56,189,248,0.22)' : 'rgba(255,255,255,0.06)')};color:${d.active ? '#052e16' : '#94a3b8'};border:${d.isToday ? '1.5px solid #38bdf8' : '1px solid transparent'};">
+                    ${d.active ? '✓' : d.label}
+                  </span>
+                </div>
+              `).join('')}
             </div>
+          </div>
+
+          <!-- HIZLI ÖNERİLEN AKSİYONLAR -->
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${lastLesson ? `
+              <button class="action-btn" style="background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;padding:8px 12px;font-size:12px;font-weight:900;" onclick="resumeLastStudiedLesson()">
+                ▶️ Devam Et: ${lastLesson.title.length > 24 ? lastLesson.title.slice(0, 24) + '…' : lastLesson.title}
+              </button>
+            ` : ''}
+            <button class="action-btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#0f172a;padding:8px 12px;font-size:12px;font-weight:900;" onclick="openDailyMixedQuiz()">
+              ⚡ Günün Mini Sınavı (5 Soru)
+            </button>
+            <button class="action-btn" style="background:${pendingMistakes.length > 0 ? 'rgba(244,63,94,0.22)' : '#1e293b'};border:1.5px solid ${pendingMistakes.length > 0 ? '#f43f5e' : '#334155'};color:${pendingMistakes.length > 0 ? '#fda4af' : '#cbd5e1'};padding:8px 12px;font-size:12px;font-weight:900;" onclick="openMistakeReviewModal()">
+              🎯 Hatalarımı Çalış${pendingMistakes.length > 0 ? ` (${pendingMistakes.length})` : ''}
+            </button>
+            <button class="action-btn" style="background:rgba(16,185,129,0.18);border:1px solid #10b981;color:#6ee7b7;padding:8px 12px;font-size:12px;font-weight:900;" onclick="switchMainTab('fun_games')">
+              🎈 Oyun &amp; Düello
+            </button>
+            <button class="action-btn" style="background:rgba(236,72,153,0.18);border:1px solid #ec4899;color:#fbcfe8;padding:8px 12px;font-size:12px;font-weight:900;" onclick="openAiCreativeStudio('video')">
+              🎨 AI Stüdyo
+            </button>
           </div>
         </div>
 
-        <!-- EN ÜST: DERS SEÇİCİ HUB (EN SON EKLENEN DERSLER EN ÜSTTE ⚡) -->
-        <div style="margin-bottom:20px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
-            <div>
-              <span style="font-size:11px;font-weight:900;background:rgba(255,255,255,0.08);color:#94a3b8;padding:3px 10px;border-radius:999px;letter-spacing:0.5px;">DERS SEÇİMİ • EN YENİLER EN ÜSTTE ⚡</span>
-              <h2 style="font-size:22px;color:#fff;margin-top:4px;font-weight:900;">📚 Lingo Ders Arkadaşım • 2. Sınıf Dersleri</h2>
-            </div>
-            <!-- FİLTRELEME BUTONLARI (EN YENİDEN ESKİYE) -->
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="subject-pill-btn ${currentHomeSubject === 'home' ? 'active-all' : ''}" onclick="selectHomeSubject('home')">
-                🏠 Ana Ders Menüsü
-              </button>
-              <button class="subject-pill-btn ${currentHomeSubject === 'turkish' ? 'active-turkish' : ''}" onclick="selectHomeSubject('turkish')">
-                📖 Türkçe (Hikayeler)
-              </button>
-              <button class="subject-pill-btn ${currentHomeSubject === 'math' ? 'active-math' : ''}" onclick="selectHomeSubject('math')">
-                🔢 Matematik
-              </button>
-              <button class="subject-pill-btn ${currentHomeSubject === 'english' ? 'active-english' : ''}" onclick="selectHomeSubject('english')">
-                🇬🇧 İngilizce
-              </button>
-            </div>
-          </div>
+        <!-- ANINDA KONU & HİKAYE ARAMA -->
+        <div style="margin-bottom:16px;">
+          <input type="search" placeholder="🔍 Konu, hikaye, çarpma, saat, kesir, İngilizce ünite ara..." oninput="filterHomeCatalogSearch(this.value)" style="width:100%;box-sizing:border-box;background:#0f172a;color:#fff;border:1.5px solid #334155;border-radius:14px;padding:11px 14px;font-size:13px;font-weight:700;outline:none;" />
+          <div id="homeSearchResults" style="display:none;margin-top:8px;"></div>
+        </div>
 
-          <!-- BÜYÜK DERS KARTLARI (PORTALLAR - EN YENİ EN ÜSTTE) -->
+        <!-- ANA DERS PORTALLARI -->
+        <div style="margin-bottom:20px;">
           <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:14px;">
             ${homeSubjectPortals.map(p => `
               <div class="card" style="margin-bottom:0;border:2px solid ${currentHomeSubject === p.id ? p.activeBorderColor : p.borderColor};background:${p.bg};cursor:pointer;transition:all 0.2s;" onclick="selectHomeSubject('${p.id}')">
                 <div style="display:flex;align-items:center;gap:14px;">
-                  <div style="font-size:42px;background:rgba(255,255,255,0.12);padding:10px;border-radius:16px;">${p.icon}</div>
+                  <div style="font-size:38px;background:rgba(255,255,255,0.10);padding:10px;border-radius:14px;">${p.icon}</div>
                   <div style="flex:1;min-width:0;">
                     <span style="background:${p.badgeBg};color:${p.badgeColor};font-size:10px;font-weight:900;padding:2px 8px;border-radius:6px;">${p.badge}</span>
-                    <h3 style="font-size:20px;font-weight:900;color:#fff;margin:3px 0;">${p.title}</h3>
+                    <h3 style="font-size:19px;font-weight:900;color:#fff;margin:3px 0;">${p.title}</h3>
                     <p style="font-size:12px;color:${p.descColor};margin:0;">${p.desc}</p>
                     ${renderSubjectPortalStatsHtml(p.id, p.borderColor)}
                   </div>
@@ -5617,38 +5996,16 @@
         ` : ''}
 
         ${showTurkish ? `
-          <!-- ========================================================
-               TÜRKÇE DERSİ: OKUDUĞUNU ANLAMA & HİKAYE KİTAPLARI (EN YENİLER EN ÜSTTE)
-          ======================================================== -->
           ${renderTurkishStoriesOverviewHtml()}
         ` : ''}
 
         ${showMath ? `
-          <!-- ========================================================
-               MATEMATİK DERSİ (EN SON EKLENEN KONULAR EN ÜSTTE ⚡)
-          ======================================================== -->
           <div style="margin-bottom:28px;">
             <div style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
               <button class="action-btn" style="background:#334155;color:#f8fafc;font-size:13px;font-weight:800;padding:8px 16px;display:inline-flex;align-items:center;gap:6px;" onclick="selectHomeSubject('home')">
                 ⬅️ Ana Ders Menüsüne Dön
               </button>
-              <span style="font-size:11px;font-weight:900;background:rgba(99,102,241,0.22);color:#c7d2fe;border:1px solid rgba(99,102,241,0.45);padding:4px 12px;border-radius:999px;">
-                ⚡ En Son Eklenen Konular En Üstte Sıralanır
-              </span>
-            </div>
-
-            <!-- 1. BÖLÜM (EN ÜSTTE): YENİ EKLENEN KONULAR & TÜM 2. SINIF MATEMATİK MODÜLLERİ -->
-            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid rgba(99,102,241,0.35);">
-              <div style="display:flex;align-items:center;gap:10px;">
-                <span style="font-size:28px;">🧮</span>
-                <div>
-                  <h3 style="font-size:20px;color:#fff;font-weight:900;margin:0;">1. BÖLÜM: MATEMATİK DERSLERİ (EN YENİDEN ESKİYE)</h3>
-                  <p style="font-size:12px;color:#c7d2fe;margin:0;">Tablo &amp; Grafik • Ölçme • Örüntü &amp; Simetri • Kesirler • Doğal Sayılar • Saat &amp; Para • Geometri • Dört İşlem</p>
-                </div>
-              </div>
-              <button class="action-btn" style="background:#f43f5e;color:#fff;font-size:12px;font-weight:900;padding:7px 14px;" onclick="startBilsemExam();switchMainTab('math_bilsem')">
-                🧠 En Yeni: BİLSEM Sınavı ➔
-              </button>
+              <span style="font-size:12px;font-weight:900;color:#c7d2fe;">🧮 2. Sınıf Matematik Konuları</span>
             </div>
 
             <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:14px;">
@@ -5656,7 +6013,7 @@
                 <div class="card" style="margin-bottom:0;border:2px solid ${c.borderColor};background:${c.bg};cursor:pointer;" onclick="${c.cardClick}">
                   <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;">
                     <div style="display:flex;align-items:center;gap:10px;">
-                      <div style="font-size:36px;background:rgba(255,255,255,0.08);padding:8px;border-radius:14px;">${c.icon}</div>
+                      <div style="font-size:34px;background:rgba(255,255,255,0.08);padding:8px;border-radius:14px;">${c.icon}</div>
                       <div>
                         <span style="font-size:10px;font-weight:900;background:${c.badgeBg};color:${c.badgeColor};padding:2px 8px;border-radius:6px;">
                           ${c.badge}
@@ -5692,35 +6049,24 @@
               `).join('')}
             </div>
 
-            <!-- 2. BÖLÜM (TEMEL MODÜL): RİTMİK SAYMA & ÇARPIM TABLOSUNA HAZIRLIK -->
-            <div style="margin-top:26px;border-top:2px dashed rgba(236,72,153,0.35);padding-top:20px;">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid rgba(236,72,153,0.3);flex-wrap:wrap;">
-                <div style="display:flex;align-items:center;gap:10px;">
-                  <span style="font-size:28px;">🔢</span>
-                  <div>
-                    <h3 style="font-size:20px;color:#fff;font-weight:900;margin:0;">2. BÖLÜM: RİTMİK SAYMA &amp; ÇARPIM TABLOSUNA HAZIRLIK</h3>
-                    <p style="font-size:12px;color:#fce7f3;margin:0;">5'er, 2'şer, 4'er ve 3'er Ritmik Sayma • Dinle, Mikrofonla Say ve Sınav Ol</p>
-                  </div>
-                </div>
-                <button class="action-btn" style="background:#ec4899;font-size:12px;font-weight:800;padding:7px 14px;" onclick="switchMainTab('rhythmic')">
-                  Ritmik Sayma Ekranı ➔
-                </button>
+            <!-- RİTMİK SAYMA & ÇARPIM TABLOSUNA HAZIRLIK -->
+            <div style="margin-top:24px;border-top:1px solid rgba(236,72,153,0.3);padding-top:18px;">
+              <div style="margin-bottom:12px;">
+                <h3 style="font-size:18px;color:#fff;font-weight:900;margin:0;">🔢 Ritmik Sayma &amp; Çarpım Tablosuna Hazırlık</h3>
+                <p style="font-size:12px;color:#fce7f3;margin:2px 0 0;">Dinle, Mikrofonla Say ve Sınav Ol</p>
               </div>
 
-              <!-- 4 ADET RİTMİK SAYMA KARTI (YENİDEN ESKİYE: 5, 2, 4, 3) -->
               <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(270px, 1fr));gap:14px;margin-bottom:16px;">
                 ${mathModules.map(m => `
                   <div class="card" style="margin-bottom:0;border:2px solid ${m.color};background:linear-gradient(145deg, rgba(30,41,59,0.95), rgba(15,23,42,0.98));">
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                      <div style="display:flex;align-items:center;gap:10px;">
-                        <div style="font-size:36px;background:rgba(255,255,255,0.06);padding:8px;border-radius:14px;">${m.icon}</div>
-                        <div>
-                          <span style="font-size:11px;font-weight:900;color:${m.color};background:rgba(255,255,255,0.06);padding:2px 8px;border-radius:6px;">
-                            ${m.badge}
-                          </span>
-                          <h4 style="font-size:18px;color:#fff;font-weight:900;margin:3px 0 1px;">${m.title}</h4>
-                          <div style="font-size:11px;color:#94a3b8;">${m.range}</div>
-                        </div>
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                      <div style="font-size:34px;background:rgba(255,255,255,0.06);padding:8px;border-radius:14px;">${m.icon}</div>
+                      <div>
+                        <span style="font-size:11px;font-weight:900;color:${m.color};background:rgba(255,255,255,0.06);padding:2px 8px;border-radius:6px;">
+                          ${m.badge}
+                        </span>
+                        <h4 style="font-size:17px;color:#fff;font-weight:900;margin:3px 0 1px;">${m.title}</h4>
+                        <div style="font-size:11px;color:#94a3b8;">${m.range}</div>
                       </div>
                     </div>
                     <div style="font-size:11px;color:#cbd5e1;background:rgba(255,255,255,0.04);padding:6px 10px;border-radius:8px;margin-bottom:6px;">
@@ -5729,27 +6075,24 @@
                     ${renderLessonCoverStatsHtml('rhythm_' + m.mode, m.color, true)}
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
                       <button class="action-btn" style="background:${m.color};color:#0f172a;font-weight:900;font-size:12px;padding:8px 6px;" onclick="selectRhythmStepAndOpen(${m.mode}, 'learn')">
-                        🎧 1. Aşama: Öğren
+                        🎧 1. Öğren
                       </button>
                       <button class="action-btn" style="background:#10b981;color:#fff;font-weight:900;font-size:12px;padding:8px 6px;" onclick="selectRhythmStepAndOpen(${m.mode}, 'practice')">
-                        🗣️ 2. Aşama: Sen Say
+                        🗣️ 2. Sen Say
                       </button>
                     </div>
                   </div>
                 `).join('')}
               </div>
 
-              <!-- MATEMATİK RİTMİK SAYMA SINAVI VURGULU KART -->
-              <div class="card" style="margin-bottom:0;background:linear-gradient(135deg, rgba(245,158,11,0.18), rgba(30,41,59,0.95));border:2px solid #f59e0b;">
+              <!-- RİTMİK SAYMA SINAVI KARTI -->
+              <div class="card" style="margin-bottom:0;background:linear-gradient(135deg, rgba(245,158,11,0.16), rgba(30,41,59,0.95));border:2px solid #f59e0b;">
                 <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-                  <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:250px;">
-                    <div style="font-size:40px;">🏆</div>
+                  <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:240px;">
+                    <div style="font-size:36px;">🏆</div>
                     <div style="flex:1;">
-                      <div style="display:inline-block;background:#f59e0b;color:#0f172a;font-size:10px;font-weight:900;padding:2px 8px;border-radius:6px;margin-bottom:4px;">
-                        MATEMATİK PUANLI SINAVI
-                      </div>
-                      <h4 style="font-size:18px;color:#fde047;margin:0 0 4px;font-weight:900;">10 Soruluk Ritmik Sayma &amp; Çarpım Tablosu Sınavı</h4>
-                      <p style="font-size:12px;color:#cbd5e1;margin:0;">5'er, 2'şer, 4'er veya 3'er ritmik sayma sorularıyla hızını ve puanını ölç!</p>
+                      <h4 style="font-size:17px;color:#fde047;margin:0 0 3px;font-weight:900;">10 Soruluk Ritmik Sayma &amp; Çarpım Sınavı</h4>
+                      <p style="font-size:12px;color:#cbd5e1;margin:0;">5'er, 2'şer, 4'er veya 3'er sorularıyla hızını ölç.</p>
                       ${renderLessonCoverStatsHtml('rhythm_exam', '#f59e0b', true)}
                     </div>
                   </div>
@@ -5777,50 +6120,22 @@
         ` : ''}
 
         ${showEnglish ? `
-          <!-- ========================================================
-               İNGİLİZCE DERSİ (EN SON EKLENEN ÜNİTELER VE ÖZELLİKLER EN ÜSTTE ⚡)
-          ======================================================== -->
           <div style="margin-bottom:24px;">
             <div style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
               <button class="action-btn" style="background:#334155;color:#f8fafc;font-size:13px;font-weight:800;padding:8px 16px;display:inline-flex;align-items:center;gap:6px;" onclick="selectHomeSubject('home')">
                 ⬅️ Ana Ders Menüsüne Dön
               </button>
-              <span style="font-size:11px;font-weight:900;background:rgba(139,92,246,0.22);color:#c4b5fd;border:1px solid rgba(139,92,246,0.45);padding:4px 12px;border-radius:999px;">
-                ⚡ En Son Eklenen Üniteler En Üstte Sıralanır
-              </span>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid rgba(59,130,246,0.3);flex-wrap:wrap;">
-              <div style="display:flex;align-items:center;gap:10px;">
-                <span style="font-size:28px;">🇬🇧</span>
-                <div>
-                  <h3 style="font-size:20px;color:#fff;font-weight:900;margin:0;">İNGİLİZCE DERSİ (TAM MÜFREDAT - 13 KONU)</h3>
-                  <p style="font-size:12px;color:#bae6fd;margin:0;">MEB Türkiye Yüzyılı Maarif Modeli Temaları, Konuşma Atölyesi &amp; Sesli Testler</p>
-                </div>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="action-btn" style="background:#10b981;color:#0f172a;font-size:12px;font-weight:900;padding:7px 14px;" onclick="openEngNumbers20Workshop('learn')">
-                  🔢 En Yeni: 1-20 Sesli Sayma &amp; Okuma ➔
-                </button>
-                <button class="action-btn" style="background:#0ea5e9;color:#0f172a;font-size:12px;font-weight:900;padding:7px 14px;" onclick="startEngClassroomExam(false);switchMainTab('eng_classroom_exam')">
-                  📝 100 Puanlı Sınav
-                </button>
-                <button class="action-btn" style="background:#2563eb;font-size:12px;font-weight:800;padding:7px 14px;" onclick="switchMainTab('unit1')">
-                  1. Üniteden Başla
-                </button>
-              </div>
+              <span style="font-size:12px;font-weight:900;color:#bae6fd;">🇬🇧 2. Sınıf İngilizce Konuları</span>
             </div>
 
-            <!-- 1. BÖLÜM (EN ÜSTTE - EN YENİ): 1-20 SAYMA ATÖLYESİ, DİNAMİK SINAV & 13-9. ÜNİTELER -->
-            <div style="margin-bottom:10px;">
-              <span style="display:inline-block;background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(16,185,129,0.45);font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px;">
-                🌟 1. BÖLÜM (EN YENİLER): 1-20 İNGİLİZCE SAYMA, DİNAMİK SINAV &amp; 13 - 9. ÜNİTELER
-              </span>
+            <div style="margin-bottom:10px;font-size:14px;font-weight:900;color:#6ee7b7;">
+              🌟 İngilizce Atölyeleri, Sınavlar ve 13 - 9. Üniteler
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(290px, 1fr));gap:14px;margin-bottom:22px;">
               ${englishExtraUnitsMenu.map(eu => `
                 <div class="card" style="margin-bottom:0;background:${eu.bg};border:2px solid ${eu.borderColor};cursor:pointer;" onclick="${eu.cardClick || `openEngExtraTopic('${eu.id}','lesson')`}">
                   <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
-                    <div style="font-size:36px;background:rgba(255,255,255,0.08);padding:8px;border-radius:14px;">${eu.icon}</div>
+                    <div style="font-size:34px;background:rgba(255,255,255,0.08);padding:8px;border-radius:14px;">${eu.icon}</div>
                     <div>
                       <span style="background:${eu.badgeBg};color:${eu.badgeColor};font-size:10px;font-weight:900;padding:2px 8px;border-radius:6px;">${eu.badge}</span>
                       <h4 style="font-size:16px;color:${eu.titleColor};margin:3px 0 0;font-weight:900;">${eu.title}</h4>
@@ -5847,56 +6162,47 @@
             </div>
 
             <!-- 20 SORULU BÜYÜK İNGİLİZCE SINAVI KARTI -->
-            <div class="card" style="margin-bottom:20px;background:linear-gradient(135deg, rgba(37,99,235,0.18), rgba(30,41,59,0.95));border:2px solid #3b82f6;cursor:pointer;" onclick="switchMainTab('quiz')">
+            <div class="card" style="margin-bottom:20px;background:linear-gradient(135deg, rgba(37,99,235,0.16), rgba(30,41,59,0.95));border:2px solid #3b82f6;cursor:pointer;" onclick="switchMainTab('quiz')">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:250px;">
-                  <div style="font-size:40px;">📝</div>
+                <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:240px;">
+                  <div style="font-size:36px;">📝</div>
                   <div style="flex:1;">
-                    <div style="display:inline-block;background:#3b82f6;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:6px;margin-bottom:4px;">İNGİLİZCE BÜYÜK SINAVI VE ÜNİTE TESTLERİ</div>
-                    <h4 style="font-size:18px;color:#93c5fd;margin:0 0 4px;font-weight:900;">20 Sorulu Puanlı Büyük Sınav &amp; Ünite Testleri</h4>
-                    <p style="font-size:12px;color:#cbd5e1;margin:0;">Tüm İngilizce ünitelerinden oluşan 20 soruluk genel sınav (+10 Puan, 🔥 Seri) ve ünite bazlı konu testleri.</p>
+                    <h4 style="font-size:17px;color:#93c5fd;margin:0 0 3px;font-weight:900;">20 Sorulu Genel Sınav &amp; Ünite Testleri</h4>
+                    <p style="font-size:12px;color:#cbd5e1;margin:0;">Tüm İngilizce ünitelerinden karma sınav ve ünite bazlı konu testleri.</p>
                     ${renderLessonCoverStatsHtml('eng_quiz_grand', '#3b82f6', true)}
                   </div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <button class="action-btn" style="background:#f59e0b;color:#0f172a;white-space:nowrap;font-weight:900;" onclick="event.stopPropagation();switchMainTab('quiz');startTopicQuiz('grand');">🏆 20 Soruluk Sınavı Başlat ➔</button>
-                  <button class="action-btn" style="background:#2563eb;color:#fff;white-space:nowrap;font-weight:800;" onclick="event.stopPropagation();switchMainTab('quiz');">📋 Tüm İngilizce Testleri</button>
+                  <button class="action-btn" style="background:#f59e0b;color:#0f172a;white-space:nowrap;font-weight:900;" onclick="event.stopPropagation();switchMainTab('quiz');startTopicQuiz('grand');">🏆 20 Soruluk Sınav ➔</button>
+                  <button class="action-btn" style="background:#2563eb;color:#fff;white-space:nowrap;font-weight:800;" onclick="event.stopPropagation();switchMainTab('quiz');">📋 Tüm Testler</button>
                 </div>
               </div>
             </div>
 
-            <!-- 2. BÖLÜM: ÖZEL ATÖLYE & DERS KİTABI ÜNİTELERİ (8 - 1. ÜNİTELER • EN YENİDEN ESKİYE) -->
-            <div style="margin-bottom:10px;">
-              <span style="display:inline-block;background:rgba(59,130,246,0.2);color:#93c5fd;border:1px solid rgba(59,130,246,0.4);font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px;">
-                📘 2. BÖLÜM: ÖZEL ATÖLYE &amp; MEB DERS KİTABI TEMALARI (8 - 1. ÜNİTELER)
-              </span>
+            <div style="margin-bottom:10px;font-size:14px;font-weight:900;color:#93c5fd;">
+              📘 Ders Kitabı Üniteleri (8 - 1. Üniteler)
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));gap:14px;margin-bottom:22px;">
               ${unitsData.map(u => `
                 <div class="card" style="margin-bottom:0;border:1px solid var(--border);transition:all 0.2s;cursor:pointer;" onclick="switchMainTab('${u.id}')">
-                  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;">
-                    <div style="display:flex;align-items:center;gap:10px;">
-                      <div style="font-size:32px;background:rgba(255,255,255,0.05);padding:8px;border-radius:12px;">${u.icon}</div>
-                      <div>
-                        <span style="font-size:11px;font-weight:700;color:${u.color};">${u.num} • ${u.pages}</span>
-                        <h4 style="font-size:16px;color:#fff;margin-top:2px;">${u.title}</h4>
-                      </div>
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                    <div style="font-size:30px;background:rgba(255,255,255,0.05);padding:8px;border-radius:12px;">${u.icon}</div>
+                    <div>
+                      <span style="font-size:11px;font-weight:700;color:${u.color};">${u.num} • ${u.pages}</span>
+                      <h4 style="font-size:16px;color:#fff;margin-top:2px;">${u.title}</h4>
                     </div>
                   </div>
                   <p style="font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:8px;min-height:34px;">${u.desc}</p>
                   ${renderLessonCoverStatsHtml(u.id, u.color, true)}
                   <button class="action-btn" style="width:100%;background:${u.color};font-size:13px;padding:8px;" onclick="event.stopPropagation();switchMainTab('${u.id}');">
-                    Derslere &amp; Etkinliklere Başla ➔
+                    Derslere Başla ➔
                   </button>
                 </div>
               `).join('')}
             </div>
 
-            <!-- 3. BÖLÜM: İNGİLİZCE ETKİLEŞİMLİ PRATİK ARAÇLARI (EN YENİDEN ESKİYE) -->
-            <div style="margin-bottom:10px;">
-              <span style="display:inline-block;background:rgba(244,63,94,0.2);color:#fda4af;border:1px solid rgba(244,63,94,0.45);font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px;">
-                🎧 3. BÖLÜM: DİNLEME, KELİME KARTLARI &amp; GÜNLER OYUNLARI
-              </span>
+            <div style="margin-bottom:10px;font-size:14px;font-weight:900;color:#fda4af;">
+              🎧 Dinleme, Kelime Kartları &amp; Günler Oyunları
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(215px, 1fr));gap:12px;">
               ${englishPracticeToolsMenu.map(t => `
@@ -8061,42 +8367,6 @@
           </div>
         </div>
 
-        <!-- 3 BÜYÜK VE BELİRGİN BÖLÜM SEÇİCİ KART -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));gap:12px;margin-bottom:18px;">
-          <div onclick="window.scrollTo({top:0, behavior:'smooth'})" style="background:linear-gradient(135deg, rgba(16,185,129,0.22), rgba(30,41,59,0.95));border:2px solid #10b981;border-radius:16px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;">
-            <div style="font-size:34px;background:rgba(16,185,129,0.2);padding:8px;border-radius:12px;">📖</div>
-            <div>
-              <div style="font-size:11px;font-weight:900;color:#6ee7b7;">1. AŞAMA</div>
-              <div style="font-size:15px;font-weight:900;color:#fff;">Konu Anlatımı & Örnekler</div>
-              <div style="font-size:11px;color:#cbd5e1;">Onluk bloklar, eldesiz ve eldeli toplama</div>
-            </div>
-          </div>
-
-          <div onclick="scrollToInteractiveBoard('interactiveAdditionSection')" style="background:linear-gradient(135deg, rgba(56,189,248,0.25), rgba(99,102,241,0.25));border:2px solid #38bdf8;border-radius:16px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 6px 20px rgba(56,189,248,0.2);">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <div style="font-size:34px;background:rgba(56,189,248,0.2);padding:8px;border-radius:12px;">✏️</div>
-              <div>
-                <div style="font-size:11px;font-weight:900;color:#38bdf8;">2. AŞAMA (DERSİN ALTINDA)</div>
-                <div style="font-size:15px;font-weight:900;color:#fff;">İnteraktif Toplama Tahtası</div>
-                <div style="font-size:11px;color:#bae6fd;">Hemen aşağıya in ve kendin çöz! ⬇</div>
-              </div>
-            </div>
-            <span style="font-size:22px;color:#38bdf8;font-weight:900;">⬇</span>
-          </div>
-
-          <div onclick="switchMainTab('math_addition_quiz')" style="background:linear-gradient(135deg, rgba(245,158,11,0.25), rgba(16,185,129,0.22));border:2px solid #f59e0b;border-radius:16px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <div style="font-size:34px;background:rgba(245,158,11,0.2);padding:8px;border-radius:12px;">🎯</div>
-              <div>
-                <div style="font-size:11px;font-weight:900;color:#fde047;">3. AŞAMA (DEĞİŞKEN SORULAR)</div>
-                <div style="font-size:15px;font-weight:900;color:#fff;">Toplama Testleri (3 Seviye)</div>
-                <div style="font-size:11px;color:#fef08a;">Eldesiz, Eldeli ve Karışık Test ➔</div>
-              </div>
-            </div>
-            <span style="font-size:20px;color:#fde047;font-weight:900;">➔</span>
-          </div>
-        </div>
-
         <!-- 1. BÖLÜM: KONU ANLATIMI KARTI -->
         <div class="card" style="border:2px solid #10b981;margin-bottom:22px;">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;">
@@ -8104,7 +8374,7 @@
               <span style="font-size:32px;">➕</span>
               <div>
                 <h3 style="font-size:20px;color:#fff;font-weight:900;margin:0;">1. Bölüm: 2. Sınıf Toplama İşlemi Rehberi</h3>
-                <p style="font-size:12px;color:#6ee7b7;margin:0;">MEB Maarif Modeli • Onluk Taban Blokları ve Basamak Tablosu</p>
+                <p style="font-size:12px;color:#6ee7b7;margin:0;">Onluk Taban Blokları ve Basamak Tablosu</p>
               </div>
             </div>
             <button class="sound-btn" style="width:auto;padding:8px 14px;font-size:13px;font-weight:800;border-radius:12px;" onclick="speakTurkish('Toplama işleminde önce birler basamağındaki birlikler toplanır. Eğer birliklerin toplamı 10 veya daha büyükse, 10 birlik birleşerek 1 onluk olur ve onlar basamağına elde olarak eklenir!')" title="Dersi Sesli Dinle">
@@ -8427,42 +8697,6 @@
           </div>
         </div>
 
-        <!-- 3 BÜYÜK VE BELİRGİN BÖLÜM SEÇİCİ KART -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));gap:12px;margin-bottom:18px;">
-          <div onclick="window.scrollTo({top:0, behavior:'smooth'})" style="background:linear-gradient(135deg, rgba(239,68,68,0.22), rgba(30,41,59,0.95));border:2px solid #ef4444;border-radius:16px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;">
-            <div style="font-size:34px;background:rgba(239,68,68,0.2);padding:8px;border-radius:12px;">📖</div>
-            <div>
-              <div style="font-size:11px;font-weight:900;color:#fca5a5;">1. AŞAMA</div>
-              <div style="font-size:15px;font-weight:900;color:#fff;">Konu Anlatımı & Örnekler</div>
-              <div style="font-size:11px;color:#cbd5e1;">Eksilen, Çıkan, Fark ve Onluk Bozma</div>
-            </div>
-          </div>
-
-          <div onclick="scrollToInteractiveBoard('interactiveSubtractionSection')" style="background:linear-gradient(135deg, rgba(56,189,248,0.25), rgba(99,102,241,0.25));border:2px solid #38bdf8;border-radius:16px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 6px 20px rgba(56,189,248,0.2);">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <div style="font-size:34px;background:rgba(56,189,248,0.2);padding:8px;border-radius:12px;">✏️</div>
-              <div>
-                <div style="font-size:11px;font-weight:900;color:#38bdf8;">2. AŞAMA (DERSİN ALTINDA)</div>
-                <div style="font-size:15px;font-weight:900;color:#fff;">İnteraktif Çıkarma Tahtası</div>
-                <div style="font-size:11px;color:#bae6fd;">Hemen aşağıya in ve kendin çöz! ⬇</div>
-              </div>
-            </div>
-            <span style="font-size:22px;color:#38bdf8;font-weight:900;">⬇</span>
-          </div>
-
-          <div onclick="switchMainTab('math_subtraction_quiz')" style="background:linear-gradient(135deg, rgba(245,158,11,0.25), rgba(239,68,68,0.22));border:2px solid #f59e0b;border-radius:16px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <div style="font-size:34px;background:rgba(245,158,11,0.2);padding:8px;border-radius:12px;">🎯</div>
-              <div>
-                <div style="font-size:11px;font-weight:900;color:#fde047;">3. AŞAMA (DEĞİŞKEN SORULAR)</div>
-                <div style="font-size:15px;font-weight:900;color:#fff;">Çıkarma Testleri (3 Seviye)</div>
-                <div style="font-size:11px;color:#fef08a;">Onluk Bozmasız, Bozmalı & Karışık ➔</div>
-              </div>
-            </div>
-            <span style="font-size:20px;color:#fde047;font-weight:900;">➔</span>
-          </div>
-        </div>
-
         <!-- 1. BÖLÜM: KONU ANLATIMI KARTI -->
         <div class="card" style="border:2px solid #ef4444;margin-bottom:22px;">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;">
@@ -8470,7 +8704,7 @@
               <span style="font-size:32px;">➖</span>
               <div>
                 <h3 style="font-size:20px;color:#fff;font-weight:900;margin:0;">1. Bölüm: 2. Sınıf Çıkarma İşlemi Rehberi</h3>
-                <p style="font-size:12px;color:#fca5a5;margin:0;">MEB Maarif Modeli • Eksilen, Çıkan, Fark ve Onluk Bozma</p>
+                <p style="font-size:12px;color:#fca5a5;margin:0;">Eksilen, Çıkan, Fark ve Onluk Bozma</p>
               </div>
             </div>
             <button class="sound-btn" style="width:auto;padding:8px 14px;font-size:13px;font-weight:800;border-radius:12px;" onclick="speakTurkish('Çıkarma işleminde en üstteki sayı eksilen, çıkarılan sayı çıkan, sonuç ise farktır. Küçük sayıdan büyük sayı çıkmazsa onlar basamağındaki komşuya gidip bir onluk bozarız!')" title="Dersi Sesli Dinle">
@@ -8662,7 +8896,7 @@
     function renderMathProblems() {
       recordActivity();
       currentMainTab = 'math_problems';
-      document.getElementById('subHeaderTitle').textContent = '🧠 2. Sınıf MEB Maarif Modeli Hikayeli Problem Çözme Atölyesi';
+      document.getElementById('subHeaderTitle').textContent = '🧠 2. Sınıf Hikayeli Problem Çözme Atölyesi';
 
       if (storyProblemIndex >= mathStoryProblems.length) {
         // TÜM PROBLEMLER TAMAMLANDI EKRANI
@@ -8677,13 +8911,13 @@
             <div style="font-size:60px;margin-bottom:8px;">🏆🎖️</div>
             <h3 style="font-size:24px;color:#fde047;margin-bottom:8px;font-weight:900;">Tebrikler Şampiyon!</h3>
             <p style="font-size:14px;color:#cbd5e1;margin-bottom:18px;">
-              2. Sınıf MEB Maarif Modeli Hikayeli Problem Çözme Atölyesini başarıyla tamamladın!
+              2. Sınıf Hikayeli Problem Çözme Atölyesini başarıyla tamamladın!
             </p>
             <div style="font-size:36px;color:#fff;font-weight:900;margin-bottom:20px;">
               ${storyProblemScore} / ${fullScore} Puan
             </div>
             <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
-              <button class="whatsapp-share-btn" onclick="openWhatsAppShare('🌟 *Lingo Ders Arkadaşım 2. Sınıf Matematik Karne Raporu* 🌟\n👤 Öğrenci MEB Maarif Hikayeli Problem Atölyesini ' + storyProblemScore + '/${fullScore} tam puanla tamamladı!\nTebrikler! 🏆')">
+              <button class="whatsapp-share-btn" onclick="openWhatsAppShare('🌟 *Lingo Ders Arkadaşım 2. Sınıf Matematik Karne Raporu* 🌟\n👤 Öğrenci Hikayeli Problem Atölyesini ' + storyProblemScore + '/${fullScore} tam puanla tamamladı!\nTebrikler! 🏆')">
                 📲 Karneni WhatsApp ile Paylaş
               </button>
               <button class="action-btn" style="background:#3b82f6;color:#fff;font-weight:800;font-size:14px;padding:12px 20px;" onclick="storyProblemIndex = 0; storyProblemScore = 0; storyProblemUserChoice = null; renderMathProblems();">
@@ -9238,7 +9472,7 @@
     function renderMathMultiplication() {
       recordActivity();
       currentMainTab = 'math_multiplication';
-      document.getElementById('subHeaderTitle').textContent = '✖️ 2. Sınıf MEB Maarif Modeli Doğal Sayılarla Çarpma İşlemi';
+      document.getElementById('subHeaderTitle').textContent = '✖️ 2. Sınıf Doğal Sayılarla Çarpma İşlemi';
 
       if (!multInteractiveProblem) {
         multInteractiveProblem = generateMultiplicationProblem();
@@ -9376,7 +9610,7 @@
     function renderMathDivision() {
       recordActivity();
       currentMainTab = 'math_division';
-      document.getElementById('subHeaderTitle').textContent = '➗ 2. Sınıf MEB Maarif Modeli Doğal Sayılarla Bölme İşlemi';
+      document.getElementById('subHeaderTitle').textContent = '➗ 2. Sınıf Doğal Sayılarla Bölme İşlemi';
 
       if (!divInteractiveProblem) {
         divInteractiveProblem = generateDivisionProblem();
@@ -10509,9 +10743,6 @@
               <span class="unit-badge" style="background:rgba(234,179,8,0.25);color:#fef08a;">⏰ 2. SINIF MATEMATİK • ZAMAN ÖLÇME</span>
               <div class="card-title">Saatleri Öğreniyorum (Tam, Buçuk ve Çeyrek Saatler)</div>
             </div>
-            <button class="action-btn" style="background:#f97316;color:#fff;padding:9px 14px;font-size:12px;" onclick="switchMainTab('math_money')">
-              🪙 Paralarımız (TL) Dersi ➔
-            </button>
           </div>
 
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;font-size:12px;">
@@ -10660,9 +10891,6 @@
               <span class="unit-badge" style="background:rgba(249,115,22,0.25);color:#fed7aa;">🪙 2. SINIF MATEMATİK • PARALARIMIZ (TL &amp; KURUŞ)</span>
               <div class="card-title">Paralarımızı Tanıyalım &amp; Kırtasiye Market Oyunu</div>
             </div>
-            <button class="action-btn" style="background:#eab308;color:#0f172a;padding:9px 14px;font-size:12px;font-weight:900;" onclick="switchMainTab('math_clock')">
-              ⏰ Saatler Dersine Geç
-            </button>
           </div>
 
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;font-size:12px;">
@@ -11244,7 +11472,7 @@
         <div class="card" style="border-color:rgba(16,185,129,0.5);">
           <div class="card-header-bar">
             <div>
-              <span class="unit-badge" style="background:rgba(16,185,129,0.25);color:#6ee7b7;">🎈 OYUN &amp; YARIŞMA MERKEZİ • EN YENİLER BAŞTA ⚡</span>
+              <span class="unit-badge" style="background:rgba(16,185,129,0.25);color:#6ee7b7;">🎈 OYUN &amp; YARIŞMA MERKEZİ</span>
               <div class="card-title">2 Kişilik Düello, 60 Saniye Şampiyonu &amp; Balon Patlatma</div>
             </div>
           </div>
@@ -15846,13 +16074,10 @@
             <h2 style="font-size:18px;color:#fff;margin:0;font-weight:900;">🇬🇧 İngilizce Testler &amp; Sınavlar</h2>
           </div>
 
-          <!-- EN SON EKLENENLER (EN ÜSTTE): 13 - 9. ÜNİTELER EK TEMA TESTLERİ -->
+          <!-- 13 - 9. ÜNİTELER EK TEMA TESTLERİ -->
           <div class="card" style="margin-bottom:14px;padding:14px;border:2px solid #a855f7;background:linear-gradient(135deg, rgba(168,85,247,0.16), rgba(15,23,42,0.95));">
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
               <h3 style="font-size:16px;color:#fff;margin:0;font-weight:900;">🧩 13 - 9. Ünite Testleri (10'ar Soru)</h3>
-              <span style="background:#9333ea;color:#fff;font-size:10px;font-weight:900;padding:2px 8px;border-radius:6px;">
-                🌟 EN SON EKLENENLER
-              </span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:10px;">
               ${engExtraQuizCards.map(ec => `
@@ -16626,14 +16851,9 @@
     function renderMathModuleTopNav(moduleTitle, badgeText, colorHex) {
       return `
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="action-btn" style="background:#8b5cf6;color:#fff;font-size:12px;font-weight:900;padding:8px 14px;" onclick="selectHomeSubject('math')">
-              ⬅️ Matematik Konularına Dön
-            </button>
-            <button class="action-btn" style="background:#334155;color:#f8fafc;font-size:12px;font-weight:800;padding:8px 14px;" onclick="selectHomeSubject('home')">
-              🏠 Ana Ders Menüsü
-            </button>
-          </div>
+          <button class="action-btn" style="background:#8b5cf6;color:#fff;font-size:12px;font-weight:900;padding:8px 14px;" onclick="selectHomeSubject('math')">
+            ⬅️ Matematik Konularına Dön
+          </button>
           <span style="font-size:11px;font-weight:900;background:${colorHex}22;color:${colorHex};border:1px solid ${colorHex}66;padding:4px 12px;border-radius:999px;">
             ${badgeText}
           </span>
@@ -16933,7 +17153,7 @@
       const isEven = n % 2 === 0;
 
       const html = `
-        ${renderMathModuleTopNav('Doğal Sayılar & Basamak Değeri', 'MEB 2. SINIF • SAYILAR VE İŞLEMLER', '#38bdf8')}
+        ${renderMathModuleTopNav('Doğal Sayılar & Basamak Değeri', 'SAYILAR VE İŞLEMLER', '#38bdf8')}
 
         <div class="card" style="border:2px solid #38bdf8;background:linear-gradient(145deg,rgba(15,23,42,0.96),rgba(30,41,59,0.96));">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
@@ -17078,7 +17298,7 @@
       }
 
       const html = `
-        ${renderMathModuleTopNav('Kesirler: Bütün, Yarım ve Çeyrek', 'MEB 2. SINIF • KESİRLER', '#ec4899')}
+        ${renderMathModuleTopNav('Kesirler: Bütün, Yarım ve Çeyrek', 'KESİRLER', '#ec4899')}
 
         <div class="card" style="border:2px solid #ec4899;background:linear-gradient(145deg,rgba(15,23,42,0.96),rgba(30,41,59,0.96));">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
@@ -17162,7 +17382,7 @@
       }
 
       const html = `
-        ${renderMathModuleTopNav('Uzunluk, Tartma ve Sıvı Ölçme', 'MEB 2. SINIF • ÖLÇME ÜNİTESİ', '#22c55e')}
+        ${renderMathModuleTopNav('Uzunluk, Tartma ve Sıvı Ölçme', 'ÖLÇME ÜNİTESİ', '#22c55e')}
 
         <div class="card" style="border:2px solid #22c55e;background:linear-gradient(145deg,rgba(15,23,42,0.96),rgba(30,41,59,0.96));">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
@@ -17272,7 +17492,7 @@
       }
 
       const html = `
-        ${renderMathModuleTopNav('Örüntüler, Simetri & Uzamsal İlişkiler', 'MEB 2. SINIF • GEOMETRİ & SİMETRİ', '#14b8a6')}
+        ${renderMathModuleTopNav('Örüntüler, Simetri & Uzamsal İlişkiler', 'GEOMETRİ & SİMETRİ', '#14b8a6')}
 
         <div class="card" style="border:2px solid #14b8a6;background:linear-gradient(145deg,rgba(15,23,42,0.96),rgba(30,41,59,0.96));">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
@@ -17368,7 +17588,7 @@
       const totalVotes = classFruitVotes.apple + classFruitVotes.strawberry + classFruitVotes.banana;
 
       const html = `
-        ${renderMathModuleTopNav('Tablo ve Grafik Okuma', 'MEB 2. SINIF • VERİ İŞLEME', '#6366f1')}
+        ${renderMathModuleTopNav('Tablo ve Grafik Okuma', 'VERİ İŞLEME', '#6366f1')}
 
         <div class="card" style="border:2px solid #6366f1;background:linear-gradient(145deg,rgba(15,23,42,0.96),rgba(30,41,59,0.96));">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
@@ -19499,14 +19719,9 @@
     function renderBilsemExamUI() {
       const topNavHtml = `
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="action-btn" style="background:#334155;color:#f8fafc;font-size:12px;font-weight:800;padding:8px 14px;" onclick="selectHomeSubject('math')">
-              ⬅️ Matematik Konularına Dön
-            </button>
-            <button class="action-btn" style="background:#1e293b;color:#cbd5e1;border:1px solid #475569;font-size:12px;font-weight:800;padding:8px 14px;" onclick="selectHomeSubject('home')">
-              🏠 Ana Menü
-            </button>
-          </div>
+          <button class="action-btn" style="background:#334155;color:#f8fafc;font-size:12px;font-weight:800;padding:8px 14px;" onclick="selectHomeSubject('math')">
+            ⬅️ Matematik Konularına Dön
+          </button>
           <button class="action-btn" style="background:#f43f5e;color:#fff;font-size:12px;font-weight:900;padding:8px 14px;" onclick="startBilsemExam(false)">
             🎲 Yeni 10 Soru Oluştur
           </button>
@@ -21175,14 +21390,9 @@
     function renderEngClassroomExamUI() {
       const topNavHtml = `
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="action-btn" style="background:#334155;color:#f8fafc;font-size:12px;font-weight:800;padding:8px 14px;" onclick="selectHomeSubject('english')">
-              ⬅️ İngilizce Konularına Dön
-            </button>
-            <button class="action-btn" style="background:#1e293b;color:#cbd5e1;border:1px solid #475569;font-size:12px;font-weight:800;padding:8px 14px;" onclick="selectHomeSubject('home')">
-              🏠 Ana Menü
-            </button>
-          </div>
+          <button class="action-btn" style="background:#334155;color:#f8fafc;font-size:12px;font-weight:800;padding:8px 14px;" onclick="selectHomeSubject('english')">
+            ⬅️ İngilizce Konularına Dön
+          </button>
           <button class="action-btn" style="background:#0ea5e9;color:#0f172a;font-size:12px;font-weight:900;padding:8px 14px;" onclick="startEngClassroomExam(false)">
             🎲 Yeni Karışık 10 Soru Oluştur
           </button>
@@ -22305,9 +22515,6 @@
             <button class="action-btn" style="background:${engNumState.direction === 'backward' ? '#f59e0b' : '#1e293b'};color:${engNumState.direction === 'backward' ? '#0f172a' : '#cbd5e1'};border:1.5px solid #475569;font-size:11px;font-weight:900;padding:6px 10px;" onclick="setEngNumDirection('${engNumState.direction === 'forward' ? 'backward' : 'forward'}')">
               ${engNumState.direction === 'backward' ? '🚀 Geriye (20→1)' : '➡️ İleriye (1→20)'}
             </button>
-            <button class="action-btn" style="background:rgba(139,92,246,0.22);color:#e9d5ff;border:1.5px solid #8b5cf6;font-size:11px;font-weight:900;padding:6px 10px;" onclick="openAiVoiceSettingsModal()">
-              🎙️ AI Ses
-            </button>
           </div>
         </div>
       `;
@@ -22782,14 +22989,9 @@
     function getEngExtraNavBarHtml(topicId, title, badgeColor) {
       return `
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="action-btn" style="background:#334155;color:#f8fafc;font-size:12px;font-weight:800;padding:8px 14px;" onclick="selectHomeSubject('english')">
-              ⬅️ İngilizce Konularına Dön
-            </button>
-            <button class="action-btn" style="background:#1e293b;color:#cbd5e1;border:1px solid #475569;font-size:12px;font-weight:800;padding:8px 14px;" onclick="selectHomeSubject('home')">
-              🏠 Ana Ders Menüsü
-            </button>
-          </div>
+          <button class="action-btn" style="background:#334155;color:#f8fafc;font-size:12px;font-weight:800;padding:8px 14px;" onclick="selectHomeSubject('english')">
+            ⬅️ İngilizce Konularına Dön
+          </button>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="action-btn" style="background:${engExtraTopicMode === 'lesson' ? badgeColor : '#1e293b'};color:#fff;border:2px solid ${badgeColor};font-size:12px;font-weight:900;padding:8px 14px;" onclick="openEngExtraTopic('${topicId}','lesson')">
               📖 1. Sesli Konu &amp; Atölye
@@ -23080,7 +23282,7 @@
         <div class="card" style="border:2px solid #f59e0b;background:linear-gradient(135deg,rgba(245,158,11,0.16),rgba(15,23,42,0.96));">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
             <div>
-              <span style="background:#f59e0b;color:#0f172a;font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;">MEB 2. SINIF • 9. ÜNİTE</span>
+              <span style="background:#f59e0b;color:#0f172a;font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;">9. ÜNİTE</span>
               <h3 style="font-size:21px;color:#fde047;font-weight:900;margin:4px 0 0;">🧸🪁 Toys &amp; Games (Oyuncaklar, Oyunlar &amp; Kaç Tane?)</h3>
             </div>
             <button class="action-btn" style="background:#f59e0b;color:#0f172a;font-weight:900;font-size:12px;" onclick="speakText('Unit nine. Toys and Games! How many toys have you got?')">
@@ -23253,7 +23455,7 @@
         <div class="card" style="border:2px solid #10b981;background:linear-gradient(135deg,rgba(16,185,129,0.16),rgba(15,23,42,0.96));">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
             <div>
-              <span style="background:#10b981;color:#0f172a;font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;">MEB 2. SINIF • 10. ÜNİTE</span>
+              <span style="background:#10b981;color:#0f172a;font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;">10. ÜNİTE</span>
               <h3 style="font-size:21px;color:#6ee7b7;font-weight:900;margin:4px 0 0;">🐾🐶 My Pet &amp; Animals (Hayvanlar, Konumlar: In / On / Under &amp; Yetenekler)</h3>
             </div>
             <button class="action-btn" style="background:#10b981;color:#0f172a;font-weight:900;font-size:12px;" onclick="speakText('Unit ten. My Pet and Animals! Where is the cat? It is on the table!')">
@@ -23363,7 +23565,7 @@
         <div class="card" style="border:2px solid #ec4899;background:linear-gradient(135deg,rgba(236,72,153,0.16),rgba(15,23,42,0.96));">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
             <div>
-              <span style="background:#ec4899;color:#fff;font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;">MEB 2. SINIF • 11. ÜNİTE</span>
+              <span style="background:#ec4899;color:#fff;font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;">11. ÜNİTE</span>
               <h3 style="font-size:21px;color:#f9a8d4;font-weight:900;margin:4px 0 0;">🍓🍎 Fruits, Food &amp; Drinks (Meyveler, Yiyecekler &amp; I Like / Don't Like)</h3>
             </div>
             <button class="action-btn" style="background:#ec4899;color:#fff;font-weight:900;font-size:12px;" onclick="speakText('Unit eleven. Fruits and Food! Do you like strawberries? Yes, I do! Yummy!')">
@@ -23495,7 +23697,7 @@
         <div class="card" style="border:2px solid #06b6d4;background:linear-gradient(135deg,rgba(6,182,212,0.16),rgba(15,23,42,0.96));">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
             <div>
-              <span style="background:#06b6d4;color:#0f172a;font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;">MEB 2. SINIF • 12. ÜNİTE</span>
+              <span style="background:#06b6d4;color:#0f172a;font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;">12. ÜNİTE</span>
               <h3 style="font-size:21px;color:#67e8f9;font-weight:900;margin:4px 0 0;">🚴☀️ Actions, Abilities (Can / Can't) &amp; Weather (Hava Durumu)</h3>
             </div>
             <button class="action-btn" style="background:#06b6d4;color:#0f172a;font-weight:900;font-size:12px;" onclick="speakText('Unit twelve! I can ride a bike! Can you swim? Yes, I can! How is the weather? It is sunny!')">
@@ -26172,13 +26374,10 @@
       const records = getTurkishReadingRecords();
       return `
         <div style="margin-bottom:28px;">
-          <!-- ÜST DÖNÜŞ & RAPOR BUTONLARI -->
+          <!-- ÜST DÖNÜŞ BUTONU -->
           <div style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
             <button class="action-btn" style="background:#334155;color:#f8fafc;font-size:13px;font-weight:800;padding:8px 16px;display:inline-flex;align-items:center;gap:6px;" onclick="selectHomeSubject('home')">
               ⬅️ Ana Ders Menüsüne Dön
-            </button>
-            <button class="action-btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#0f172a;font-size:13px;font-weight:900;padding:8px 16px;display:inline-flex;align-items:center;gap:6px;" onclick="openParentGateModal()">
-              👨‍👩‍👧 Ebeveyn Okuma Karnesi ➔
             </button>
           </div>
 
@@ -26314,6 +26513,16 @@
         }
       }, 1000);
 
+      const openedBook = turkishBooksBank.find(b => b.id === bookId);
+      if (openedBook && typeof saveLastStudiedLesson === 'function') {
+        saveLastStudiedLesson({
+          tabId: 'turkish_reader',
+          bookId: openedBook.id,
+          title: openedBook.title,
+          icon: openedBook.icon || '📖'
+        });
+      }
+
       switchMainTab('turkish_reader');
     }
 
@@ -26386,24 +26595,28 @@
 
       const html = `
         <div style="max-width:760px;margin:0 auto;padding-bottom:30px;">
-          <!-- BARTU KAHRAMAN STATÜ ÇUBUĞU & ETKİLEŞİM ARAÇLARI -->
-          <div style="background:linear-gradient(135deg,rgba(245,158,11,0.2),rgba(15,23,42,0.95));border:1px solid #f59e0b;border-radius:14px;padding:8px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-            <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900;color:#fde047;">
-              <span>👑 Kahramanımız: <strong>${getStudentName()}</strong></span>
-              <span style="color:#64748b;">•</span>
-              <span style="color:#38bdf8;">⭐ Altın Kelimeler: <span id="bartuGoldWordCounter">${getBartuGoldenWordsCount()}</span></span>
+          <!-- ÜST ARAÇ ÇUBUĞU (KİTAPLIK, ALTIN KELİMELER, STÜDYO & DEFTER) -->
+          <div style="background:rgba(15,23,42,0.92);border:1px solid #334155;border-radius:14px;padding:8px 12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button class="action-btn" style="background:#334155;color:#fff;font-size:12px;padding:6px 12px;font-weight:800;" onclick="selectHomeSubject('turkish')">
+                ⬅️ Kitaplık
+              </button>
+              <span style="font-size:12px;font-weight:900;color:#38bdf8;">⭐ Altın: <span id="bartuGoldWordCounter">${getBartuGoldenWordsCount()}</span></span>
+              <span style="background:rgba(255,255,255,0.06);color:#fde047;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:900;">
+                ⏱️ <span id="turkishLiveTimerDisplay">${formatTimerClock(turkishReaderElapsedSeconds)}</span>
+              </span>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="action-btn" style="background:linear-gradient(135deg,#ec4899,#8b5cf6);color:#fff;font-size:11px;font-weight:900;padding:5px 10px;border-radius:8px;" onclick="openAiCreativeStudio('image','${book.id}',${curPage.pageNum})">
-                🎨 Bu Sahneyi AI ile Çiz
+              <button class="action-btn" style="background:linear-gradient(135deg,#ec4899,#8b5cf6);color:#fff;font-size:11px;font-weight:900;padding:6px 10px;border-radius:8px;" onclick="openAiCreativeStudio('image','${book.id}',${curPage.pageNum})">
+                🎨 AI Çiz
               </button>
-              <button class="action-btn" style="background:linear-gradient(135deg,#0284c7,#06b6d4);color:#fff;font-size:11px;font-weight:900;padding:5px 10px;border-radius:8px;" onclick="openAiCreativeStudio('video','${book.id}',${curPage.pageNum})">
-                🎬 Kitabı Çizgi Film Yap
+              <button class="action-btn" style="background:linear-gradient(135deg,#0284c7,#06b6d4);color:#fff;font-size:11px;font-weight:900;padding:6px 10px;border-radius:8px;" onclick="openAiCreativeStudio('video','${book.id}',${curPage.pageNum})">
+                🎬 Çizgi Film
               </button>
-              <button id="bartuScratchpadToggleBtn" class="action-btn" style="background:#475569;color:#fde047;font-size:11px;font-weight:900;padding:5px 10px;border-radius:8px;" onclick="toggleBartuScratchpad()">
-                ✏️ Dedektif Defteri
+              <button id="bartuScratchpadToggleBtn" class="action-btn" style="background:#475569;color:#fde047;font-size:11px;font-weight:900;padding:6px 10px;border-radius:8px;" onclick="toggleBartuScratchpad()">
+                ✏️ Defter
               </button>
-              <button class="action-btn" style="background:#7c3aed;color:#fff;font-size:11px;font-weight:900;padding:5px 10px;border-radius:8px;" onclick="openBartuCollectionModal()">
+              <button class="action-btn" style="background:#7c3aed;color:#fff;font-size:11px;font-weight:900;padding:6px 10px;border-radius:8px;" onclick="openBartuCollectionModal()">
                 🃏 Albüm
               </button>
             </div>
@@ -26427,60 +26640,41 @@
             <canvas id="bartuCanvas" style="background:#1e293b;border-radius:12px;display:block;width:100%;height:180px;touch-action:none;cursor:crosshair;"></canvas>
           </div>
 
-          <!-- ÜST KONTROL ÇUBUĞU (KİTAPLIK DÖNÜŞ, FONT AYARI, SAYAÇ & SESLİ OKUMA) -->
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;background:#1e293b;border:1px solid #334155;border-radius:14px;padding:10px 14px;">
-            <div style="display:flex;align-items:center;gap:8px;">
-              <button class="action-btn" style="background:#334155;color:#fff;font-size:12px;padding:7px 12px;font-weight:800;" onclick="selectHomeSubject('turkish')">
-                ⬅️ Kitaplığa Dön
-              </button>
-              <div style="background:rgba(255,255,255,0.06);color:#fde047;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:900;">
-                ⏱️ <span id="turkishLiveTimerDisplay">${formatTimerClock(turkishReaderElapsedSeconds)}</span>
-              </div>
+          <!-- OKUMA VE SES KONTROLLERİ -->
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;background:#1e293b;border:1px solid #334155;border-radius:14px;padding:8px 12px;">
+            <div style="display:inline-flex;align-items:center;gap:4px;background:#0f172a;border:1px solid #475569;border-radius:10px;padding:2px 6px;">
+              <span style="font-size:11px;color:#94a3b8;font-weight:800;padding-left:4px;">Yazı:</span>
+              <button onclick="changeTurkishReaderFontSize(-2)" style="background:#334155;color:#fff;border:none;border-radius:6px;width:28px;height:28px;font-size:13px;font-weight:900;cursor:pointer;">A-</button>
+              <span id="turkishFontSizeLabel" style="font-size:11px;font-weight:900;color:#38bdf8;min-width:28px;text-align:center;">${turkishReaderFontSize}px</span>
+              <button onclick="changeTurkishReaderFontSize(2)" style="background:#334155;color:#fff;border:none;border-radius:6px;width:28px;height:28px;font-size:13px;font-weight:900;cursor:pointer;">A+</button>
             </div>
-
-            <!-- BÜYÜK FONT SEÇİCİ VE SES BUTONU -->
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <div style="display:inline-flex;align-items:center;gap:4px;background:#0f172a;border:1px solid #475569;border-radius:10px;padding:2px 6px;">
-                <span style="font-size:11px;color:#94a3b8;font-weight:800;padding-left:4px;">Yazı:</span>
-                <button onclick="changeTurkishReaderFontSize(-2)" style="background:#334155;color:#fff;border:none;border-radius:6px;width:28px;height:28px;font-size:13px;font-weight:900;cursor:pointer;">A-</button>
-                <span id="turkishFontSizeLabel" style="font-size:11px;font-weight:900;color:#38bdf8;min-width:28px;text-align:center;">${turkishReaderFontSize}px</span>
-                <button onclick="changeTurkishReaderFontSize(2)" style="background:#334155;color:#fff;border:none;border-radius:6px;width:28px;height:28px;font-size:13px;font-weight:900;cursor:pointer;">A+</button>
-              </div>
-
-              <div style="display:flex;align-items:center;gap:6px;">
-                <button id="bartuRecordVoiceBtn" class="action-btn" style="background:#ec4899;color:#fff;font-size:12px;font-weight:900;padding:7px 12px;" onclick="toggleBartuVoiceRecording()">
-                  🎤 Sesimi Kaydet
-                </button>
-                <button id="turkishSpeechToggleBtn" class="action-btn" style="background:#0284c7;color:#fff;font-size:12px;font-weight:900;padding:7px 12px;" onclick="toggleTurkishReaderSpeech()">
-                  🔊 Sesli Oku
-                </button>
-                <button class="action-btn" style="background:rgba(139,92,246,0.28);border:1.5px solid #8b5cf6;color:#e9d5ff;font-size:12px;font-weight:900;padding:7px 10px;" onclick="openAiVoiceSettingsModal()" title="AI Doğal Ses Motorunu Ayarla">
-                  🎙️ AI Ses
-                </button>
-              </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button id="bartuRecordVoiceBtn" class="action-btn" style="background:#ec4899;color:#fff;font-size:12px;font-weight:900;padding:7px 12px;" onclick="toggleBartuVoiceRecording()">
+                🎤 Sesimi Kaydet
+              </button>
+              <button id="turkishSpeechToggleBtn" class="action-btn" style="background:#0284c7;color:#fff;font-size:12px;font-weight:900;padding:7px 12px;" onclick="toggleTurkishReaderSpeech()">
+                🔊 Sesli Oku
+              </button>
             </div>
           </div>
 
           <!-- KİTAP KAPAK & BÖLÜM ÇUBUĞU -->
           <div id="turkishReaderMainCard" class="card" style="border:2px solid ${book.themeColor};background:linear-gradient(135deg, rgba(30,41,59,0.95), rgba(15,23,42,0.98));padding:20px;margin-bottom:16px;">
             <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:12px;">
-              <div class="character-float-anim" style="position:relative;">
+              <div style="position:relative;">
                 ${effectivePageImg ? `
-                  <img id="turkishReaderHeaderThumbnail" class="character-glow-anim" src="${effectivePageImg}" alt="${book.title}" decoding="async" style="width:76px;height:76px;border-radius:16px;object-fit:cover;border:2px solid ${book.themeColor};box-shadow:0 8px 20px rgba(0,0,0,0.5);display:block;" onerror="this.style.display='none'" />
+                  <img id="turkishReaderHeaderThumbnail" src="${effectivePageImg}" alt="${book.title}" decoding="async" style="width:72px;height:72px;border-radius:14px;object-fit:cover;border:2px solid ${book.themeColor};box-shadow:0 6px 16px rgba(0,0,0,0.45);display:block;" onerror="this.style.display='none'" />
                 ` : `
-                  <div class="character-glow-anim" style="width:72px;height:72px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:38px;background:rgba(236,72,153,0.25);border:2px solid #ec4899;box-shadow:0 8px 20px rgba(0,0,0,0.5);">
+                  <div style="width:72px;height:72px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:38px;background:rgba(236,72,153,0.25);border:2px solid #ec4899;box-shadow:0 6px 16px rgba(0,0,0,0.45);">
                     ${book.icon}
                   </div>
                 `}
-                <div class="jet-pulse" style="position:absolute;bottom:-4px;right:-4px;background:#f59e0b;color:#0f172a;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;border:2px solid #0f172a;box-shadow:0 2px 8px rgba(245,158,11,0.6);" title="${book.icon} Yol Arkadaşın">
-                  ${book.icon}
-                </div>
               </div>
               <div style="flex:1;min-width:220px;">
                 <span style="background:${book.badgeColor};color:#fff;font-size:10px;font-weight:900;padding:2px 8px;border-radius:6px;">
-                  ${book.badge} • 2. SINIF OKUMA KİTABI
+                  ${book.badge}
                 </span>
-                ${book.author ? `<span style="background:rgba(245,158,11,0.22);color:#fde047;border:1px solid rgba(245,158,11,0.45);font-size:10px;font-weight:900;padding:2px 8px;border-radius:6px;margin-left:4px;">✍️ Yazar: ${book.author}</span>` : ''}
+                ${book.author ? `<span style="background:rgba(245,158,11,0.22);color:#fde047;border:1px solid rgba(245,158,11,0.45);font-size:10px;font-weight:900;padding:2px 8px;border-radius:6px;margin-left:4px;">✍️ ${book.author}</span>` : ''}
                 <h2 style="font-size:22px;color:#fff;font-weight:900;margin:4px 0 2px;">${book.title}</h2>
                 <div style="font-size:12px;color:#fde047;font-weight:800;">${curPage.title}</div>
               </div>
@@ -26495,23 +26689,13 @@
               `).join('')}
             </div>
 
-            <!-- SAYFAYI VE BÖLÜMÜ ANLATAN CANLI RESİM BANNERI (HAREKETLİ KARAKTER & SAHNE) -->
+            <!-- SAYFA SAHNE GÖRSELİ -->
             ${effectivePageImg ? `
               <div class="scene-banner-container" style="border-radius:18px;overflow:hidden;margin-bottom:18px;border:2px solid ${book.themeColor};box-shadow:0 10px 28px rgba(0,0,0,0.5);background:#0f172a;position:relative;">
                 <img src="${effectivePageImg}" alt="${curPage.title}" decoding="async" style="width:100%;max-height:300px;object-fit:cover;display:block;" onerror="this.onerror=null;this.src='${book.coverImg || ''}';" />
-                
-                <!-- CANLI HAREKET EDEN YOL ARKADAŞI ROZETİ (ASTROBOT / DİNOZOR / MARİO VS.) -->
-                <div class="companion-mascot-badge" onclick="playGameAudio('star')" style="position:absolute;top:12px;right:12px;background:rgba(15,23,42,0.88);backdrop-filter:blur(8px);border:2px solid #fde047;border-radius:999px;padding:4px 12px 4px 8px;display:flex;align-items:center;gap:6px;box-shadow:0 6px 18px rgba(0,0,0,0.5);" title="Dokun ve Yıldız Parıltısı Kazan! ⭐">
-                  <span style="font-size:22px;line-height:1;" class="character-float-anim">${book.icon}</span>
-                  <div style="line-height:1.2;">
-                    <div style="font-size:10px;font-weight:900;color:#fde047;">${getStudentName()}'nun Arkadaşı</div>
-                    <div style="font-size:9px;color:#94a3b8;font-weight:800;">Okuma Rehberi ✨</div>
-                  </div>
-                </div>
-
                 <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top, rgba(15,23,42,0.95) 15%, rgba(15,23,42,0.5) 60%, transparent);padding:14px 18px 10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                  <div style="font-size:14px;font-weight:900;color:#fde047;text-shadow:0 1px 4px rgba(0,0,0,0.9);display:flex;align-items:center;gap:6px;">
-                    <span class="character-float-anim">🎨</span> <span>${curPage.title}</span>
+                  <div style="font-size:14px;font-weight:900;color:#fde047;text-shadow:0 1px 4px rgba(0,0,0,0.9);">
+                    ${curPage.title}
                   </div>
                   <div style="font-size:12px;font-weight:800;color:#f8fafc;background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.2);padding:3px 10px;border-radius:8px;">
                     📖 Bölüm ${curPage.pageNum} / ${book.pages.length}
@@ -26801,7 +26985,7 @@
                 </div>
                 <div style="font-size:10px;color:#cbd5e1;">${formatTimerClock(turkishReaderElapsedSeconds)} sürede okundu (${speedResult.wpm} Kelime/Dk)</div>
                 <div style="font-size:10px;color:#34d399;font-weight:800;margin-top:3px;">${speedResult.label}</div>
-   <div style="font-size:9px;color:#94a3b8;margin-top:2px;">(MEB Maarif Modeli 2. Sınıf Hedefi: 70-80 Kelime/Dk)</div>
+   <div style="font-size:9px;color:#94a3b8;margin-top:2px;">(2. Sınıf Akıcı Okuma Hedefi: 70-80 Kelime/Dk)</div>
               </div>
 
               <div style="background:#0f172a;border:2px solid #10b981;border-radius:14px;padding:14px;text-align:center;">
@@ -27643,11 +27827,8 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
             <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
               <div style="font-size:38px;background:linear-gradient(135deg,#ec4899,#8b5cf6);padding:10px;border-radius:16px;">🎨🎬</div>
               <div style="flex:1;min-width:220px;">
-                <span style="background:#10b981;color:#052e16;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px;">
-                  ÜCRETSİZ AÇIK KAYNAK AI • API KEY YOK
-                </span>
-                <h2 style="font-size:20px;color:#fff;font-weight:900;margin:4px 0 2px;">Açık Kaynak AI Resim &amp; Animasyon Video Stüdyosu</h2>
-                <p style="font-size:12px;color:#cbd5e1;margin:0;">Pollinations FLUX ile hikayelere özel AI sahneler çiz, AI Ses ile canlı çizgi film oynat ve <strong>.webm</strong> video olarak kaydet!</p>
+                <h2 style="font-size:20px;color:#fff;font-weight:900;margin:0 0 4px;">AI Resim &amp; Animasyon Video Stüdyosu</h2>
+                <p style="font-size:12px;color:#cbd5e1;margin:0;">Hikayelere özel AI sahneler çiz, AI Ses ile canlı çizgi film oynat ve video olarak indir!</p>
               </div>
             </div>
           </div>
@@ -27677,7 +27858,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
                     ▶️ Sesli Çizgi Film Oynat
                   </button>
                   <button class="action-btn" style="flex:1;min-width:180px;background:linear-gradient(135deg,#ec4899,#e11d48);color:#fff;font-size:13px;font-weight:900;padding:11px 14px;" onclick="startAiVideoTheaterPlayback(true)">
-                    🔴 Video Üret &amp; İndir (.webm)
+                    🔴 Video Oluştur &amp; İndir
                   </button>
                 ` : `
                   <button class="action-btn" style="flex:1;background:#ef4444;color:#fff;font-size:13px;font-weight:900;padding:11px 14px;" onclick="stopAiVideoTheaterPlayback();renderAiCreativeStudio()">
@@ -27803,7 +27984,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
        PWA, SAFARI & CHROME OTOMATİK GÜNCELLEME SİSTEMİ
        (Ana ekrana eklenen ikonların güncel sürümü otomatik alması için)
     ======================================================== */
-    const CURRENT_APP_VERSION = '4.14.6';
+    const CURRENT_APP_VERSION = '4.15.0';
     (function syncFooterVersionLabel() {
       const btn = document.getElementById('footerRefreshVersionBtn');
       if (btn) btn.textContent = `🔄 Sürümü Yenile (v${CURRENT_APP_VERSION})`;
@@ -28035,41 +28216,22 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
         hideInstallButtons();
         return;
       }
-      const headerBtn = document.getElementById('installAppHeaderBtn');
       const footerBtn = document.getElementById('installAppFooterBtn');
-      if (headerBtn) headerBtn.style.display = 'inline-flex';
       if (footerBtn) footerBtn.style.display = 'inline-block';
     }
 
     function hideInstallButtons() {
-      const headerBtn = document.getElementById('installAppHeaderBtn');
       const footerBtn = document.getElementById('installAppFooterBtn');
-      if (headerBtn) headerBtn.style.display = 'none';
       if (footerBtn) footerBtn.style.display = 'none';
     }
 
-    // Otomatik Karşılama Kontrolü (Yeni cihazda açıldığında 2.4 saniye sonra tetiklenir)
+    // Kurulum butonu görünürlük kontrolü (zorlayıcı otomatik pencere açılmaz)
     function checkAutoInstallPrompt() {
       if (isRunningStandalone()) {
-        console.log('[PWA] Uygulama zaten ana ekrandan çalışıyor, kurulum uyarısı gizlendi.');
         hideInstallButtons();
         return;
       }
-
       updateInstallButtonsVisibility();
-
-      // Kullanıcı daha önce "Daha Sonra" demiş mi ve üzerinden 24 saat geçmiş mi?
-      const dismissedUntil = localStorage.getItem('lingo_install_dismissed_until');
-      if (dismissedUntil && Date.now() < parseInt(dismissedUntil)) {
-        return;
-      }
-
-      // Yeni cihazda veya tarayıcıda ilk kez açıldığında kullanıcıya sor
-      setTimeout(() => {
-        if (!isRunningStandalone() && !document.getElementById('pwaInstallModal')) {
-          showPwaInstallModal();
-        }
-      }, 2400);
     }
 
     function showPwaInstallModal() {

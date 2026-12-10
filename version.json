@@ -1,5 +1,5 @@
 {
-  "version": "4.14.6",
+  "version": "4.15.0",
   "releaseDate": "2026-12-10",
-  "notes": "Otomatik Mikrofon & Senkronize Sürekli Dinleme (v4.14.6): Sen Say adımına geçince mikrofon otomatik açılır; kelime imleci senkronizasyonu, yerinde ekran güncellemesi ve yumuşak onay sesi ile tek söyleyişte kesintisiz algılama sağlandı."
+  "notes": "Genel Sadeleştirme & Akıllı Öğrenme Araçları (v4.15.0): Tüm derslerde gereksiz logo, rozet ve tekrar eden butonlar temizlendi; Kaldığın Yerden Devam Et, 7 Günlük Çalışma Serisi, Anında Arama, Günün 5 Soruluk Karma Sınavı ve Akıllı Yanlış Tekrarı eklendi."
 }
