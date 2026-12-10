@@ -1195,7 +1195,7 @@
           📲 Ana Ekrana Ekle
         </button>
         <button id="footerRefreshVersionBtn" onclick="manualCheckForUpdates(true)" class="action-btn" style="background:#06b6d4;color:#0f172a;font-size:11px;padding:7px 12px;font-weight:900;" title="Önbelleği temizle ve son sürümü yükle">
-          🔄 Sürümü Yenile (v4.14.1)
+          🔄 Sürümü Yenile (v4.14.2)
         </button>
         <button onclick="switchMainTab('fun_games')" class="action-btn" style="background:#8b5cf6;color:#fff;font-size:11px;padding:7px 12px;font-weight:900;">
           🎈 Oyun &amp; Düello
@@ -2067,7 +2067,7 @@
       return {
         id: 'full_snapshot',
         backupSchema: 'LINGO_BACKUP_V1',
-        appVersion: typeof CURRENT_APP_VERSION !== 'undefined' ? CURRENT_APP_VERSION : '4.14.1',
+        appVersion: typeof CURRENT_APP_VERSION !== 'undefined' ? CURRENT_APP_VERSION : '4.14.2',
         savedAt: nowIso,
         parentLogs: (parentLogs && typeof parentLogs === 'object') ? parentLogs : {},
         lessonRecords: (lessonRecords && typeof lessonRecords === 'object') ? lessonRecords : {},
@@ -3533,14 +3533,20 @@
       updateAiVoiceHeaderBadge();
     }
 
+    const SILENT_WAV_DATA_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
     const aiVoiceRuntime = {
       token: 0,
       currentAudio: null,
       currentAudioUrl: null,
-      currentSource: null,
-      audioCtx: null,
+      activePlayAbort: null,
+      sharedAudio: null,
+      sharedAudioUnlocked: false,
+      unlockInProgress: false,
+      lastNativeCancelAt: 0,
       piperModPromise: null,
-      piperSessions: {},
+      activePiperVoiceId: '',
+      activePiperSession: null,
       piperCreateQueue: Promise.resolve(),
       storedVoiceIds: new Set(),
       storedCheckedOnce: false,
@@ -3554,20 +3560,39 @@
       lastAutoHydrateTryAt: 0
     };
 
-    function unlockAiAudioContext() {
-      if (typeof window === 'undefined') return null;
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return null;
+    function unlockSharedHtmlAudio() {
+      if (typeof Audio === 'undefined') return null;
       try {
-        if (!aiVoiceRuntime.audioCtx) {
-          aiVoiceRuntime.audioCtx = new AudioCtx();
+        if (!aiVoiceRuntime.sharedAudio) {
+          aiVoiceRuntime.sharedAudio = new Audio();
+          aiVoiceRuntime.sharedAudio.preload = 'auto';
         }
-        const ctx = aiVoiceRuntime.audioCtx;
-        if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
-          ctx.resume().catch(() => {});
+        const a = aiVoiceRuntime.sharedAudio;
+        if (!aiVoiceRuntime.sharedAudioUnlocked && !aiVoiceRuntime.unlockInProgress && !aiVoiceRuntime.currentAudio) {
+          aiVoiceRuntime.unlockInProgress = true;
+          const safetyTimer = setTimeout(() => {
+            aiVoiceRuntime.unlockInProgress = false;
+          }, 600);
+          a.src = SILENT_WAV_DATA_URI;
+          const p = a.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              clearTimeout(safetyTimer);
+              aiVoiceRuntime.sharedAudioUnlocked = true;
+              aiVoiceRuntime.unlockInProgress = false;
+            }).catch(() => {
+              clearTimeout(safetyTimer);
+              aiVoiceRuntime.unlockInProgress = false;
+            });
+          } else {
+            clearTimeout(safetyTimer);
+            aiVoiceRuntime.sharedAudioUnlocked = true;
+            aiVoiceRuntime.unlockInProgress = false;
+          }
         }
-        return ctx;
+        return a;
       } catch (e) {
+        aiVoiceRuntime.unlockInProgress = false;
         return null;
       }
     }
@@ -3586,20 +3611,17 @@
 
     function stopAllSpeech() {
       aiVoiceRuntime.token++;
-      if (aiVoiceRuntime.currentSource) {
-        try {
-          aiVoiceRuntime.currentSource.onended = null;
-          aiVoiceRuntime.currentSource.stop();
-          aiVoiceRuntime.currentSource.disconnect();
-        } catch (e) {}
-        aiVoiceRuntime.currentSource = null;
+      if (typeof aiVoiceRuntime.activePlayAbort === 'function') {
+        const abortFn = aiVoiceRuntime.activePlayAbort;
+        aiVoiceRuntime.activePlayAbort = null;
+        try { abortFn(); } catch (e) {}
       }
       if (aiVoiceRuntime.currentAudio) {
         try {
           aiVoiceRuntime.currentAudio.onended = null;
           aiVoiceRuntime.currentAudio.onerror = null;
+          aiVoiceRuntime.currentAudio.onloadedmetadata = null;
           aiVoiceRuntime.currentAudio.pause();
-          aiVoiceRuntime.currentAudio.src = '';
         } catch (e) {}
         aiVoiceRuntime.currentAudio = null;
       }
@@ -3608,7 +3630,12 @@
         aiVoiceRuntime.currentAudioUrl = null;
       }
       if (typeof window !== 'undefined' && window.speechSynthesis) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
+        try {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+            aiVoiceRuntime.lastNativeCancelAt = Date.now();
+          }
+        } catch (e) {}
       }
     }
 
@@ -3678,7 +3705,7 @@
         const list = window.speechSynthesis.getVoices() || [];
         return list
           .map(v => ({ voice: v, score: scoreSpeechVoice(v, langPrefix) }))
-          .filter(item => item.score > 0)
+          .filter(item => item.score > -200)
           .sort((a, b) => b.score - a.score)
           .map(item => item.voice);
       } catch (e) {
@@ -3748,73 +3775,45 @@
           nextStep();
         }
       };
-      speakChunk();
+      // Yalnızca az önce speechSynthesis.cancel() çağrıldıysa Chrome bug'ını önlemek için 45ms bekle; yoksa kullanıcı jesti içinde hemen konuş
+      const msSinceCancel = Date.now() - (aiVoiceRuntime.lastNativeCancelAt || 0);
+      if (msSinceCancel < 60) {
+        setTimeout(speakChunk, 45);
+      } else {
+        speakChunk();
+      }
     }
 
-    async function playAudioBlob(blob, rate, token) {
-      if (token !== aiVoiceRuntime.token || !soundEnabled || !blob) {
-        return false;
-      }
-      const safeRate = Math.max(0.7, Math.min(1.3, Number(rate) || 1.0));
-
-      // Öncelik 1: Kilidi açılmış Web Audio API (Safari/Android/iOS asenkron oynatmada NotAllowedError vermez)
-      const ctx = unlockAiAudioContext();
-      if (ctx && typeof blob.arrayBuffer === 'function' && typeof ctx.decodeAudioData === 'function') {
-        try {
-          if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
-            await ctx.resume();
-          }
-          const arrBuf = await blob.arrayBuffer();
-          if (token !== aiVoiceRuntime.token || !soundEnabled) return false;
-          const decoded = await ctx.decodeAudioData(arrBuf);
-          if (token !== aiVoiceRuntime.token || !soundEnabled) return false;
-
-          return await new Promise((resolve) => {
-            const src = ctx.createBufferSource();
-            src.buffer = decoded;
-            src.playbackRate.value = safeRate;
-            src.connect(ctx.destination);
-            aiVoiceRuntime.currentSource = src;
-
-            let settled = false;
-            const estMs = Math.max(2500, Math.round(((decoded.duration || 3) / safeRate) * 1000) + 1200);
-            const watchdog = setTimeout(() => finish(true), estMs);
-            const finish = (ok) => {
-              if (settled) return;
-              settled = true;
-              clearTimeout(watchdog);
-              if (aiVoiceRuntime.currentSource === src) {
-                aiVoiceRuntime.currentSource = null;
-              }
-              try { src.onended = null; src.disconnect(); } catch (e) {}
-              resolve(ok);
-            };
-            src.onended = () => finish(true);
-            src.start(0);
-          });
-        } catch (e) {
-          // AudioContext desteklemezse veya decode başarısızsa HTMLAudio'ya düş
-        }
-      }
-
-      // Öncelik 2: Standart HTML5 Audio öğesi
+    function playAudioBlob(blob, rate, token) {
       return new Promise((resolve) => {
-        if (token !== aiVoiceRuntime.token || !soundEnabled) {
+        if (token !== aiVoiceRuntime.token || !soundEnabled || !blob) {
           resolve(false);
           return;
         }
         try {
           const url = URL.createObjectURL(blob);
-          const audio = new Audio(url);
-          audio.playbackRate = safeRate;
-          aiVoiceRuntime.currentAudio = audio;
-          aiVoiceRuntime.currentAudioUrl = url;
+          const useShared = !!(aiVoiceRuntime.sharedAudio && !aiVoiceRuntime.unlockInProgress);
+          let activeAudio = useShared ? aiVoiceRuntime.sharedAudio : new Audio();
+          const safeRate = Math.max(0.7, Math.min(1.3, Number(rate) || 1.0));
+
+          const clearTargetListeners = (target) => {
+            if (!target) return;
+            target.onended = null;
+            target.onerror = null;
+            target.onloadedmetadata = null;
+          };
 
           let settled = false;
+          let watchdog = setTimeout(() => finish(false), 7500);
           const finish = (ok) => {
             if (settled) return;
             settled = true;
-            if (aiVoiceRuntime.currentAudio === audio) {
+            clearTimeout(watchdog);
+            clearTargetListeners(activeAudio);
+            if (aiVoiceRuntime.activePlayAbort === abortThisPlay) {
+              aiVoiceRuntime.activePlayAbort = null;
+            }
+            if (aiVoiceRuntime.currentAudio === activeAudio) {
               aiVoiceRuntime.currentAudio = null;
             }
             if (aiVoiceRuntime.currentAudioUrl === url) {
@@ -3825,13 +3824,48 @@
             }
             resolve(ok);
           };
+          const abortThisPlay = () => finish(false);
+          aiVoiceRuntime.activePlayAbort = abortThisPlay;
 
-          audio.onended = () => finish(true);
-          audio.onerror = () => finish(false);
+          const attachAndPlay = (target, setSource) => {
+            clearTargetListeners(activeAudio);
+            activeAudio = target;
+            try { target.pause(); } catch (e) {}
+            if (setSource) {
+              target.src = url;
+            }
+            target.playbackRate = safeRate;
+            aiVoiceRuntime.currentAudio = target;
+            aiVoiceRuntime.currentAudioUrl = url;
 
-          const playPromise = audio.play();
+            target.onloadedmetadata = () => {
+              if (!settled && isFinite(target.duration) && target.duration > 0) {
+                clearTimeout(watchdog);
+                const ms = Math.max(4000, Math.round((target.duration / (target.playbackRate || 1)) * 1000) + 2500);
+                watchdog = setTimeout(() => finish(true), ms);
+              }
+            };
+            target.onended = () => finish(true);
+            target.onerror = () => finish(false);
+            return target.play();
+          };
+
+          const playPromise = attachAndPlay(activeAudio, true);
           if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(() => finish(false));
+            playPromise.catch(() => {
+              // Paylaşımlı audio engellendiyse taze bir Audio() ile son bir kez daha dene
+              if (useShared && token === aiVoiceRuntime.token && !settled) {
+                try {
+                  const freshAudio = new Audio(url);
+                  const p2 = attachAndPlay(freshAudio, false);
+                  if (p2 && typeof p2.catch === 'function') {
+                    p2.catch(() => finish(false));
+                  }
+                  return;
+                } catch (e2) {}
+              }
+              finish(false);
+            });
           }
         } catch (err) {
           resolve(false);
@@ -3851,19 +3885,22 @@
 
     async function getPiperSession(mod, voiceId) {
       if (!mod || !voiceId) return null;
-      if (aiVoiceRuntime.piperSessions[voiceId]) {
-        return aiVoiceRuntime.piperSessions[voiceId];
+      if (aiVoiceRuntime.activePiperSession && aiVoiceRuntime.activePiperVoiceId === voiceId) {
+        return aiVoiceRuntime.activePiperSession;
       }
       const createTask = async () => {
-        if (aiVoiceRuntime.piperSessions[voiceId]) {
-          return aiVoiceRuntime.piperSessions[voiceId];
+        if (aiVoiceRuntime.activePiperSession && aiVoiceRuntime.activePiperVoiceId === voiceId) {
+          return aiVoiceRuntime.activePiperSession;
         }
         if (mod.TtsSession && typeof mod.TtsSession.create === 'function') {
-          // Kritik düzeltme: piper-tts-web@1.0.5 _instance singleton hatasını aşarak TR ve EN oturumlarını izole et
+          // Kritik düzeltme: Tek aktif oturum tutup dil değiştiğinde TtsSession._instance sıfırlanarak izole yenileme yapılır
+          aiVoiceRuntime.activePiperSession = null;
+          aiVoiceRuntime.activePiperVoiceId = '';
           mod.TtsSession._instance = null;
           const sess = await mod.TtsSession.create({ voiceId });
           mod.TtsSession._instance = null;
-          aiVoiceRuntime.piperSessions[voiceId] = sess;
+          aiVoiceRuntime.activePiperVoiceId = voiceId;
+          aiVoiceRuntime.activePiperSession = sess;
           return sess;
         }
         return null;
@@ -3956,7 +3993,10 @@
     async function speakWithPiperChunked(text, voiceId, rate, token, onDone, fallbackLang) {
       try {
         if (!aiVoiceRuntime.storedCheckedOnce) {
-          await refreshStoredPiperVoices();
+          await Promise.race([
+            refreshStoredPiperVoices(),
+            new Promise((res) => setTimeout(res, 1500))
+          ]);
         }
         if (token !== aiVoiceRuntime.token || !soundEnabled) return;
 
@@ -3989,7 +4029,7 @@
           const wavBlob = (sess && typeof sess.predict === 'function')
             ? await sess.predict(chunkStr)
             : await mod.predict({ text: chunkStr, voiceId });
-          if (chunkStr.length <= 70 && wavBlob) {
+          if (chunkStr.length <= 70 && wavBlob && wavBlob.size >= 100) {
             cacheVoiceBlob(cKey, wavBlob);
           }
           return wavBlob;
@@ -4003,7 +4043,7 @@
             nextPromise = synthesizeChunk(chunks[i + 1]).catch(() => null);
           }
           if (token !== aiVoiceRuntime.token || !soundEnabled) return;
-          if (!wavBlob) {
+          if (!wavBlob || (typeof wavBlob.size === 'number' && wavBlob.size < 100)) {
             const rest = chunks.slice(i).join(' ');
             speakWithSmartNative(rest, fallbackLang, rate, token, onDone);
             return;
@@ -4145,7 +4185,7 @@
 
     function speakUnified(text, lang = 'tr', rate = 0.92, onEndCallback = null) {
       recordActivity();
-      unlockAiAudioContext();
+      unlockSharedHtmlAudio();
       if (!soundEnabled || !text || !String(text).trim()) {
         if (onEndCallback) setTimeout(onEndCallback, 450);
         return;
@@ -4199,10 +4239,7 @@
         await refreshStoredPiperVoices();
         const trId = aiVoiceSettings.piperTrVoice || 'tr_TR-fettah-medium';
         const enId = aiVoiceSettings.piperEnVoice || 'en_US-amy-medium';
-        const mod = await loadPiperModule();
         if (aiVoiceRuntime.storedVoiceIds.has(trId) && aiVoiceRuntime.storedVoiceIds.has(enId)) {
-          // İki dilin ONNX oturumlarını da birbirinden izole şekilde önceden ısıt
-          Promise.allSettled([getPiperSession(mod, trId), getPiperSession(mod, enId)]).catch(() => {});
           updateAiVoiceHeaderBadge();
           return;
         }
@@ -4225,12 +4262,6 @@
         const anyFailed = results.some(r => r.status === 'rejected');
         if (anyFailed) {
           aiVoiceRuntime.autoHydrateStarted = false;
-        }
-        if (aiVoiceRuntime.storedVoiceIds.has(trId)) {
-          getPiperSession(mod, trId).catch(() => {});
-        }
-        if (aiVoiceRuntime.storedVoiceIds.has(enId)) {
-          getPiperSession(mod, enId).catch(() => {});
         }
         aiVoiceRuntime.autoHydratePct = Math.round((trPct + enPct) * 0.5);
       } catch (e) {
@@ -27073,7 +27104,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
        PWA, SAFARI & CHROME OTOMATİK GÜNCELLEME SİSTEMİ
        (Ana ekrana eklenen ikonların güncel sürümü otomatik alması için)
     ======================================================== */
-    const CURRENT_APP_VERSION = '4.14.1';
+    const CURRENT_APP_VERSION = '4.14.2';
     (function syncFooterVersionLabel() {
       const btn = document.getElementById('footerRefreshVersionBtn');
       if (btn) btn.textContent = `🔄 Sürümü Yenile (v${CURRENT_APP_VERSION})`;

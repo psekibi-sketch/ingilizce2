@@ -1,5 +1,5 @@
 {
-  "version": "4.14.1",
+  "version": "4.14.2",
   "releaseDate": "2026-12-09",
-  "notes": "Evrensel AI Ses İyileştirmesi (v4.14.1): Türkçe ve İngilizce Piper AI ses oturumları birbirinden tamamen izole edilerek aşama geçişlerindeki robotik ses sorunu çözüldü ve tüm bölümlerde aynı doğal AI ses akışı sağlandı."
+  "notes": "Ses Oynatma & Çok Dilli AI Ses Kararlılık Güncellemesi (v4.14.2): Ses çıkışının sessiz kalmasına neden olan AudioContext kilidi kaldırılarak doğrudan mobil uyumlu HTML5 Ses oynatımına dönüldü ve Türkçe/İngilizce yapay zeka ses geçişleri hafif tek oturumlu yapıya geçirildi."
 }
