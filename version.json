@@ -1,5 +1,5 @@
 {
-  "version": "4.14.2",
-  "releaseDate": "2026-12-09",
-  "notes": "Ses Oynatma & Çok Dilli AI Ses Kararlılık Güncellemesi (v4.14.2): Ses çıkışının sessiz kalmasına neden olan AudioContext kilidi kaldırılarak doğrudan mobil uyumlu HTML5 Ses oynatımına dönüldü ve Türkçe/İngilizce yapay zeka ses geçişleri hafif tek oturumlu yapıya geçirildi."
+  "version": "4.14.3",
+  "releaseDate": "2026-12-10",
+  "notes": "Ses Sistemi Acil Onarımı (v4.14.3): Doğrudan ses oynatma önceliği geri yüklendi, tarayıcı tıklama iznini bozan bekleme kaldırıldı, Piper model dosya bütünlüğü ve sentez zaman aşımı koruması ile otomatik yerel ses yedeklemesi eklendi."
 }
