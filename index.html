@@ -1178,6 +1178,12 @@
   <!-- APP FOOTER -->
   <footer id="appFooter" style="margin-top:auto;padding:14px 16px;text-align:center;border-top:1px solid rgba(255,255,255,0.08);background:rgba(15,23,42,0.7);font-size:12px;color:#94a3b8;">
     <div style="max-width:920px;margin:0 auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;">
+      <button onclick="openProfileManagerModal()" class="action-btn" style="background:#0284c7;color:#fff;font-size:11px;padding:7px 12px;font-weight:900;">
+        👤 Profil &amp; Sınıf
+      </button>
+      <button onclick="openDeviceSyncModal()" class="action-btn" style="background:#10b981;color:#052e16;font-size:11px;padding:7px 12px;font-weight:900;">
+        🔄 Eşitle &amp; Yedekle
+      </button>
       <button onclick="switchMainTab('fun_games')" class="action-btn" style="background:#8b5cf6;color:#fff;font-size:11px;padding:7px 12px;font-weight:900;">
         🎈 Oyun &amp; Düello
       </button>
@@ -1194,7 +1200,7 @@
         📲 Ana Ekrana Ekle
       </button>
       <button id="footerRefreshVersionBtn" onclick="manualCheckForUpdates(true)" class="action-btn" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;font-size:11px;padding:7px 12px;font-weight:800;" title="Güncellemeleri kontrol et">
-        🔄 Sürümü Yenile (v4.15.0)
+        🔄 Sürümü Yenile (v4.16.0)
       </button>
     </div>
   </footer>
@@ -1662,6 +1668,9 @@
       recordLessonProgress(unitId, 100, detailLabel ? `${detailLabel} Telaffuz Pratiği` : 'Sesli Kelime Pratiği', {
         incrementCount: firstInSession
       });
+      if (typeof markDailyRouteProgress === 'function') {
+        markDailyRouteProgress('english', 1);
+      }
     }
 
     function recordLessonInteractiveAttempt(lessonId, isCorrect, summaryText = '', meta = {}) {
@@ -1838,14 +1847,79 @@
         }
       });
 
+      const pct = catalog.length > 0 ? Math.min(100, Math.round((studiedLessonCount / catalog.length) * 100)) : 0;
       return {
         lessonTotal: catalog.length,
         studiedLessonCount,
+        completionPct: pct,
         monthStudies,
         totalStudies,
         avgScore: studiedLessonCount > 0 ? Math.round(scoreSum / studiedLessonCount) : 0,
         latestTimeLabel
       };
+    }
+
+    function getSubjectRoadmapData(subject) {
+      const catalog = getFullLessonCatalog().filter(item => item.subject === subject);
+      const monthKey = getMonthKey();
+      const steps = catalog.map(item => {
+        const st = getUnifiedLessonStat(item.id, monthKey);
+        return {
+          ...item,
+          studied: st.hasActivity,
+          bestScore: st.bestScore || 0,
+          totalCount: st.totalCount || 0
+        };
+      });
+      const studiedCount = steps.filter(s => s.studied).length;
+      const totalCount = steps.length;
+      const pct = totalCount > 0 ? Math.min(100, Math.round((studiedCount / totalCount) * 100)) : 0;
+      const nextUnstudied = steps.find(s => !s.studied);
+      const lowestScoreStep = [...steps].sort((a, b) => (a.bestScore || 0) - (b.bestScore || 0))[0] || steps[0] || null;
+      const nextItem = nextUnstudied || lowestScoreStep;
+      return { subject, steps, studiedCount, totalCount, pct, nextItem };
+    }
+
+    function renderSubjectRoadmapStripHtml(subject, accentColor = '#38bdf8') {
+      const rm = getSubjectRoadmapData(subject);
+      if (!rm || rm.totalCount === 0) return '';
+      const subjNames = { turkish: 'Türkçe Hikaye & Okuma', math: 'Matematik Müfredat', english: 'İngilizce Müfredat' };
+      const next = rm.nextItem;
+      return `
+        <div style="background:linear-gradient(135deg,rgba(15,23,42,0.96),rgba(30,41,59,0.9));border:1.5px solid ${accentColor}66;border-radius:16px;padding:12px 14px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <div>
+              <span style="font-size:11px;font-weight:900;color:${accentColor};letter-spacing:0.3px;">🗺️ ${getStudentGrade()}. SINIF ${(subjNames[subject] || 'DERS').toUpperCase()} YOL HARİTASI</span>
+              <div style="font-size:12px;color:#e2e8f0;font-weight:800;margin-top:2px;">
+                Tamamlanma: <strong style="color:#fde047;">%${rm.pct}</strong> (${rm.studiedCount}/${rm.totalCount} tamamlandı)
+              </div>
+            </div>
+            ${next ? `
+              <button class="action-btn" style="background:${accentColor};color:#0f172a;font-size:11px;font-weight:900;padding:7px 12px;border-radius:10px;" onclick="${next.openAction}">
+                🎯 Sıradaki: ${next.title.length > 22 ? next.title.slice(0, 22) + '…' : next.title} ➔
+              </button>
+            ` : ''}
+          </div>
+          <div style="width:100%;height:7px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;margin-bottom:10px;">
+            <div style="width:${rm.pct}%;height:100%;background:linear-gradient(90deg,${accentColor},#10b981);transition:width 0.35s ease;"></div>
+          </div>
+          <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;">
+            ${rm.steps.map(s => {
+              const isNext = next && next.id === s.id;
+              const pillBg = s.studied ? 'rgba(16,185,129,0.2)' : (isNext ? `${accentColor}30` : 'rgba(255,255,255,0.05)');
+              const pillBorder = s.studied ? '#10b981' : (isNext ? accentColor : 'rgba(255,255,255,0.12)');
+              const pillColor = s.studied ? '#6ee7b7' : (isNext ? '#fff' : '#94a3b8');
+              const mark = s.studied ? '✅' : (isNext ? '🎯' : '⚪');
+              const shortTitle = s.title.length > 18 ? s.title.slice(0, 18) + '…' : s.title;
+              return `
+                <button onclick="${s.openAction}" style="flex-shrink:0;background:${pillBg};border:1.5px solid ${pillBorder};color:${pillColor};border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;">
+                  <span>${mark}</span><span>${shortTitle}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
     }
 
     function renderLessonCoverStatsHtml(lessonId, accentColor = '#38bdf8', compact = false) {
@@ -1879,18 +1953,33 @@
     function renderSubjectPortalStatsHtml(subject, accentColor = '#38bdf8') {
       const monthKey = getMonthKey();
       const agg = getSubjectAggregateStats(subject, monthKey);
+      const pct = agg.completionPct || 0;
+      const barHtml = `
+        <div style="margin-top:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;margin-bottom:3px;">
+            <span style="color:#e2e8f0;font-weight:800;">🗺️ İlerleme: %${pct} (${agg.studiedLessonCount}/${agg.lessonTotal})</span>
+            ${agg.avgScore > 0 ? `<span style="color:#34d399;font-weight:900;">🎯 Ort: ${agg.avgScore} P</span>` : '<span style="color:#fde047;font-weight:800;">⭐ Başla!</span>'}
+          </div>
+          <div style="width:100%;height:6px;background:rgba(255,255,255,0.1);border-radius:999px;overflow:hidden;">
+            <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,${accentColor},#10b981);border-radius:999px;transition:width 0.3s ease;"></div>
+          </div>
+        </div>
+      `;
       if (agg.totalStudies === 0) {
         return `
-          <div style="margin-top:8px;padding:5px 9px;border-radius:8px;background:rgba(15,23,42,0.65);border:1px dashed rgba(255,255,255,0.2);font-size:10px;color:#cbd5e1;font-weight:700;">
-            📅 Bu ay: <strong>0</strong> çalışma • Henüz puan yok • ⭐ Hemen başla!
+          <div style="margin-top:8px;padding:6px 9px;border-radius:9px;background:rgba(15,23,42,0.65);border:1px dashed rgba(255,255,255,0.2);font-size:10px;color:#cbd5e1;font-weight:700;">
+            📅 Bu ay: <strong>0</strong> çalışma • Henüz başlanmadı
+            ${barHtml}
           </div>
         `;
       }
       return `
-        <div style="margin-top:8px;padding:6px 10px;border-radius:9px;background:rgba(15,23,42,0.78);border:1px solid ${accentColor}66;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:10px;">
-          <span style="color:#fde047;font-weight:900;">📅 Bu Ay: ${agg.monthStudies} • 🔄 Toplam: ${agg.totalStudies} Kez</span>
-          <span style="color:#34d399;font-weight:900;">🎯 Ort: ${agg.avgScore} P</span>
-          ${agg.latestTimeLabel ? `<span style="color:#cbd5e1;font-weight:700;">🕒 Son: ${agg.latestTimeLabel}</span>` : ''}
+        <div style="margin-top:8px;padding:7px 10px;border-radius:9px;background:rgba(15,23,42,0.78);border:1px solid ${accentColor}66;font-size:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+            <span style="color:#fde047;font-weight:900;">📅 Bu Ay: ${agg.monthStudies} • 🔄 Toplam: ${agg.totalStudies} Kez</span>
+            ${agg.latestTimeLabel ? `<span style="color:#cbd5e1;font-weight:700;">🕒 ${agg.latestTimeLabel}</span>` : ''}
+          </div>
+          ${barHtml}
         </div>
       `;
     }
@@ -1997,6 +2086,526 @@
       `).join('');
     }
 
+    /* ========================================================
+       ÇOKLU ÖĞRENCİ PROFİLİ & SINIF SEÇİMİ (1-4. SINIF)
+    ======================================================== */
+    const PROFILE_REGISTRY_KEY = 'lingo_profiles_registry_v1';
+    const PROFILE_DATA_PREFIX = 'lingo_profile_data_';
+    const PROFILE_AVATARS = ['🦁', '🐱', '🐶', '🦊', '🚀', '🦉', '🦄', '🐯'];
+
+    function readActiveWorkspaceData() {
+      const safeJson = (k, fb) => {
+        try {
+          const r = localStorage.getItem(k);
+          return r ? JSON.parse(r) : fb;
+        } catch (e) { return fb; }
+      };
+      return {
+        studentName: localStorage.getItem('lingo_student_name') || 'Bartu',
+        parentLogs: safeJson(PARENT_LOGS_STORAGE_KEY, {}),
+        lessonRecords: safeJson(LESSON_PROGRESS_STORAGE_KEY, {}),
+        turkishReadingRecords: safeJson(TURKISH_READING_STORAGE_KEY, {}),
+        petState: safeJson('lingo_pet_and_stars_v1', null),
+        badges: safeJson('lingoday_badges', []),
+        best60s: parseInt(localStorage.getItem('lingo_best_60s') || '0', 10) || 0,
+        lastStudied: safeJson(LAST_LESSON_STORAGE_KEY, null),
+        dismissedMistakes: safeJson(DISMISSED_MISTAKES_KEY, []),
+        dailyRoute: safeJson('lingo_daily_route_v1', null),
+        goldenWords: parseInt(localStorage.getItem('lingo_bartu_golden_words') || '0', 10) || 0
+      };
+    }
+
+    function writeActiveWorkspaceData(ws) {
+      try {
+        const d = ws || {};
+        localStorage.setItem('lingo_student_name', d.studentName || 'Öğrenci');
+        localStorage.setItem(PARENT_LOGS_STORAGE_KEY, JSON.stringify(d.parentLogs || {}));
+        localStorage.setItem(LESSON_PROGRESS_STORAGE_KEY, JSON.stringify(d.lessonRecords || {}));
+        localStorage.setItem(TURKISH_READING_STORAGE_KEY, JSON.stringify(d.turkishReadingRecords || {}));
+        if (d.petState) localStorage.setItem('lingo_pet_and_stars_v1', JSON.stringify(d.petState));
+        else localStorage.removeItem('lingo_pet_and_stars_v1');
+        localStorage.setItem('lingoday_badges', JSON.stringify(Array.isArray(d.badges) ? d.badges : []));
+        localStorage.setItem('lingo_best_60s', String(parseInt(d.best60s || 0, 10) || 0));
+        if (d.lastStudied) localStorage.setItem(LAST_LESSON_STORAGE_KEY, JSON.stringify(d.lastStudied));
+        else localStorage.removeItem(LAST_LESSON_STORAGE_KEY);
+        localStorage.setItem(DISMISSED_MISTAKES_KEY, JSON.stringify(Array.isArray(d.dismissedMistakes) ? d.dismissedMistakes : []));
+        if (d.dailyRoute) localStorage.setItem('lingo_daily_route_v1', JSON.stringify(d.dailyRoute));
+        else localStorage.removeItem('lingo_daily_route_v1');
+        localStorage.setItem('lingo_bartu_golden_words', String(parseInt(d.goldenWords || 0, 10) || 0));
+      } catch (e) {}
+    }
+
+    function ensureProfilesRegistry() {
+      try {
+        const raw = localStorage.getItem(PROFILE_REGISTRY_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+            if (!parsed.activeId || !parsed.profiles.some(p => p.id === parsed.activeId)) {
+              parsed.activeId = parsed.profiles[0].id;
+              localStorage.setItem(PROFILE_REGISTRY_KEY, JSON.stringify(parsed));
+            }
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      const initialName = localStorage.getItem('lingo_student_name') || 'Bartu';
+      const initReg = {
+        activeId: 'profile_1',
+        profiles: [{
+          id: 'profile_1',
+          name: initialName,
+          grade: 2,
+          avatar: '🦁',
+          createdAt: new Date().toISOString()
+        }]
+      };
+      try {
+        localStorage.setItem(PROFILE_REGISTRY_KEY, JSON.stringify(initReg));
+        localStorage.setItem(PROFILE_DATA_PREFIX + 'profile_1', JSON.stringify(readActiveWorkspaceData()));
+      } catch (e) {}
+      return initReg;
+    }
+
+    function saveProfilesRegistry(reg) {
+      try {
+        localStorage.setItem(PROFILE_REGISTRY_KEY, JSON.stringify(reg));
+      } catch (e) {}
+    }
+
+    function getActiveProfile() {
+      const reg = ensureProfilesRegistry();
+      return reg.profiles.find(p => p.id === reg.activeId) || reg.profiles[0];
+    }
+
+    function getStudentGrade() {
+      const p = getActiveProfile();
+      const g = parseInt(p?.grade || 2, 10);
+      return (g >= 1 && g <= 4) ? g : 2;
+    }
+
+    function getGradeReadingTargetWpmLabel() {
+      const g = getStudentGrade();
+      if (g === 1) return '1. Sınıf Akıcı Okuma Hedefi: 45-60 Kelime/Dk';
+      if (g === 3) return '3. Sınıf Akıcı Okuma Hedefi: 85-100 Kelime/Dk';
+      if (g === 4) return '4. Sınıf Akıcı Okuma Hedefi: 100-120 Kelime/Dk';
+      return '2. Sınıf Akıcı Okuma Hedefi: 70-80 Kelime/Dk';
+    }
+
+    function saveCurrentProfileSnapshot() {
+      try {
+        const reg = ensureProfilesRegistry();
+        const ws = readActiveWorkspaceData();
+        const active = reg.profiles.find(p => p.id === reg.activeId);
+        if (active) ws.studentName = active.name;
+        localStorage.setItem(PROFILE_DATA_PREFIX + reg.activeId, JSON.stringify(ws));
+      } catch (e) {}
+    }
+
+    function refreshAllUiAfterWorkspaceChange() {
+      if (typeof invalidateLessonRecordsCache === 'function') invalidateLessonRecordsCache();
+      if (typeof invalidateParentLogsCache === 'function') invalidateParentLogsCache();
+      if (typeof invalidateTurkishReadingCache === 'function') invalidateTurkishReadingCache();
+      if (typeof time60State !== 'undefined') {
+        time60State.bestScore = parseInt(localStorage.getItem('lingo_best_60s') || '0', 10) || 0;
+      }
+      if (typeof syncTodayTimerFromStorage === 'function') syncTodayTimerFromStorage();
+      if (typeof updateBadgeCountDisplay === 'function') updateBadgeCountDisplay();
+      if (typeof updateHeaderStarUI === 'function') updateHeaderStarUI();
+      if (typeof syncAllDataToIndexedDB === 'function') syncAllDataToIndexedDB();
+      if (currentMainTab === 'menu') {
+        selectHomeSubject(currentHomeSubject || 'home');
+      } else {
+        switchMainTab(currentMainTab);
+      }
+    }
+
+    function switchStudentProfile(targetId) {
+      recordActivity();
+      const reg = ensureProfilesRegistry();
+      if (reg.activeId === targetId) {
+        document.getElementById('profileManagerModal')?.remove();
+        return;
+      }
+      const target = reg.profiles.find(p => p.id === targetId);
+      if (!target) return;
+      saveCurrentProfileSnapshot();
+      let targetWs = null;
+      try {
+        const raw = localStorage.getItem(PROFILE_DATA_PREFIX + targetId);
+        if (raw) targetWs = JSON.parse(raw);
+      } catch (e) {}
+      if (!targetWs) {
+        targetWs = {
+          studentName: target.name,
+          parentLogs: {},
+          lessonRecords: {},
+          turkishReadingRecords: {},
+          petState: null,
+          badges: [],
+          best60s: 0,
+          lastStudied: null,
+          dismissedMistakes: [],
+          dailyRoute: null,
+          goldenWords: 0
+        };
+      }
+      targetWs.studentName = target.name;
+      reg.activeId = targetId;
+      saveProfilesRegistry(reg);
+      writeActiveWorkspaceData(targetWs);
+      refreshAllUiAfterWorkspaceChange();
+      document.getElementById('profileManagerModal')?.remove();
+      playChimeSound('correct');
+      if (typeof showUpdateToast === 'function') {
+        showUpdateToast(`${target.avatar} ${target.name} (${target.grade}. Sınıf) profiline geçildi!`);
+      }
+    }
+
+    function createStudentProfileFromModal() {
+      const nameEl = document.getElementById('newProfileNameInput');
+      const gradeEl = document.getElementById('newProfileGradeSelect');
+      const avEl = document.getElementById('newProfileAvatarSelect');
+      const name = (nameEl?.value || '').trim();
+      if (!name) {
+        if (typeof showUpdateToast === 'function') showUpdateToast('⚠️ Lütfen öğrenci adı yazın.');
+        return;
+      }
+      const grade = Math.min(4, Math.max(1, parseInt(gradeEl?.value || '2', 10) || 2));
+      const avatar = avEl?.value || '🦊';
+      const reg = ensureProfilesRegistry();
+      saveCurrentProfileSnapshot();
+      const newId = 'profile_' + Date.now();
+      const profile = { id: newId, name, grade, avatar, createdAt: new Date().toISOString() };
+      reg.profiles.push(profile);
+      saveProfilesRegistry(reg);
+      localStorage.setItem(PROFILE_DATA_PREFIX + newId, JSON.stringify({
+        studentName: name,
+        parentLogs: {},
+        lessonRecords: {},
+        turkishReadingRecords: {},
+        petState: null,
+        badges: [],
+        best60s: 0,
+        lastStudied: null,
+        dismissedMistakes: [],
+        dailyRoute: null,
+        goldenWords: 0
+      }));
+      switchStudentProfile(newId);
+    }
+
+    function updateActiveProfileFromModal() {
+      const nameEl = document.getElementById('editActiveProfileName');
+      const gradeEl = document.getElementById('editActiveProfileGrade');
+      const avEl = document.getElementById('editActiveProfileAvatar');
+      const name = (nameEl?.value || '').trim();
+      if (!name) return;
+      const grade = Math.min(4, Math.max(1, parseInt(gradeEl?.value || '2', 10) || 2));
+      const avatar = avEl?.value || '🦁';
+      const reg = ensureProfilesRegistry();
+      const active = reg.profiles.find(p => p.id === reg.activeId);
+      if (!active) return;
+      active.name = name;
+      active.grade = grade;
+      active.avatar = avatar;
+      saveProfilesRegistry(reg);
+      localStorage.setItem('lingo_student_name', name);
+      saveCurrentProfileSnapshot();
+      refreshAllUiAfterWorkspaceChange();
+      openProfileManagerModal();
+      playChimeSound('correct');
+      if (typeof showUpdateToast === 'function') {
+        showUpdateToast(`✅ ${avatar} ${name} (${grade}. Sınıf) güncellendi!`);
+      }
+    }
+
+    function deleteStudentProfile(profileId) {
+      const reg = ensureProfilesRegistry();
+      if (reg.profiles.length <= 1) return;
+      if (profileId === reg.activeId) return;
+      reg.profiles = reg.profiles.filter(p => p.id !== profileId);
+      saveProfilesRegistry(reg);
+      try { localStorage.removeItem(PROFILE_DATA_PREFIX + profileId); } catch (e) {}
+      if (typeof syncAllDataToIndexedDB === 'function') syncAllDataToIndexedDB();
+      openProfileManagerModal();
+    }
+
+    function openProfileManagerModal() {
+      recordActivity();
+      const existing = document.getElementById('profileManagerModal');
+      if (existing) existing.remove();
+      saveCurrentProfileSnapshot();
+      const reg = ensureProfilesRegistry();
+      const active = getActiveProfile();
+      const modal = document.createElement('div');
+      modal.id = 'profileManagerModal';
+      modal.className = 'rhythm-choice-modal-overlay';
+      modal.innerHTML = `
+        <div class="card" style="max-width:540px;width:94%;max-height:88vh;overflow-y:auto;padding:22px;border:2px solid #38bdf8;background:#0f172a;text-align:left;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+            <div>
+              <h3 style="font-size:19px;color:#fff;font-weight:900;margin:0;">👤 Öğrenci Profilleri &amp; Sınıf Seçimi</h3>
+              <p style="font-size:12px;color:#94a3b8;margin:2px 0 0;">Her kardeşin/öğrencinin yıldızları, ders geçmişi ve sınıf seviyesi ayrı saklanır.</p>
+            </div>
+            <button onclick="document.getElementById('profileManagerModal').remove()" style="background:#334155;color:#fff;border:none;border-radius:10px;padding:6px 12px;font-weight:800;cursor:pointer;">✕</button>
+          </div>
+
+          <div style="font-size:11px;font-weight:900;color:#7dd3fc;margin-bottom:8px;">KAYITLI PROFİLLER (Geçiş Yapmak İçin Dokun)</div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+            ${reg.profiles.map(p => {
+              const isAct = p.id === reg.activeId;
+              let stars = 0;
+              try {
+                const ws = isAct ? readActiveWorkspaceData() : JSON.parse(localStorage.getItem(PROFILE_DATA_PREFIX + p.id) || '{}');
+                stars = ws?.petState?.stars || 0;
+              } catch (e) {}
+              return `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:${isAct ? 'rgba(56,189,248,0.18)' : '#1e293b'};border:2px solid ${isAct ? '#38bdf8' : '#334155'};">
+                  <div style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;" onclick="switchStudentProfile('${p.id}')">
+                    <span style="font-size:28px;">${p.avatar || '🦁'}</span>
+                    <div>
+                      <div style="font-size:14px;font-weight:900;color:#fff;">${p.name} ${isAct ? '<span style="font-size:10px;background:#10b981;color:#052e16;padding:2px 7px;border-radius:999px;margin-left:4px;">AKTİF</span>' : ''}</div>
+                      <div style="font-size:11px;color:#fde047;font-weight:800;">🎓 ${p.grade || 2}. Sınıf • ⭐ ${stars} Yıldız</div>
+                    </div>
+                  </div>
+                  ${!isAct ? `
+                    <div style="display:flex;gap:6px;">
+                      <button class="action-btn" style="background:#38bdf8;color:#0f172a;font-size:11px;font-weight:900;padding:6px 10px;" onclick="switchStudentProfile('${p.id}')">Seç ➔</button>
+                      <button class="action-btn" style="background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid #ef4444;font-size:11px;padding:6px 8px;" onclick="deleteStudentProfile('${p.id}')" title="Profili Sil">🗑️</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- AKTİF PROFİL DÜZENLE -->
+          <div style="background:#1e293b;border:1px solid rgba(250,204,21,0.35);border-radius:14px;padding:12px;margin-bottom:14px;">
+            <div style="font-size:12px;font-weight:900;color:#fde047;margin-bottom:8px;">✏️ Aktif Profili ve Sınıfı Düzenle (${active.name})</div>
+            <div style="display:grid;grid-template-columns:70px 1fr 110px;gap:8px;margin-bottom:8px;">
+              <select id="editActiveProfileAvatar" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:10px;padding:8px;font-size:16px;">
+                ${PROFILE_AVATARS.map(av => `<option value="${av}" ${active.avatar === av ? 'selected' : ''}>${av}</option>`).join('')}
+              </select>
+              <input id="editActiveProfileName" type="text" value="${(active.name || '').replace(/"/g, '&quot;')}" maxlength="24" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:800;" placeholder="Öğrenci Adı" />
+              <select id="editActiveProfileGrade" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:10px;padding:8px;font-size:12px;font-weight:800;">
+                ${[1,2,3,4].map(g => `<option value="${g}" ${Number(active.grade || 2) === g ? 'selected' : ''}>${g}. Sınıf</option>`).join('')}
+              </select>
+            </div>
+            <button class="action-btn" style="width:100%;background:#f59e0b;color:#0f172a;font-size:12px;font-weight:900;padding:8px;" onclick="updateActiveProfileFromModal()">💾 Değişiklikleri Kaydet</button>
+          </div>
+
+          <!-- YENİ PROFİL EKLE -->
+          <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.35);border-radius:14px;padding:12px;margin-bottom:12px;">
+            <div style="font-size:12px;font-weight:900;color:#6ee7b7;margin-bottom:8px;">➕ Yeni Öğrenci / Kardeş Profili Ekle</div>
+            <div style="display:grid;grid-template-columns:70px 1fr 110px;gap:8px;margin-bottom:8px;">
+              <select id="newProfileAvatarSelect" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:10px;padding:8px;font-size:16px;">
+                ${PROFILE_AVATARS.map((av, idx) => `<option value="${av}" ${idx === 3 ? 'selected' : ''}>${av}</option>`).join('')}
+              </select>
+              <input id="newProfileNameInput" type="text" maxlength="24" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:800;" placeholder="Örn: Zeynep veya Aras" />
+              <select id="newProfileGradeSelect" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:10px;padding:8px;font-size:12px;font-weight:800;">
+                ${[1,2,3,4].map(g => `<option value="${g}" ${g === 1 ? 'selected' : ''}>${g}. Sınıf</option>`).join('')}
+              </select>
+            </div>
+            <button class="action-btn" style="width:100%;background:#10b981;color:#052e16;font-size:12px;font-weight:900;padding:8px;" onclick="createStudentProfileFromModal()">✨ Profil Oluştur ve Geç</button>
+          </div>
+
+          <button class="action-btn" style="width:100%;background:#1e293b;border:1px solid #38bdf8;color:#7dd3fc;font-size:12px;font-weight:900;padding:9px;" onclick="document.getElementById('profileManagerModal').remove();openDeviceSyncModal();">
+            🔄 Başka Telefona / Tablete Aktar (Eşitleme Merkezi) ➔
+          </button>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    /* ========================================================
+       GÜNLÜK 15 DAKİKALIK AKILLI ÇALIŞMA ROTASI
+    ======================================================== */
+    const DAILY_ROUTE_STORAGE_KEY = 'lingo_daily_route_v1';
+
+    function getDailyStudyRouteState() {
+      const todayKey = getTodayDateKey();
+      const empty = { dateKey: todayKey, turkish: 0, math: 0, english: 0, bonusAwarded: false };
+      try {
+        const raw = localStorage.getItem(DAILY_ROUTE_STORAGE_KEY);
+        if (!raw) return empty;
+        const parsed = JSON.parse(raw);
+        if (!parsed || parsed.dateKey !== todayKey) return empty;
+        return { ...empty, ...parsed };
+      } catch (e) {
+        return empty;
+      }
+    }
+
+    function markDailyRouteProgress(domain, amount = 1) {
+      try {
+        const st = getDailyStudyRouteState();
+        const limits = { turkish: 1, math: 5, english: 5 };
+        if (!(domain in limits)) return;
+        st[domain] = Math.min(limits[domain], (st[domain] || 0) + amount);
+        const allDone = st.turkish >= limits.turkish && st.math >= limits.math && st.english >= limits.english;
+        if (allDone && !st.bonusAwarded) {
+          st.bonusAwarded = true;
+          if (typeof addStarCoins === 'function') addStarCoins(30, false);
+          if (typeof playChimeSound === 'function') playChimeSound('fanfare');
+          if (typeof showUpdateToast === 'function') {
+            showUpdateToast('🎉 Günlük 15 Dk Akıllı Rota Tamamlandı! +30 ⭐ Bonus Kazandın!');
+          }
+        }
+        localStorage.setItem(DAILY_ROUTE_STORAGE_KEY, JSON.stringify(st));
+        if (typeof scheduleMemoryMirrorSync === 'function') scheduleMemoryMirrorSync();
+      } catch (e) {}
+    }
+
+    function launchDailyRouteNextStep() {
+      recordActivity();
+      const st = getDailyStudyRouteState();
+      if (st.turkish < 1) {
+        const rmTr = getSubjectRoadmapData('turkish');
+        if (rmTr.nextItem && rmTr.nextItem.id.startsWith('book_') && typeof openTurkishBookReader === 'function') {
+          openTurkishBookReader(rmTr.nextItem.id);
+        } else {
+          selectHomeSubject('turkish');
+        }
+      } else if (st.math < 5) {
+        const rmMath = getSubjectRoadmapData('math');
+        if (rmMath.nextItem && rmMath.nextItem.openAction) {
+          const fn = new Function(rmMath.nextItem.openAction);
+          fn();
+        } else {
+          selectHomeSubject('math');
+        }
+      } else if (st.english < 5) {
+        const rmEn = getSubjectRoadmapData('english');
+        if (rmEn.nextItem && rmEn.nextItem.openAction) {
+          const fn = new Function(rmEn.nextItem.openAction);
+          fn();
+        } else {
+          selectHomeSubject('english');
+        }
+      } else {
+        openDailyMixedQuiz();
+      }
+    }
+
+    function renderDailyRouteCardHtml() {
+      const st = getDailyStudyRouteState();
+      const trDone = st.turkish >= 1;
+      const maDone = st.math >= 5;
+      const enDone = st.english >= 5;
+      const doneSteps = (trDone ? 1 : 0) + (maDone ? 1 : 0) + (enDone ? 1 : 0);
+      const nextLabel = !trDone ? '1. Adım: Türkçe Hikaye Oku' : (!maDone ? '2. Adım: Matematik Çöz' : (!enDone ? '3. Adım: İngilizce Pratik' : '🌟 Günlük Rota Bitti! Mini Sınav Çöz'));
+      return `
+        <div style="background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(15,23,42,0.92));border:1.5px solid ${doneSteps === 3 ? '#10b981' : 'rgba(56,189,248,0.4)'};border-radius:14px;padding:11px 13px;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <div>
+              <div style="font-size:12px;font-weight:900;color:#6ee7b7;">🧭 GÜNÜN 15 DAKİKALIK AKILLI ÇALIŞMA ROTASI (${doneSteps}/3)</div>
+              <div style="font-size:11px;color:#cbd5e1;">Her gün 3 adımı tamamla, <strong style="color:#fde047;">+30 ⭐</strong> bonus kazan!</div>
+            </div>
+            <button class="action-btn" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:11px;font-weight:900;padding:7px 12px;border-radius:10px;" onclick="launchDailyRouteNextStep()">
+              ▶️ ${nextLabel} ➔
+            </button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+            <div onclick="selectHomeSubject('turkish')" style="cursor:pointer;padding:7px 8px;border-radius:10px;background:${trDone ? 'rgba(16,185,129,0.22)' : 'rgba(15,23,42,0.75)'};border:1px solid ${trDone ? '#10b981' : 'rgba(255,255,255,0.1)'};font-size:11px;">
+              <div style="font-weight:900;color:${trDone ? '#6ee7b7' : '#fde047'};">${trDone ? '✅' : '1️⃣'} Türkçe</div>
+              <div style="font-size:10px;color:#cbd5e1;">${Math.min(1, st.turkish)}/1 Hikaye</div>
+            </div>
+            <div onclick="selectHomeSubject('math')" style="cursor:pointer;padding:7px 8px;border-radius:10px;background:${maDone ? 'rgba(16,185,129,0.22)' : 'rgba(15,23,42,0.75)'};border:1px solid ${maDone ? '#10b981' : 'rgba(255,255,255,0.1)'};font-size:11px;">
+              <div style="font-weight:900;color:${maDone ? '#6ee7b7' : '#c7d2fe'};">${maDone ? '✅' : '2️⃣'} Matematik</div>
+              <div style="font-size:10px;color:#cbd5e1;">${Math.min(5, st.math)}/5 Soru</div>
+            </div>
+            <div onclick="selectHomeSubject('english')" style="cursor:pointer;padding:7px 8px;border-radius:10px;background:${enDone ? 'rgba(16,185,129,0.22)' : 'rgba(15,23,42,0.75)'};border:1px solid ${enDone ? '#10b981' : 'rgba(255,255,255,0.1)'};font-size:11px;">
+              <div style="font-weight:900;color:${enDone ? '#6ee7b7' : '#7dd3fc'};">${enDone ? '✅' : '3️⃣'} İngilizce</div>
+              <div style="font-size:10px;color:#cbd5e1;">${Math.min(5, st.english)}/5 Pratik</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ========================================================
+       SESLİ TAKILMA İPUCU (AKILLI REHBER - CEVABI SÖYLEMEDEN YOL GÖSTERİR)
+    ======================================================== */
+    function generateSmartPedagogicalHint(questionText, answerText, expText = '', subjectType = 'general') {
+      const q = String(questionText || '').replace(/<[^>]+>/g, ' ').trim();
+      const ql = q.toLocaleLowerCase('tr-TR');
+      const exp = String(expText || '').replace(/<[^>]+>/g, ' ').trim();
+
+      // Toplama / çıkarma ipuçları
+      const addMatch = q.match(/(\d+)\s*\+\s*(\d+)/);
+      if (addMatch) {
+        const n1 = parseInt(addMatch[1], 10);
+        const n2 = parseInt(addMatch[2], 10);
+        const o1 = n1 % 10, o2 = n2 % 10;
+        const carryNote = (o1 + o2 >= 10) ? 'Birliklerin toplamı 10 veya daha büyük olduğu için 1 onluk elde eklemeyi unutma!' : 'Önce birlikleri kendi arasında, sonra onlukları kendi arasında topla.';
+        return `İpucu: ${n1} ve ${n2} sayılarını toplarken önce birliklere bak: ${o1} ile ${o2} kaç eder? ${carryNote}`;
+      }
+      const subMatch = q.match(/(\d+)\s*[-−]\s*(\d+)/);
+      if (subMatch) {
+        const n1 = parseInt(subMatch[1], 10);
+        const n2 = parseInt(subMatch[2], 10);
+        const o1 = n1 % 10, o2 = n2 % 10;
+        const borrowNote = (o1 < o2) ? `Üstteki birlik (${o1}), alttaki birlikten (${o2}) küçük olduğu için komşu onluktan 1 onluk almalısın.` : `Birlikleri çıkar: ${o1} eksi ${o2}, sonra onlukları çıkar.`;
+        return `İpucu: Çıkarma işleminde büyük sayıdan geriye veya basamak basamak ilerle. ${borrowNote}`;
+      }
+      const mulMatch = q.match(/(\d+)\s*[×x\*]\s*(\d+)/i);
+      if (mulMatch) {
+        const n1 = parseInt(mulMatch[1], 10);
+        const n2 = parseInt(mulMatch[2], 10);
+        return `İpucu: Çarpma işlemi ritmik saymadır! ${n1} tane parmağını aç ve her parmakta ${n2}'şer ${n2}'şer ileri say.`;
+      }
+      const divMatch = q.match(/(\d+)\s*[÷\/]\s*(\d+)/);
+      if (divMatch) {
+        const n1 = parseInt(divMatch[1], 10);
+        const n2 = parseInt(divMatch[2], 10);
+        return `İpucu: Bölme, eşit paylaştırmaktır. "${n2}'şer sayarak ${n1}'e kaç adımda ulaşırım?" diye düşün.`;
+      }
+
+      if (ql.includes('saat') || ql.includes('yelkovan') || ql.includes('akrep') || ql.includes(':30') || ql.includes('buçuk') || ql.includes('çeyrek')) {
+        return 'İpucu: Kısa ibre (akrep) saati gösterir, uzun ibre (yelkovan) dakikayı gösterir. Yelkovan 12 ise tam saat, 6 ise buçuk, 3 ise çeyrek geçiyor demektir.';
+      }
+      if (ql.includes('yarım') || ql.includes('çeyrek') || ql.includes('bütün') || ql.includes('kesir')) {
+        return 'İpucu: Bir pizzayı düşün! 1 bütünü ortadan ikiye bölersek 2 yarım, 4 eş parçaya bölersek 4 çeyrek oluşur.';
+      }
+      if (ql.includes('düzine') || ql.includes('deste')) {
+        return 'İpucu: Bir Deste 10 tanedir, bir Düzine ise 12 tanedir. Buna göre parmaklarınla gruplayarak say!';
+      }
+      if (ql.includes('zıt') || ql.includes('karşıt')) {
+        return 'İpucu: Zıt anlamlı kelimeler birbirinin tam tersidir. Örneğin sıcak-soğuk, büyük-küçük gibi düşün!';
+      }
+      if (ql.includes('eş anlam')) {
+        return 'İpucu: Eş anlamlı kelimelerin yazılışı farklı ama anlamı aynıdır. Cümle içinde diğerinin yerine koyup anlam bozuluyor mu diye kontrol et!';
+      }
+      if (ql.includes('soru işareti') || ql.includes('noktalama') || ql.includes('ünlem')) {
+        return 'İpucu: Cümleyi sesli oku; eğer senden bir cevap bekliyorsa soru cümlesidir, şaşkınlık veya heyecan varsa ünlemdir.';
+      }
+      if (subjectType === 'english' || ql.includes('ingilizce') || ql.includes('ne demektir') || ql.includes('hangisidir')) {
+        return 'İpucu: Önce "🔊 Dinle" tuşuna basıp kelimenin okunuşunu duy, günlük hayattan veya resimdeki ipucundan hangi anlam olduğunu eleme yaparak bul!';
+      }
+      if (subjectType === 'turkish') {
+        return 'İpucu: Sorunun kökünü yavaşça tekrar oku ve hikayede geçen olayı zihninde canlandır. Emin olmadığın iki şıkkı eleyerek ilerle!';
+      }
+      if (exp && answerText && !exp.toLocaleLowerCase('tr-TR').includes(String(answerText).toLocaleLowerCase('tr-TR'))) {
+        return 'İpucu: ' + exp;
+      }
+      return 'İpucu: Soruyu acele etmeden baştan oku, mantıksız gelen şıkları kafandan ele ve adım adım kontrol et!';
+    }
+
+    function speakSmartHint(hintText, boxId = '') {
+      recordActivity();
+      const clean = String(hintText || '').trim();
+      if (!clean) return;
+      if (boxId) {
+        const box = document.getElementById(boxId);
+        if (box) {
+          box.style.display = 'block';
+          box.innerHTML = `<div style="margin-top:8px;background:rgba(250,204,21,0.14);border:1.5px solid rgba(250,204,21,0.55);border-radius:12px;padding:10px 12px;font-size:12px;color:#fef08a;line-height:1.45;">💡 <strong>Akıllı Rehber:</strong> ${clean.replace(/^İpucu:\s*/i, '')}</div>`;
+        }
+      }
+      if (typeof speakTurkish === 'function') speakTurkish(clean);
+    }
+
     function getAggregatedRecentMistakes() {
       const logs = typeof loadAllParentLogs === 'function' ? loadAllParentLogs() : {};
       let dismissed = [];
@@ -2063,8 +2672,10 @@
                   </div>
                   <div style="font-size:13px;font-weight:800;color:#fff;margin-bottom:4px;">${m.item}</div>
                   ${m.detail ? `<div style="font-size:12px;color:#fde047;margin-bottom:8px;">💡 ${m.detail}</div>` : ''}
+                  <div id="mistakeHintBox_${idx}" style="display:none;margin-bottom:8px;"></div>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <button class="action-btn" style="background:#0284c7;color:#fff;font-size:11px;padding:6px 10px;" onclick="speakMistakeReviewItem(${idx})">🔊 Sesli Dinle</button>
+                    <button class="action-btn" style="background:rgba(250,204,21,0.2);border:1px solid #facc15;color:#fde047;font-size:11px;font-weight:900;padding:6px 10px;" onclick="speakMistakeHintItem(${idx})">💡 Sesli İpucu</button>
                     <button class="action-btn" style="background:#10b981;color:#052e16;font-size:11px;font-weight:900;padding:6px 10px;" onclick="markMistakeReviewed(${idx})">✅ Öğrendim</button>
                   </div>
                 </div>
@@ -2082,6 +2693,14 @@
       if (!m) return;
       const txt = `${m.item}. ${m.detail || ''}`.replace(/<[^>]+>/g, '');
       speakTurkish(txt);
+    }
+
+    function speakMistakeHintItem(idx) {
+      const mistakes = getAggregatedRecentMistakes();
+      const m = mistakes[idx];
+      if (!m) return;
+      const hint = generateSmartPedagogicalHint(m.item, '', m.detail, 'general');
+      speakSmartHint(hint, `mistakeHintBox_${idx}`);
     }
 
     function markMistakeReviewed(idx) {
@@ -2103,35 +2722,55 @@
     let dailyMixedQuizState = { questions: [], index: 0, score: 0, answered: false, wrongList: [] };
 
     function buildDailyMixedQuizQuestions() {
+      const grade = getStudentGrade();
       const qs = [];
-      // 1. Matematik: Toplama / Çıkarma
-      const a = 12 + Math.floor(Math.random() * 45);
-      const b = 11 + Math.floor(Math.random() * 35);
-      const sum = a + b;
-      const mOpts = Array.from(new Set([sum, sum + 10, sum - 2, sum + 3])).slice(0, 4);
-      while (mOpts.length < 4) mOpts.push(sum + mOpts.length + 1);
-      qs.push({
-        subj: '🔢 Matematik',
-        q: `${a} + ${b} işleminin sonucu kaçtır?`,
-        speakLang: 'tr',
-        speakText: `${a} artı ${b} kaç eder?`,
-        opts: mOpts.sort(() => Math.random() - 0.5).map(String),
-        ans: String(sum),
-        exp: `${a} + ${b} = ${sum} eder.`
-      });
+      // 1. Matematik: Sınıfa göre Toplama / Çarpma
+      if (grade === 1) {
+        const a = 3 + Math.floor(Math.random() * 9);
+        const b = 2 + Math.floor(Math.random() * 8);
+        const sum = a + b;
+        const mOpts = Array.from(new Set([sum, sum + 1, Math.max(1, sum - 1), sum + 2])).slice(0, 4);
+        while (mOpts.length < 4) mOpts.push(sum + mOpts.length + 1);
+        qs.push({ subj: '🔢 Matematik (1. Sınıf)', q: `${a} + ${b} işleminin sonucu kaçtır?`, speakLang: 'tr', speakText: `${a} artı ${b} kaç eder?`, opts: mOpts.sort(() => Math.random() - 0.5).map(String), ans: String(sum), exp: `${a} + ${b} = ${sum} eder.` });
+      } else if (grade >= 3) {
+        const a = grade === 4 ? (125 + Math.floor(Math.random() * 350)) : (45 + Math.floor(Math.random() * 140));
+        const b = grade === 4 ? (65 + Math.floor(Math.random() * 180)) : (24 + Math.floor(Math.random() * 75));
+        const sum = a + b;
+        const mOpts = Array.from(new Set([sum, sum + 10, sum - 10, sum + 5])).slice(0, 4);
+        while (mOpts.length < 4) mOpts.push(sum + mOpts.length + 2);
+        qs.push({ subj: `🔢 Matematik (${grade}. Sınıf)`, q: `${a} + ${b} işleminin sonucu kaçtır?`, speakLang: 'tr', speakText: `${a} artı ${b} kaç eder?`, opts: mOpts.sort(() => Math.random() - 0.5).map(String), ans: String(sum), exp: `${a} + ${b} = ${sum} eder.` });
+      } else {
+        const a = 12 + Math.floor(Math.random() * 45);
+        const b = 11 + Math.floor(Math.random() * 35);
+        const sum = a + b;
+        const mOpts = Array.from(new Set([sum, sum + 10, sum - 2, sum + 3])).slice(0, 4);
+        while (mOpts.length < 4) mOpts.push(sum + mOpts.length + 1);
+        qs.push({ subj: '🔢 Matematik', q: `${a} + ${b} işleminin sonucu kaçtır?`, speakLang: 'tr', speakText: `${a} artı ${b} kaç eder?`, opts: mOpts.sort(() => Math.random() - 0.5).map(String), ans: String(sum), exp: `${a} + ${b} = ${sum} eder.` });
+      }
 
-      // 2. Matematik: Çarpma / Kesir / Saat
-      const multList = [
+      // 2. Matematik: Sınıfa göre Çarpma / Bölme / Kesir / Saat
+      const multByGrade = grade === 1 ? [
+        { q: '10 içinde kaç tane 2 vardır? (2, 4, 6, 8, 10)', opts: ['4', '5', '6', '3'], ans: '5', exp: '2, 4, 6, 8, 10 — toplam 5 tane 2 vardır.' },
+        { q: '1 bütün elmada kaç tane yarım elma vardır?', opts: ['2 yarım', '3 yarım', '4 yarım', '1 yarım'], ans: '2 yarım', exp: '1 bütün 2 eş yarımdan oluşur.' }
+      ] : (grade >= 3 ? [
+        { q: '7 × 8 işleminin sonucu kaçtır?', opts: ['54', '56', '48', '64'], ans: '56', exp: '7 tane 8 = 56 eder.' },
+        { q: '36 ÷ 4 işleminin sonucu kaçtır?', opts: ['8', '9', '7', '6'], ans: '9', exp: '4 × 9 = 36 olduğu için 36 ÷ 4 = 9 olur.' },
+        { q: '1 saat 15 dakika toplam kaç dakikadır?', opts: ['65 dk', '75 dk', '85 dk', '90 dk'], ans: '75 dk', exp: '1 saat 60 dakikadır. 60 + 15 = 75 dakika eder.' }
+      ] : [
         { q: '4 tane 5 (4 × 5) kaç eder?', opts: ['15', '20', '25', '18'], ans: '20', exp: '4 tane 5 sayarsak: 5, 10, 15, 20 eder.' },
         { q: '1 bütün ekmekte kaç tane yarım ekmek vardır?', opts: ['2 yarım', '3 yarım', '4 yarım', '1 yarım'], ans: '2 yarım', exp: '1 bütün 2 eş yarımdan oluşur.' },
         { q: 'Saat tam 03:30 iken saat kaçtır?', opts: ['Saat üç', 'Saat üç buçuk', 'Saat dörde çeyrek var', 'Saat dört buçuk'], ans: 'Saat üç buçuk', exp: 'Yelkovan 6 üzerinde yani :30 olduğunda buçuk olur.' },
         { q: '2 düzine kalem kaç tanedir?', opts: ['20', '22', '24', '12'], ans: '24', exp: '1 düzine 12 tanedir. 12 + 12 = 24 kalem eder.' }
-      ];
-      const pickM2 = multList[Math.floor(Math.random() * multList.length)];
+      ]);
+      const pickM2 = multByGrade[Math.floor(Math.random() * multByGrade.length)];
       qs.push({ subj: '🔢 Matematik', speakLang: 'tr', speakText: pickM2.q, q: pickM2.q, opts: [...pickM2.opts].sort(() => Math.random() - 0.5), ans: pickM2.ans, exp: pickM2.exp });
 
-      // 3. İngilizce: 1-20 Sayılar
-      const engNums = [
+      // 3. İngilizce: Sayılar
+      const engNums = grade === 1 ? [
+        { n: 5, en: 'Five', wrong: ['Four', 'Seven', 'Nine'] },
+        { n: 8, en: 'Eight', wrong: ['Six', 'Ten', 'Two'] },
+        { n: 10, en: 'Ten', wrong: ['Three', 'One', 'Nine'] }
+      ] : [
         { n: 12, en: 'Twelve', wrong: ['Eleven', 'Twenty', 'Two'] },
         { n: 15, en: 'Fifteen', wrong: ['Five', 'Fourteen', 'Fifty'] },
         { n: 13, en: 'Thirteen', wrong: ['Three', 'Thirty', 'Sixteen'] },
@@ -2150,7 +2789,11 @@
       });
 
       // 4. İngilizce: Kelime / Diyalog
-      const engVoc = [
+      const engVoc = grade >= 3 ? [
+        { en: 'Where is the library?', q: '"Where is the library?" sorusu neyi sorar?', opts: ['Kütüphane nerede?', 'Okul ne zaman?', 'Saat kaç?', 'Adın ne?'], ans: 'Kütüphane nerede?', exp: 'Library = Kütüphane, Where = Nerede demektir.' },
+        { en: 'I wake up at seven o clock.', q: '"I wake up at seven o\'clock." ne demektir?', opts: ['Saat yedide uyanırım.', 'Saat sekizde uyurum.', 'Kahvaltı yaparım.', 'Okula yürürüm.'], ans: 'Saat yedide uyanırım.', exp: 'Wake up = Uyanmak, seven = yedi.' },
+        { en: 'May I borrow your pencil?', q: '"May I borrow your pencil?" ne anlama gelir?', opts: ['Kalemini ödünç alabilir miyim?', 'Kalemim kırıldı.', 'Tahtayı silebilir miyim?', 'Adını yazar mısın?'], ans: 'Kalemini ödünç alabilir miyim?', exp: 'Borrow = Ödünç almak demektir.' }
+      ] : [
         { en: 'Strawberry', q: '"Strawberry" meyvesi hangisidir?', opts: ['🍓 Çilek', '🍉 Karpuz', '🍌 Muz', '🍎 Elma'], ans: '🍓 Çilek', exp: 'Strawberry = Çilek demektir.' },
         { en: 'May I come in?', q: 'Sınıfa girerken izin istemek için hangisi söylenir?', opts: ['May I come in?', 'Good night!', 'I can swim.', 'It is rainy.'], ans: 'May I come in?', exp: 'May I come in? = İçeri girebilir miyim?' },
         { en: 'Where is the cat? It is under the table.', q: '"The cat is UNDER the table." cümlesinde kedi nerededir?', opts: ['Masanın altında', 'Masanın üstünde', 'Kutunun içinde', 'Bahçede'], ans: 'Masanın altında', exp: 'Under = Altında demektir.' },
@@ -2160,7 +2803,11 @@
       qs.push({ subj: '🇬🇧 İngilizce', speakLang: 'en', speakText: pickEn2.en, q: pickEn2.q, opts: [...pickEn2.opts].sort(() => Math.random() - 0.5), ans: pickEn2.ans, exp: pickEn2.exp });
 
       // 5. Türkçe: Kelime & Anlama
-      const trPool = [
+      const trPool = grade >= 3 ? [
+        { q: '"Özgün" kelimesine en yakın anlam hangisidir?', opts: ['Kendine has, taklit olmayan', 'Çok eski', 'Sıradan', 'Üzgün'], ans: 'Kendine has, taklit olmayan', exp: 'Özgün = Başkasına benzemeyen, orijinal demektir.' },
+        { q: 'Hangi cümlede "karşılaştırma" yapılmıştır?', opts: ['Çita aslandan daha hızlı koşar.', 'Sabah erkenden kalktım.', 'Kardeşim bahçede oynuyor.', 'Kalem kutumu aldım.'], ans: 'Çita aslandan daha hızlı koşar.', exp: '"Daha" kelimesiyle çita ve aslan hız bakımından karşılaştırılmıştır.' },
+        { q: '"Cevap" kelimesinin eş anlamlısı hangisidir?', opts: ['Yanıt', 'Soru', 'Kitap', 'Ödev'], ans: 'Yanıt', exp: 'Cevap ve Yanıt aynı anlama gelir.' }
+      ] : [
         { q: '"Siyah" kelimesinin zıt (karşıt) anlamlısı hangisidir?', opts: ['Beyaz', 'Karanlık', 'Kırmızı', 'Gece'], ans: 'Beyaz', exp: 'Siyah ve Beyaz zıt anlamlı kelimelerdir.' },
         { q: '"Cevap" kelimesinin eş anlamlısı hangisidir?', opts: ['Yanıt', 'Soru', 'Kitap', 'Ödev'], ans: 'Yanıt', exp: 'Cevap ve Yanıt aynı anlama gelir.' },
         { q: 'Hangi cümlenin sonuna soru işareti (?) konmalıdır?', opts: ['Bugün okula gidecek misin', 'Kitabımı masaya koydum', 'Yaşasın tatil başladı', 'Kardeşim uyuyor'], ans: 'Bugün okula gidecek misin', exp: 'Soru bildiren cümlelerin sonuna (?) konur.' },
@@ -2191,6 +2838,14 @@
       else speakTurkish(q.speakText);
     }
 
+    function speakDailyMixedHint() {
+      const q = dailyMixedQuizState.questions[dailyMixedQuizState.index];
+      if (!q) return;
+      const subjType = q.subj.includes('İngilizce') ? 'english' : (q.subj.includes('Türkçe') ? 'turkish' : 'math');
+      const hint = generateSmartPedagogicalHint(q.q, q.ans, q.exp, subjType);
+      speakSmartHint(hint, 'dailyMixedHintBox');
+    }
+
     function renderDailyMixedQuizModal() {
       const existing = document.getElementById('dailyMixedQuizModal');
       if (existing) existing.remove();
@@ -2202,6 +2857,7 @@
       if (st.index >= st.questions.length) {
         const finalScore = st.score;
         if (typeof addStarCoins === 'function') addStarCoins(25, true);
+        if (typeof markDailyRouteProgress === 'function') markDailyRouteProgress('math', 2);
         recordParentMilestone('math', 'Günün Karma Mini Sınavı', `${finalScore}/100 Puan`);
         modal.innerHTML = `
           <div class="card" style="max-width:500px;width:94%;padding:24px;border:2px solid #10b981;background:#0f172a;text-align:center;">
@@ -2233,7 +2889,11 @@
             <button onclick="document.getElementById('dailyMixedQuizModal').remove()" style="background:#334155;color:#fff;border:none;border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:800;">✕</button>
           </div>
           <div style="font-size:17px;font-weight:900;color:#fff;line-height:1.4;margin-bottom:10px;">${q.q}</div>
-          <button class="action-btn" style="background:rgba(139,92,246,0.25);border:1px solid #8b5cf6;color:#e9d5ff;font-size:12px;padding:6px 12px;margin-bottom:14px;" onclick="speakDailyMixedQuestion()">🔊 Soruyu Dinle</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <button class="action-btn" style="background:rgba(139,92,246,0.25);border:1px solid #8b5cf6;color:#e9d5ff;font-size:12px;padding:6px 12px;" onclick="speakDailyMixedQuestion()">🔊 Soruyu Dinle</button>
+            <button class="action-btn" style="background:rgba(250,204,21,0.18);border:1px solid #facc15;color:#fde047;font-size:12px;font-weight:900;padding:6px 12px;" onclick="speakDailyMixedHint()">💡 Sesli İpucu Al</button>
+          </div>
+          <div id="dailyMixedHintBox" style="display:none;margin-bottom:10px;"></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             ${q.opts.map(opt => `
               <button class="option-btn" onclick="answerDailyMixedQuestion(this, \`${opt.replace(/`/g, '')}\`)">${opt}</button>
@@ -2255,13 +2915,16 @@
         btn.classList.add('correct');
         dailyMixedQuizState.score += 20;
         playChimeSound('correct');
-        recordParentActivityLog(q.subj.includes('İngilizce') ? 'english_quiz' : 'math', true, q.q, `Doğru: ${q.ans}`);
+        recordParentActivityLog(q.subj.includes('İngilizce') ? 'english_quiz' : (q.subj.includes('Türkçe') ? 'turkish_reading' : 'math'), true, q.q, `Doğru: ${q.ans}`);
         if (fb) fb.innerHTML = `<div class="feedback-banner success"><span>✅ Harika! ${q.exp}</span><button class="action-btn" style="background:#10b981;color:#052e16;" onclick="dailyMixedQuizState.index++;dailyMixedQuizState.answered=false;renderDailyMixedQuizModal();">İleri ➔</button></div>`;
       } else {
         btn.classList.add('wrong');
         playChimeSound('wrong');
         dailyMixedQuizState.wrongList.push(q);
-        recordParentActivityLog(q.subj.includes('İngilizce') ? 'english_quiz' : 'math', false, q.q, `Doğru cevap: ${q.ans} (${q.exp})`);
+        recordParentActivityLog(q.subj.includes('İngilizce') ? 'english_quiz' : (q.subj.includes('Türkçe') ? 'turkish_reading' : 'math'), false, q.q, `Doğru cevap: ${q.ans} (${q.exp})`);
+        const subjType = q.subj.includes('İngilizce') ? 'english' : (q.subj.includes('Türkçe') ? 'turkish' : 'math');
+        const hint = generateSmartPedagogicalHint(q.q, q.ans, q.exp, subjType);
+        speakTurkish(hint);
         if (fb) fb.innerHTML = `<div class="feedback-banner error"><span>❌ Doğru cevap: <strong>${q.ans}</strong> — ${q.exp}</span><button class="action-btn" style="background:#f59e0b;color:#0f172a;" onclick="dailyMixedQuizState.index++;dailyMixedQuizState.answered=false;renderDailyMixedQuizModal();">İleri ➔</button></div>`;
       }
     }
@@ -2397,34 +3060,16 @@
     }
 
     function collectCurrentMemorySnapshot() {
-      let parentLogs = {};
-      let lessonRecords = {};
-      let turkishReadingRecords = {};
-      let petState = null;
-      let badges = [];
-      let best60s = 0;
+      if (typeof saveCurrentProfileSnapshot === 'function') saveCurrentProfileSnapshot();
+      const ws = typeof readActiveWorkspaceData === 'function' ? readActiveWorkspaceData() : {};
+      let profilesRegistry = null;
+      const profileSnapshots = {};
       try {
-        const rawLogs = localStorage.getItem(PARENT_LOGS_STORAGE_KEY);
-        if (rawLogs) parentLogs = JSON.parse(rawLogs);
-      } catch (e) {}
-      try {
-        const rawLessons = localStorage.getItem(LESSON_PROGRESS_STORAGE_KEY);
-        if (rawLessons) lessonRecords = JSON.parse(rawLessons);
-      } catch (e) {}
-      try {
-        const rawTr = localStorage.getItem(TURKISH_READING_STORAGE_KEY);
-        if (rawTr) turkishReadingRecords = JSON.parse(rawTr);
-      } catch (e) {}
-      try {
-        const rawPet = localStorage.getItem('lingo_pet_and_stars_v1');
-        if (rawPet) petState = JSON.parse(rawPet);
-      } catch (e) {}
-      try {
-        const rawBadges = localStorage.getItem('lingoday_badges');
-        if (rawBadges) badges = JSON.parse(rawBadges);
-      } catch (e) {}
-      try {
-        best60s = parseInt(localStorage.getItem('lingo_best_60s') || '0', 10) || 0;
+        profilesRegistry = ensureProfilesRegistry();
+        (profilesRegistry.profiles || []).forEach(p => {
+          const rawP = localStorage.getItem(PROFILE_DATA_PREFIX + p.id);
+          if (rawP) profileSnapshots[p.id] = JSON.parse(rawP);
+        });
       } catch (e) {}
 
       const nowIso = new Date().toISOString();
@@ -2434,15 +3079,22 @@
 
       return {
         id: 'full_snapshot',
-        backupSchema: 'LINGO_BACKUP_V1',
-        appVersion: typeof CURRENT_APP_VERSION !== 'undefined' ? CURRENT_APP_VERSION : '4.15.0',
+        backupSchema: 'LINGO_BACKUP_V2',
+        appVersion: typeof CURRENT_APP_VERSION !== 'undefined' ? CURRENT_APP_VERSION : '4.16.0',
         savedAt: nowIso,
-        parentLogs: (parentLogs && typeof parentLogs === 'object') ? parentLogs : {},
-        lessonRecords: (lessonRecords && typeof lessonRecords === 'object') ? lessonRecords : {},
-        turkishReadingRecords: (turkishReadingRecords && typeof turkishReadingRecords === 'object') ? turkishReadingRecords : {},
-        petState: (petState && typeof petState === 'object') ? petState : null,
-        badges: Array.isArray(badges) ? badges : [],
-        best60s: best60s
+        studentName: ws.studentName || 'Öğrenci',
+        studentGrade: typeof getStudentGrade === 'function' ? getStudentGrade() : 2,
+        parentLogs: (ws.parentLogs && typeof ws.parentLogs === 'object') ? ws.parentLogs : {},
+        lessonRecords: (ws.lessonRecords && typeof ws.lessonRecords === 'object') ? ws.lessonRecords : {},
+        turkishReadingRecords: (ws.turkishReadingRecords && typeof ws.turkishReadingRecords === 'object') ? ws.turkishReadingRecords : {},
+        petState: (ws.petState && typeof ws.petState === 'object') ? ws.petState : null,
+        badges: Array.isArray(ws.badges) ? ws.badges : [],
+        best60s: ws.best60s || 0,
+        goldenWords: ws.goldenWords || 0,
+        dailyRoute: ws.dailyRoute || null,
+        lastStudied: ws.lastStudied || null,
+        profilesRegistry: profilesRegistry,
+        profileSnapshots: profileSnapshots
       };
     }
 
@@ -2482,14 +3134,12 @@
           if (idbSnap && typeof idbSnap === 'object') {
             let restoredAnything = false;
 
-            // 1. Ebeveyn günlük kayıtları LocalStorage'da yoksa veya boşsa IndexedDB'den geri yükle
             const localLogsRaw = localStorage.getItem(PARENT_LOGS_STORAGE_KEY);
             let localLogsEmpty = true;
             if (localLogsRaw) {
               try {
                 const parsed = JSON.parse(localLogsRaw);
                 if (parsed && Object.keys(parsed).length > 0) {
-                  // Sadece bugünün 0 saniyelik boş kaydı varsa ve IDB'de daha fazla veri varsa kontrol et
                   const keys = Object.keys(parsed);
                   const totalSecLocal = keys.reduce((acc, k) => acc + (parsed[k]?.activeSeconds || 0), 0);
                   const totalCorrLocal = keys.reduce((acc, k) => acc + (parsed[k]?.totalCorrect || 0), 0);
@@ -2504,21 +3154,18 @@
               restoredAnything = true;
             }
 
-            // 2. Yıldızlar ve Lingo Dostum verisi LocalStorage'da yoksa IndexedDB'den geri yükle
             const localPetRaw = localStorage.getItem('lingo_pet_and_stars_v1');
             if (!localPetRaw && idbSnap.petState) {
               localStorage.setItem('lingo_pet_and_stars_v1', JSON.stringify(idbSnap.petState));
               restoredAnything = true;
             }
 
-            // 3. Rozetler LocalStorage'da yoksa IndexedDB'den geri yükle
             const localBadgesRaw = localStorage.getItem('lingoday_badges');
             if ((!localBadgesRaw || localBadgesRaw === '[]') && Array.isArray(idbSnap.badges) && idbSnap.badges.length > 0) {
               localStorage.setItem('lingoday_badges', JSON.stringify(idbSnap.badges));
               restoredAnything = true;
             }
 
-            // 4. 60 Saniye rekoru
             const localBest = parseInt(localStorage.getItem('lingo_best_60s') || '0', 10) || 0;
             if (localBest === 0 && (idbSnap.best60s || 0) > 0) {
               localStorage.setItem('lingo_best_60s', String(idbSnap.best60s));
@@ -2526,36 +3173,36 @@
               restoredAnything = true;
             }
 
-            // 5. Tüm Dersler Puanlama & Aylık Çalışma Kayıtları
             const localLessonsRaw = localStorage.getItem(LESSON_PROGRESS_STORAGE_KEY);
             if ((!localLessonsRaw || localLessonsRaw === '{}') && idbSnap.lessonRecords && Object.keys(idbSnap.lessonRecords).length > 0) {
               localStorage.setItem(LESSON_PROGRESS_STORAGE_KEY, JSON.stringify(idbSnap.lessonRecords));
               restoredAnything = true;
             }
 
-            // 6. Türkçe Kitap Okuma Kayıtları
             const localTrRaw = localStorage.getItem(TURKISH_READING_STORAGE_KEY);
             if ((!localTrRaw || localTrRaw === '{}') && idbSnap.turkishReadingRecords && Object.keys(idbSnap.turkishReadingRecords).length > 0) {
               localStorage.setItem(TURKISH_READING_STORAGE_KEY, JSON.stringify(idbSnap.turkishReadingRecords));
               restoredAnything = true;
             }
 
-            if (restoredAnything) {
-              invalidateLessonRecordsCache();
-              invalidateParentLogsCache();
-              if (typeof invalidateTurkishReadingCache === 'function') invalidateTurkishReadingCache();
-              syncTodayTimerFromStorage();
-              updateBadgeCountDisplay();
-              if (typeof updateHeaderStarUI === 'function') updateHeaderStarUI();
-              if (currentMainTab === 'menu' && typeof renderUnitsOverview === 'function') {
-                renderUnitsOverview();
+            const localRegRaw = localStorage.getItem(PROFILE_REGISTRY_KEY);
+            if (!localRegRaw && idbSnap.profilesRegistry) {
+              localStorage.setItem(PROFILE_REGISTRY_KEY, JSON.stringify(idbSnap.profilesRegistry));
+              if (idbSnap.profileSnapshots && typeof idbSnap.profileSnapshots === 'object') {
+                Object.keys(idbSnap.profileSnapshots).forEach(pid => {
+                  localStorage.setItem(PROFILE_DATA_PREFIX + pid, JSON.stringify(idbSnap.profileSnapshots[pid]));
+                });
               }
+              restoredAnything = true;
+            }
+
+            if (restoredAnything) {
+              if (typeof refreshAllUiAfterWorkspaceChange === 'function') refreshAllUiAfterWorkspaceChange();
               if (typeof showUpdateToast === 'function') {
                 showUpdateToast('🛡️ Kalıcı Hafıza: İlerlemeniz ve yıldızlarınız yedek hafızadan geri yüklendi!');
               }
             }
           }
-          // Mevcut durumu her halükarda IndexedDB ile eşitle
           syncAllDataToIndexedDB();
         };
       } catch (e) {}
@@ -2584,9 +3231,32 @@
       if (!data || typeof data !== 'object') {
         throw new Error('Geçersiz yedek verisi.');
       }
-      const hasValidFields = data.parentLogs || data.petState || data.badges || data.backupSchema === 'LINGO_BACKUP_V1';
+      const hasValidFields = data.parentLogs || data.petState || data.badges || data.backupSchema === 'LINGO_BACKUP_V1' || data.backupSchema === 'LINGO_BACKUP_V2';
       if (!hasValidFields) {
         throw new Error('Bu dosya veya kod Lingo Ders Arkadaşım yedeği değil.');
+      }
+
+      // 0. Çoklu profil & öğrenci bilgisi (V2)
+      if (data.profilesRegistry && Array.isArray(data.profilesRegistry.profiles) && data.profilesRegistry.profiles.length > 0) {
+        const currentReg = ensureProfilesRegistry();
+        if (mergeMode) {
+          const existingIds = new Set(currentReg.profiles.map(p => p.id));
+          data.profilesRegistry.profiles.forEach(incP => {
+            if (!existingIds.has(incP.id)) currentReg.profiles.push(incP);
+          });
+          saveProfilesRegistry(currentReg);
+        } else {
+          saveProfilesRegistry(data.profilesRegistry);
+        }
+        if (data.profileSnapshots && typeof data.profileSnapshots === 'object') {
+          Object.keys(data.profileSnapshots).forEach(pid => {
+            if (!localStorage.getItem(PROFILE_DATA_PREFIX + pid) || !mergeMode) {
+              localStorage.setItem(PROFILE_DATA_PREFIX + pid, JSON.stringify(data.profileSnapshots[pid]));
+            }
+          });
+        }
+      } else if (data.studentName) {
+        localStorage.setItem('lingo_student_name', data.studentName);
       }
 
       // 1. Günlük Ebeveyn Kayıtlarını Birleştir veya Yükle
@@ -2598,7 +3268,6 @@
           if (!existingDay) {
             currentLogs[dateKey] = incomingDay;
           } else {
-            // Aynı gün varsa en yüksek süreyi ve doğru/yanlış kayıtlarını koru
             const incSec = incomingDay.activeSeconds || 0;
             const exSec = existingDay.activeSeconds || 0;
             const incCorr = incomingDay.totalCorrect || 0;
@@ -2642,13 +3311,27 @@
         localStorage.setItem('lingoday_badges', JSON.stringify(mergedBadges));
       }
 
-      // 4. 60 Saniye Rekoru
+      // 4. 60 Saniye Rekoru & Altın Kelimeler
       if (typeof data.best60s === 'number' || typeof data.best60s === 'string') {
         const incBest = parseInt(data.best60s, 10) || 0;
         const curBest = parseInt(localStorage.getItem('lingo_best_60s') || '0', 10) || 0;
         const finalBest = mergeMode ? Math.max(curBest, incBest) : incBest;
         localStorage.setItem('lingo_best_60s', String(finalBest));
         if (typeof time60State !== 'undefined') time60State.bestScore = finalBest;
+      }
+      if (typeof data.goldenWords === 'number') {
+        const curG = parseInt(localStorage.getItem('lingo_bartu_golden_words') || '0', 10) || 0;
+        localStorage.setItem('lingo_bartu_golden_words', String(mergeMode ? Math.max(curG, data.goldenWords) : data.goldenWords));
+      }
+      if (data.dailyRoute && data.dailyRoute.dateKey === getTodayDateKey()) {
+        const curR = getDailyStudyRouteState();
+        localStorage.setItem(DAILY_ROUTE_STORAGE_KEY, JSON.stringify({
+          dateKey: getTodayDateKey(),
+          turkish: Math.max(curR.turkish || 0, data.dailyRoute.turkish || 0),
+          math: Math.max(curR.math || 0, data.dailyRoute.math || 0),
+          english: Math.max(curR.english || 0, data.dailyRoute.english || 0),
+          bonusAwarded: !!(curR.bonusAwarded || data.dailyRoute.bonusAwarded)
+        }));
       }
 
       // 5. Tüm Dersler Puan & Aylık Çalışma Kayıtları
@@ -2701,17 +3384,317 @@
         localStorage.setItem(TURKISH_READING_STORAGE_KEY, JSON.stringify(curTr));
       }
 
-      // Güncel zamanı ve sayacı senkronize et
-      invalidateLessonRecordsCache();
-      invalidateParentLogsCache();
-      if (typeof invalidateTurkishReadingCache === 'function') invalidateTurkishReadingCache();
-      syncTodayTimerFromStorage();
-      updateBadgeCountDisplay();
-      if (typeof updateHeaderStarUI === 'function') updateHeaderStarUI();
-      syncAllDataToIndexedDB();
-      if (currentMainTab === 'menu' && typeof renderUnitsOverview === 'function') {
-        renderUnitsOverview();
+      if (typeof saveCurrentProfileSnapshot === 'function') saveCurrentProfileSnapshot();
+      if (typeof refreshAllUiAfterWorkspaceChange === 'function') refreshAllUiAfterWorkspaceChange();
+    }
+
+    function bytesToBase64Url(uint8) {
+      let binary = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < uint8.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, uint8.subarray(i, i + chunk));
       }
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function base64UrlToBytes(b64u) {
+      let b64 = b64u.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function compressSyncPayloadToToken(snapshot) {
+      const jsonStr = JSON.stringify(snapshot);
+      const rawBytes = new TextEncoder().encode(jsonStr);
+      if (typeof CompressionStream !== 'undefined') {
+        try {
+          const cs = new CompressionStream('gzip');
+          const writer = cs.writable.getWriter();
+          writer.write(rawBytes);
+          writer.close();
+          const buf = await new Response(cs.readable).arrayBuffer();
+          return { token: 'z.' + bytesToBase64Url(new Uint8Array(buf)), compressed: true };
+        } catch (e) {}
+      }
+      return { token: 'u.' + bytesToBase64Url(rawBytes), compressed: false };
+    }
+
+    async function decompressSyncTokenToSnapshot(rawInput) {
+      let txt = String(rawInput || '').trim();
+      if (!txt) throw new Error('Boş veri');
+      if (txt.includes('#lingoSync=')) {
+        txt = txt.split('#lingoSync=')[1].split('&')[0].trim();
+      } else if (txt.includes('LINGO-SYNC-V2:')) {
+        txt = txt.split('LINGO-SYNC-V2:')[1].trim();
+      } else if (txt.includes('LINGO-YEDEK-V1:')) {
+        const legacy = txt.split('LINGO-YEDEK-V1:')[1].trim();
+        return JSON.parse(decodeURIComponent(escape(atob(legacy))));
+      }
+      if (txt.startsWith('{')) return JSON.parse(txt);
+      if (txt.startsWith('z.')) {
+        if (typeof DecompressionStream === 'undefined') {
+          throw new Error('Tarayıcı sıkıştırılmış kodu açamıyor; lütfen .json yedeği kullanın.');
+        }
+        const bytes = base64UrlToBytes(txt.slice(2));
+        const ds = new DecompressionStream('gzip');
+        const writer = ds.writable.getWriter();
+        writer.write(bytes);
+        writer.close();
+        const decodedText = await new Response(ds.readable).text();
+        return JSON.parse(decodedText);
+      }
+      if (txt.startsWith('u.')) {
+        const bytes = base64UrlToBytes(txt.slice(2));
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+      return JSON.parse(decodeURIComponent(escape(atob(txt))));
+    }
+
+    async function buildShareableSyncUrl() {
+      persistCurrentSecondsToStorage();
+      const snap = collectCurrentMemorySnapshot();
+      const { token } = await compressSyncPayloadToToken(snap);
+      const base = window.location.origin + window.location.pathname;
+      return `${base}#lingoSync=${token}`;
+    }
+
+    async function copySyncShareLink() {
+      recordActivity();
+      const statusEl = document.getElementById('deviceSyncModalStatus');
+      try {
+        const url = await buildShareableSyncUrl();
+        const done = () => {
+          playChimeSound('correct');
+          if (typeof showUpdateToast === 'function') showUpdateToast('🔗 Eşitleme Linki kopyalandı!');
+          if (statusEl) {
+            statusEl.style.display = 'block';
+            statusEl.style.background = 'rgba(16,185,129,0.18)';
+            statusEl.style.borderColor = '#10b981';
+            statusEl.style.color = '#6ee7b7';
+            statusEl.innerHTML = '✅ <strong>Tek Tıkla Eşitleme Linki kopyalandı!</strong> Bu linki telefon veya tablette açtığınızda tüm ilerleme otomatik algılanır.';
+          }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(done).catch(() => fallbackCopyText(url, done));
+        } else {
+          fallbackCopyText(url, done);
+        }
+      } catch (e) {}
+    }
+
+    async function sendSyncLinkViaWhatsApp() {
+      recordActivity();
+      try {
+        const url = await buildShareableSyncUrl();
+        const active = typeof getActiveProfile === 'function' ? getActiveProfile() : { name: getStudentName(), grade: 2 };
+        const stars = getPetState()?.stars || 0;
+        const msg = `🔄 *Lingo Ders Arkadaşım - Cihazlar Arası Eşitleme*\n👤 Öğrenci: *${active.name}* (${active.grade}. Sınıf) • ⭐ ${stars} Yıldız\n\nDiğer telefon/tablette bu linke dokununca tüm ders geçmişi, yıldızlar ve profiller aktarılır:\n${url}`;
+        if (typeof openWhatsAppShare === 'function') openWhatsAppShare(msg);
+      } catch (e) {}
+    }
+
+    async function copySyncV2Code() {
+      recordActivity();
+      const statusEl = document.getElementById('deviceSyncModalStatus');
+      try {
+        persistCurrentSecondsToStorage();
+        const snap = collectCurrentMemorySnapshot();
+        const { token } = await compressSyncPayloadToToken(snap);
+        const code = 'LINGO-SYNC-V2:' + token;
+        const done = () => {
+          playChimeSound('correct');
+          if (typeof showUpdateToast === 'function') showUpdateToast('📋 Kısa Eşitleme Kodu kopyalandı!');
+          if (statusEl) {
+            statusEl.style.display = 'block';
+            statusEl.style.background = 'rgba(56,189,248,0.18)';
+            statusEl.style.borderColor = '#38bdf8';
+            statusEl.style.color = '#bae6fd';
+            statusEl.innerHTML = '📋 <strong>Kısa Eşitleme Kodu kopyalandı!</strong> Diğer cihazda <em>"Eşitle & Yedekle"</em> kutusuna yapıştırarak birleştirebilirsiniz.';
+          }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(done).catch(() => fallbackCopyText(code, done));
+        } else {
+          fallbackCopyText(code, done);
+        }
+      } catch (e) {}
+    }
+
+    async function restoreFromDeviceSyncModalInput() {
+      recordActivity();
+      const inp = document.getElementById('deviceSyncPasteInput');
+      const statusEl = document.getElementById('deviceSyncModalStatus');
+      const raw = (inp?.value || '').trim();
+      if (!raw) {
+        if (statusEl) {
+          statusEl.style.display = 'block';
+          statusEl.style.background = 'rgba(239,68,68,0.18)';
+          statusEl.style.borderColor = '#ef4444';
+          statusEl.style.color = '#fca5a5';
+          statusEl.innerHTML = '⚠️ Lütfen kopyaladığınız Eşitleme Linkini veya Eşitleme Kodunu kutuya yapıştırın.';
+        }
+        return;
+      }
+      try {
+        const parsed = await decompressSyncTokenToSnapshot(raw);
+        applyRestoredBackupSnapshot(parsed, true);
+        playChimeSound('fanfare');
+        if (typeof showUpdateToast === 'function') showUpdateToast('🎉 Cihazlar başarıyla eşitlendi! Tüm veriler birleştirildi.');
+        if (statusEl) {
+          statusEl.style.display = 'block';
+          statusEl.style.background = 'rgba(16,185,129,0.2)';
+          statusEl.style.borderColor = '#10b981';
+          statusEl.style.color = '#6ee7b7';
+          statusEl.innerHTML = '🎉 <strong>Eşitleme Tamamlandı!</strong> Yıldızlar, rozetler, kitap okuma kayıtları ve profiller birleştirildi.';
+        }
+      } catch (e) {
+        playChimeSound('wrong');
+        if (statusEl) {
+          statusEl.style.display = 'block';
+          statusEl.style.background = 'rgba(239,68,68,0.2)';
+          statusEl.style.borderColor = '#ef4444';
+          statusEl.style.color = '#fca5a5';
+          statusEl.innerHTML = '❌ <strong>Kod veya link okunamadı!</strong> Eksiksiz kopyaladığınızdan emin olun veya .json yedek dosyası deneyin.';
+        }
+      }
+    }
+
+    function openDeviceSyncModal() {
+      recordActivity();
+      const existing = document.getElementById('deviceSyncModal');
+      if (existing) existing.remove();
+      const active = typeof getActiveProfile === 'function' ? getActiveProfile() : { name: getStudentName(), grade: 2, avatar: '🦁' };
+      const pet = typeof getPetState === 'function' ? getPetState() : { stars: 0 };
+      const modal = document.createElement('div');
+      modal.id = 'deviceSyncModal';
+      modal.className = 'rhythm-choice-modal-overlay';
+      modal.innerHTML = `
+        <div class="card" style="max-width:580px;width:94%;max-height:88vh;overflow-y:auto;padding:22px;border:2px solid #10b981;background:#0f172a;text-align:left;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+            <div>
+              <h3 style="font-size:19px;color:#fff;font-weight:900;margin:0;">🔄 Cihazlar Arası Eşitleme &amp; Yedekleme</h3>
+              <p style="font-size:12px;color:#94a3b8;margin:2px 0 0;">${active.avatar || '🦁'} ${active.name} (${active.grade || 2}. Sınıf) • ⭐ ${pet.stars || 0} Yıldız • Şifresiz Güvenli Aktarım</p>
+            </div>
+            <button onclick="document.getElementById('deviceSyncModal').remove()" style="background:#334155;color:#fff;border:none;border-radius:10px;padding:6px 12px;font-weight:800;cursor:pointer;">✕</button>
+          </div>
+
+          <div style="background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.35);border-radius:12px;padding:10px 12px;font-size:11px;color:#e2e8f0;line-height:1.5;margin-bottom:12px;">
+            <strong style="color:#7dd3fc;">ℹ️ Nasıl Çalışır?</strong> Uygulama internet sunucusu veya hesap şifresi istemez. Veriler cihazınızda çift hafızada (LocalStorage + IndexedDB) korunur. Telefon, tablet veya bilgisayar arasında geçerken aşağıdaki 3 yoldan birini seçebilirsiniz:
+          </div>
+
+          <!-- 1. YÖNTEM: TEK TIKLA EŞİTLEME LİNKİ -->
+          <div style="background:#1e293b;border:1.5px solid #10b981;border-radius:14px;padding:12px;margin-bottom:10px;">
+            <div style="font-size:13px;font-weight:900;color:#6ee7b7;margin-bottom:4px;">1️⃣ En Kolay Yol: Tek Tıkla Eşitleme Linki (WhatsApp)</div>
+            <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">Mevcut tüm yıldızları ve karneleri linkin içine sıkıştırır. Diğer telefonda linke dokununca otomatik açılıp birleşir!</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="action-btn" style="background:#25d366;color:#052e16;font-size:12px;font-weight:900;padding:8px 12px;" onclick="sendSyncLinkViaWhatsApp()">📲 WhatsApp'tan Gönder</button>
+              <button class="action-btn" style="background:#10b981;color:#052e16;font-size:12px;font-weight:900;padding:8px 12px;" onclick="copySyncShareLink()">🔗 Eşitleme Linkini Kopyala</button>
+            </div>
+          </div>
+
+          <!-- 2. YÖNTEM: KISA KOD -->
+          <div style="background:#1e293b;border:1.5px solid #38bdf8;border-radius:14px;padding:12px;margin-bottom:10px;">
+            <div style="font-size:13px;font-weight:900;color:#7dd3fc;margin-bottom:4px;">2️⃣ Kısa Eşitleme Kodu (Kopyala &amp; Yapıştır)</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <button class="action-btn" style="background:#0284c7;color:#fff;font-size:12px;font-weight:900;padding:8px 12px;" onclick="copySyncV2Code()">📋 Eşitleme Kodunu Kopyala</button>
+            </div>
+            <textarea id="deviceSyncPasteInput" rows="2" placeholder="Diğer cihazdan gelen Eşitleme Linkini veya LINGO-SYNC-V2:... kodunu buraya yapıştırın" style="width:100%;box-sizing:border-box;background:#0f172a;color:#fff;border:1px solid #475569;border-radius:8px;padding:8px;font-size:11px;font-family:monospace;margin-bottom:6px;"></textarea>
+            <button class="action-btn" style="width:100%;background:#38bdf8;color:#0f172a;font-size:12px;font-weight:900;padding:8px;" onclick="restoreFromDeviceSyncModalInput()">✅ Yapıştırılan Kodu / Linki Birleştir</button>
+          </div>
+
+          <!-- 3. YÖNTEM: BULUT / DOSYA YEDEĞİ -->
+          <div style="background:#1e293b;border:1px solid #475569;border-radius:14px;padding:12px;margin-bottom:10px;">
+            <div style="font-size:13px;font-weight:900;color:#fde047;margin-bottom:4px;">3️⃣ Taşınabilir Dosya Yedeği (iCloud / Google Drive)</div>
+            <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">Uzun süreli arşivlemek veya dosya olarak aktarmak için <code>.json</code> dosyasını iCloud Dosyalarım / Google Drive'a kaydedebilirsiniz.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="action-btn" style="background:#f59e0b;color:#0f172a;font-size:12px;font-weight:900;padding:8px 12px;" onclick="exportParentBackupFile()">📥 Yedek İndir (.json)</button>
+              <button class="action-btn" style="background:#6366f1;color:#fff;font-size:12px;font-weight:900;padding:8px 12px;" onclick="document.getElementById('deviceSyncFileInput').click()">📤 Dosyadan Yükle (.json)</button>
+              <input type="file" id="deviceSyncFileInput" accept=".json,application/json" style="display:none;" onchange="handleDeviceSyncFileSelected(event)" />
+            </div>
+          </div>
+
+          <div id="deviceSyncModalStatus" style="display:none;border:1px solid #10b981;border-radius:10px;padding:9px 12px;font-size:12px;line-height:1.4;"></div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    function handleDeviceSyncFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('deviceSyncModalStatus');
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          applyRestoredBackupSnapshot(parsed, true);
+          playChimeSound('fanfare');
+          if (typeof showUpdateToast === 'function') showUpdateToast('🎉 Yedek dosyası başarıyla yüklendi!');
+          if (statusEl) {
+            statusEl.style.display = 'block';
+            statusEl.style.background = 'rgba(16,185,129,0.2)';
+            statusEl.style.borderColor = '#10b981';
+            statusEl.style.color = '#6ee7b7';
+            statusEl.innerHTML = '🎉 <strong>Dosya Başarıyla Yüklendi!</strong> Tüm veriler bu cihazla birleştirildi.';
+          }
+        } catch (err) {
+          playChimeSound('wrong');
+          if (statusEl) {
+            statusEl.style.display = 'block';
+            statusEl.style.background = 'rgba(239,68,68,0.2)';
+            statusEl.style.borderColor = '#ef4444';
+            statusEl.style.color = '#fca5a5';
+            statusEl.innerHTML = '❌ Geçerli bir <code>.json</code> yedek dosyası seçilmedi.';
+          }
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function checkIncomingSyncUrlHash() {
+      try {
+        const hash = window.location.hash || '';
+        if (!hash.includes('lingoSync=')) return;
+        const parsed = await decompressSyncTokenToSnapshot(hash);
+        if (!parsed || typeof parsed !== 'object') return;
+        try {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch (e) {}
+        const existing = document.getElementById('incomingSyncPromptModal');
+        if (existing) existing.remove();
+        const incName = parsed.studentName || parsed.profilesRegistry?.profiles?.[0]?.name || 'Öğrenci';
+        const incStars = parsed.petState?.stars ?? 0;
+        const incDate = parsed.savedAt ? new Date(parsed.savedAt).toLocaleString('tr-TR') : 'Az önce';
+        const modal = document.createElement('div');
+        modal.id = 'incomingSyncPromptModal';
+        modal.className = 'rhythm-choice-modal-overlay';
+        modal.innerHTML = `
+          <div class="card" style="max-width:460px;width:92%;padding:24px;border:2px solid #10b981;background:#0f172a;text-align:center;">
+            <div style="font-size:46px;margin-bottom:8px;">📲🔄</div>
+            <h3 style="font-size:20px;color:#fff;font-weight:900;margin:0 0 6px;">Diğer Cihazdan Eşitleme Geldi!</h3>
+            <p style="font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:14px;">
+              <strong>${incName}</strong> profilinin kayıtlı ilerlemesini (<strong>⭐ ${incStars} Yıldız</strong> • ${incDate}) bu cihaza birleştirerek yüklemek ister misiniz?
+            </p>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button id="confirmIncomingSyncBtn" class="action-btn" style="background:#10b981;color:#052e16;font-size:14px;font-weight:900;padding:12px;">✅ Evet, Verileri Birleştir &amp; Yükle</button>
+              <button onclick="document.getElementById('incomingSyncPromptModal').remove()" style="background:transparent;border:none;color:#94a3b8;font-size:13px;padding:6px;cursor:pointer;">İptal</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+        const btn = document.getElementById('confirmIncomingSyncBtn');
+        if (btn) {
+          btn.onclick = () => {
+            applyRestoredBackupSnapshot(parsed, true);
+            modal.remove();
+            playChimeSound('fanfare');
+            if (typeof showUpdateToast === 'function') showUpdateToast('🎉 Diğer cihazdaki tüm ilerleme başarıyla aktarıldı!');
+          };
+        }
+      } catch (e) {}
     }
 
     function exportParentBackupFile() {
@@ -2732,13 +3715,13 @@
       if (typeof showUpdateToast === 'function') {
         showUpdateToast('📥 Yedek dosyası indirildi! (lingo-yedek-' + getTodayDateKey() + '.json)');
       }
-      const statusBox = document.getElementById('parentBackupActionStatus');
+      const statusBox = document.getElementById('parentBackupActionStatus') || document.getElementById('deviceSyncModalStatus');
       if (statusBox) {
         statusBox.style.display = 'block';
         statusBox.style.background = 'rgba(16,185,129,0.18)';
         statusBox.style.borderColor = '#10b981';
         statusBox.style.color = '#6ee7b7';
-        statusBox.innerHTML = `✅ <strong>Yedek dosyası başarıyla indirildi!</strong> (<code>lingo-yedek-${getTodayDateKey()}.json</code>) Bu dosyayı telefonunuzda veya Google Drive/WhatsApp'ta saklayabilirsiniz.`;
+        statusBox.innerHTML = `✅ <strong>Yedek dosyası başarıyla indirildi!</strong> (<code>lingo-yedek-${getTodayDateKey()}.json</code>) Bu dosyayı Google Drive / iCloud Dosyalarım / WhatsApp'ta saklayabilirsiniz.`;
       }
     }
 
@@ -2799,14 +3782,17 @@
       return 'LINGO-YEDEK-V1:' + encoded;
     }
 
-    function copyParentBackupCode() {
+    async function copyParentBackupCode() {
       recordActivity();
       try {
-        const code = generateCompactBackupCode();
+        persistCurrentSecondsToStorage();
+        const snap = collectCurrentMemorySnapshot();
+        const { token } = await compressSyncPayloadToToken(snap);
+        const code = 'LINGO-SYNC-V2:' + token;
         const onCopied = () => {
           playChimeSound('correct');
           if (typeof showUpdateToast === 'function') {
-            showUpdateToast('📋 Yedek kodu panoya kopyalandı!');
+            showUpdateToast('📋 Eşitleme kodu panoya kopyalandı!');
           }
           const statusBox = document.getElementById('parentBackupActionStatus');
           if (statusBox) {
@@ -2814,7 +3800,7 @@
             statusBox.style.background = 'rgba(56,189,248,0.18)';
             statusBox.style.borderColor = '#38bdf8';
             statusBox.style.color = '#bae6fd';
-            statusBox.innerHTML = '📋 <strong>Yedek Kodu Panoya Kopyalandı!</strong> Bu kodu WhatsApp\'ta kendinize gönderebilir veya Notlar uygulamasına yapıştırıp saklayabilirsiniz. Başka bir cihazda "Yedek Kodu Yapıştır" butonuna basarak anında geri yükleyebilirsiniz.';
+            statusBox.innerHTML = '📋 <strong>Sıkıştırılmış Eşitleme Kodu Kopyalandı!</strong> Bu kodu WhatsApp\'ta kendinize gönderebilir veya diğer cihazda yapıştırarak verileri aktarabilirsiniz.';
           }
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2832,37 +3818,28 @@
       box.style.display = box.style.display === 'none' ? 'block' : 'none';
     }
 
-    function restoreFromParentBackupCode() {
+    async function restoreFromParentBackupCode() {
       recordActivity();
       const inputEl = document.getElementById('parentRestoreCodeInput');
       const statusBox = document.getElementById('parentBackupActionStatus');
       if (!inputEl) return;
-      let rawText = (inputEl.value || '').trim();
+      const rawText = (inputEl.value || '').trim();
       if (!rawText) {
         if (statusBox) {
           statusBox.style.display = 'block';
           statusBox.style.background = 'rgba(239,68,68,0.2)';
           statusBox.style.borderColor = '#ef4444';
           statusBox.style.color = '#fca5a5';
-          statusBox.innerHTML = '⚠️ Lütfen önce kopyaladığınız yedek kodunu kutuya yapıştırın.';
+          statusBox.innerHTML = '⚠️ Lütfen önce kopyaladığınız yedek veya eşitleme kodunu kutuya yapıştırın.';
         }
         return;
       }
       try {
-        if (rawText.includes('LINGO-YEDEK-V1:')) {
-          rawText = rawText.split('LINGO-YEDEK-V1:')[1].trim();
-        }
-        let parsed = null;
-        if (rawText.startsWith('{')) {
-          parsed = JSON.parse(rawText);
-        } else {
-          const decoded = decodeURIComponent(escape(atob(rawText)));
-          parsed = JSON.parse(decoded);
-        }
+        const parsed = await decompressSyncTokenToSnapshot(rawText);
         applyRestoredBackupSnapshot(parsed, true);
         playChimeSound('fanfare');
         if (typeof showUpdateToast === 'function') {
-          showUpdateToast('🎉 Yedek kodu başarıyla geri yüklendi!');
+          showUpdateToast('🎉 Yedek / Eşitleme kodu başarıyla geri yüklendi!');
         }
         openParentDashboardModal(getTodayDateKey());
         setTimeout(() => {
@@ -2872,7 +3849,7 @@
             newStatus.style.background = 'rgba(16,185,129,0.2)';
             newStatus.style.borderColor = '#10b981';
             newStatus.style.color = '#6ee7b7';
-            newStatus.innerHTML = '🎉 <strong>Yedek Kodu Başarıyla Geri Yüklendi!</strong> Tüm puanlar, yıldızlar, rozetler ve ilerlemeler aktarıldı.';
+            newStatus.innerHTML = '🎉 <strong>Veriler Başarıyla Geri Yüklendi!</strong> Tüm puanlar, yıldızlar, rozetler ve profiller aktarıldı.';
           }
         }, 80);
       } catch (err) {
@@ -2882,7 +3859,7 @@
           statusBox.style.background = 'rgba(239,68,68,0.2)';
           statusBox.style.borderColor = '#ef4444';
           statusBox.style.color = '#fca5a5';
-          statusBox.innerHTML = '❌ <strong>Yedek kodu geçersiz veya eksik kopyalanmış!</strong> Lütfen kodun tamamını kopyaladığınızdan emin olun.';
+          statusBox.innerHTML = '❌ <strong>Kod geçersiz veya eksik kopyalanmış!</strong> Lütfen kodun tamamını kopyaladığınızdan emin olun.';
         }
       }
     }
@@ -3097,6 +4074,11 @@
         if (isSuccess) {
           if (typeof addStarCoins === 'function') addStarCoins(2, false);
           if (typeof updateDailyQuestProgress === 'function') updateDailyQuestProgress(categoryKey);
+          if (typeof markDailyRouteProgress === 'function') {
+            if (categoryKey === 'turkish_reading') markDailyRouteProgress('turkish', 1);
+            else if (categoryKey && (categoryKey.startsWith('math') || categoryKey.startsWith('rhythm'))) markDailyRouteProgress('math', 1);
+            else if (categoryKey && (categoryKey.startsWith('eng') || categoryKey.startsWith('english'))) markDailyRouteProgress('english', 1);
+          }
         }
       } catch (e) {}
     }
@@ -3561,6 +4543,9 @@
             </div>
 
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <button onclick="openDeviceSyncModal()" class="action-btn" style="background:linear-gradient(135deg,#25d366,#10b981);color:#052e16;font-size:12px;font-weight:900;padding:9px 14px;border-radius:10px;cursor:pointer;">
+                📲 Tek Tıkla Eşitleme Linki (WhatsApp)
+              </button>
               <button onclick="exportParentBackupFile()" class="action-btn" style="background:#10b981;color:#0f172a;font-size:12px;font-weight:900;padding:9px 14px;border-radius:10px;cursor:pointer;">
                 📥 Yedek Dosyası İndir (.json)
               </button>
@@ -3568,10 +4553,10 @@
                 📤 Yedek Dosyasından Yükle (.json)
               </button>
               <button onclick="copyParentBackupCode()" class="action-btn" style="background:#0284c7;color:#fff;font-size:12px;font-weight:900;padding:9px 14px;border-radius:10px;cursor:pointer;">
-                📋 Yedek Kodunu Kopyala
+                📋 Eşitleme Kodu Kopyala
               </button>
               <button onclick="toggleRestoreCodeBox()" class="action-btn" style="background:#475569;color:#fff;border:1px solid #64748b;font-size:12px;font-weight:900;padding:9px 14px;border-radius:10px;cursor:pointer;">
-                🔑 Yedek Kodu Yapıştır &amp; Dön
+                🔑 Kod Yapıştır &amp; Dön
               </button>
               <input type="file" id="parentBackupFileInput" accept=".json,application/json" style="display:none;" onchange="handleParentBackupFileSelected(event)" />
             </div>
@@ -5285,21 +6270,22 @@
       }
 
       if (tabId === 'menu') {
+        const g = typeof getStudentGrade === 'function' ? getStudentGrade() : 2;
         if (currentHomeSubject === 'turkish') {
-          subHeaderEl.textContent = '📖 2. Sınıf Türkçe • Hikayeler & Okuma Anlama';
+          subHeaderEl.textContent = `📖 ${g}. Sınıf Türkçe • Hikayeler & Okuma Anlama`;
         } else if (currentHomeSubject === 'math') {
-          subHeaderEl.textContent = '🔢 2. Sınıf Matematik • Tüm Konular & BİLSEM';
+          subHeaderEl.textContent = `🔢 ${g}. Sınıf Matematik • Tüm Konular & BİLSEM`;
         } else if (currentHomeSubject === 'english') {
-          subHeaderEl.textContent = '🇬🇧 2. Sınıf İngilizce • Üniteler & Sesli Çalışma';
+          subHeaderEl.textContent = `🇬🇧 ${g}. Sınıf İngilizce • Üniteler & Sesli Çalışma`;
         } else {
-          subHeaderEl.textContent = '2. Sınıf Öğrenme Merkezi';
+          subHeaderEl.textContent = `${g}. Sınıf Öğrenme Merkezi`;
         }
         renderUnitsOverview();
       } else if (tabId === 'ai_creative_studio') {
         subHeaderEl.textContent = '🎨🎬 AI Resim & Çizgi Film Stüdyosu';
         renderAiCreativeStudio();
       } else if (tabId === 'turkish_stories') {
-        subHeaderEl.textContent = '📖 2. Sınıf Türkçe • Okuma Hikayeleri';
+        subHeaderEl.textContent = `📖 ${typeof getStudentGrade === 'function' ? getStudentGrade() : 2}. Sınıf Türkçe • Okuma Hikayeleri`;
         renderTurkishStoriesHub();
       } else if (tabId === 'turkish_reader') {
         subHeaderEl.textContent = '📖 Türkçe Hikaye Okuma & Anlama Testi';
@@ -5459,10 +6445,11 @@
       } else {
         const subHeaderEl = document.getElementById('subHeaderTitle');
         if (subHeaderEl) {
+          const g = typeof getStudentGrade === 'function' ? getStudentGrade() : 2;
           subHeaderEl.style.display = subj === 'home' ? 'none' : 'block';
-          if (subj === 'turkish') subHeaderEl.textContent = '📖 2. Sınıf Türkçe • Hikayeler & Okuma Anlama';
-          else if (subj === 'math') subHeaderEl.textContent = '🔢 2. Sınıf Matematik • Tüm Konular & BİLSEM';
-          else if (subj === 'english') subHeaderEl.textContent = '🇬🇧 2. Sınıf İngilizce • Üniteler & Sesli Çalışma';
+          if (subj === 'turkish') subHeaderEl.textContent = `📖 ${g}. Sınıf Türkçe • Hikayeler & Okuma Anlama`;
+          else if (subj === 'math') subHeaderEl.textContent = `🔢 ${g}. Sınıf Matematik • Tüm Konular & BİLSEM`;
+          else if (subj === 'english') subHeaderEl.textContent = `🇬🇧 ${g}. Sınıf İngilizce • Üniteler & Sesli Çalışma`;
         }
         renderUnitsOverview();
       }
@@ -5912,6 +6899,7 @@
       const showMath = currentHomeSubject === 'math';
       const showEnglish = currentHomeSubject === 'english';
       const isHomeOnly = currentHomeSubject === 'home';
+      const activeProfile = typeof getActiveProfile === 'function' ? getActiveProfile() : { name: getStudentName(), grade: 2, avatar: '🦁' };
       const petSummary = typeof getPetSummaryForMenu === 'function' ? getPetSummaryForMenu() : { petEmoji: '🐱', petName: 'Pamuk Kedi', level: 1, stars: 20, questsDone: 0, avatarEmoji: '🦸' };
       const lastLesson = typeof getLastStudiedLesson === 'function' ? getLastStudiedLesson() : null;
       const weeklyDays = typeof getWeeklyStreakDays === 'function' ? getWeeklyStreakDays() : [];
@@ -5920,17 +6908,25 @@
 
       const html = `
         ${isHomeOnly ? `
-        <!-- GÜNLÜK ÇALIŞMA ŞERİDİ (SERİ, DEVAM ET, MİNİ SINAV, HATA TEKRARI & DOSTUM) -->
+        <!-- GÜNLÜK ÇALIŞMA ŞERİDİ (PROFİL, SINIF, AKILLI ROTA, SERİ & HIZLI AKSİYONLAR) -->
         <div class="card" style="border:1.5px solid rgba(56,189,248,0.45);background:linear-gradient(135deg,rgba(30,41,59,0.96),rgba(15,23,42,0.98));margin-bottom:14px;padding:14px 16px;">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-            <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="switchMainTab('pet_hub')">
-              <div style="width:44px;height:44px;border-radius:12px;background:rgba(245,158,11,0.16);border:1.5px solid #f59e0b;display:flex;align-items:center;justify-content:center;font-size:26px;position:relative;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:44px;height:44px;border-radius:12px;background:rgba(245,158,11,0.16);border:1.5px solid #f59e0b;display:flex;align-items:center;justify-content:center;font-size:26px;position:relative;cursor:pointer;" onclick="switchMainTab('pet_hub')" title="Lingo Dostum & Kumbara">
                 ${petSummary.petEmoji}
                 <span style="position:absolute;bottom:-5px;right:-6px;background:#10b981;color:#fff;font-size:9px;font-weight:900;padding:1px 5px;border-radius:999px;">Sv.${petSummary.level}</span>
               </div>
               <div>
-                <div style="font-size:14px;font-weight:900;color:#fff;">Merhaba ${getStudentName()}! ${petSummary.avatarEmoji}</div>
-                <div style="font-size:11px;color:#fde047;font-weight:800;">⭐ ${petSummary.stars} Yıldız • 🎁 Görev: ${petSummary.questsDone}/3 • 🔥 ${activeDaysCount}/7 Gün</div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span style="font-size:14px;font-weight:900;color:#fff;">Merhaba ${activeProfile.name || getStudentName()}! ${activeProfile.avatar || petSummary.avatarEmoji}</span>
+                  <button onclick="openProfileManagerModal()" style="background:rgba(56,189,248,0.18);border:1px solid #38bdf8;color:#7dd3fc;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px;cursor:pointer;" title="Öğrenci Profili ve Sınıf Değiştir">
+                    🎓 ${activeProfile.grade || 2}. Sınıf ▾
+                  </button>
+                  <button onclick="openDeviceSyncModal()" style="background:rgba(16,185,129,0.18);border:1px solid #10b981;color:#6ee7b7;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px;cursor:pointer;" title="Telefon / Tablet Eşitleme">
+                    🔄 Eşitle
+                  </button>
+                </div>
+                <div style="font-size:11px;color:#fde047;font-weight:800;margin-top:2px;">⭐ ${petSummary.stars} Yıldız • 🎁 Görev: ${petSummary.questsDone}/3 • 🔥 ${activeDaysCount}/7 Gün</div>
               </div>
             </div>
 
@@ -5945,6 +6941,9 @@
               `).join('')}
             </div>
           </div>
+
+          <!-- GÜNLÜK 15 DAKİKALIK AKILLI ÇALIŞMA ROTASI -->
+          ${typeof renderDailyRouteCardHtml === 'function' ? renderDailyRouteCardHtml() : ''}
 
           <!-- HIZLI ÖNERİLEN AKSİYONLAR -->
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -6005,8 +7004,10 @@
               <button class="action-btn" style="background:#334155;color:#f8fafc;font-size:13px;font-weight:800;padding:8px 16px;display:inline-flex;align-items:center;gap:6px;" onclick="selectHomeSubject('home')">
                 ⬅️ Ana Ders Menüsüne Dön
               </button>
-              <span style="font-size:12px;font-weight:900;color:#c7d2fe;">🧮 2. Sınıf Matematik Konuları</span>
+              <span style="font-size:12px;font-weight:900;color:#c7d2fe;">🧮 ${activeProfile.grade || 2}. Sınıf Matematik Konuları</span>
             </div>
+
+            ${typeof renderSubjectRoadmapStripHtml === 'function' ? renderSubjectRoadmapStripHtml('math', '#ec4899') : ''}
 
             <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:14px;">
               ${mathTopicCards.map(c => `
@@ -6125,8 +7126,10 @@
               <button class="action-btn" style="background:#334155;color:#f8fafc;font-size:13px;font-weight:800;padding:8px 16px;display:inline-flex;align-items:center;gap:6px;" onclick="selectHomeSubject('home')">
                 ⬅️ Ana Ders Menüsüne Dön
               </button>
-              <span style="font-size:12px;font-weight:900;color:#bae6fd;">🇬🇧 2. Sınıf İngilizce Konuları</span>
+              <span style="font-size:12px;font-weight:900;color:#bae6fd;">🇬🇧 ${activeProfile.grade || 2}. Sınıf İngilizce Konuları</span>
             </div>
+
+            ${typeof renderSubjectRoadmapStripHtml === 'function' ? renderSubjectRoadmapStripHtml('english', '#38bdf8') : ''}
 
             <div style="margin-bottom:10px;font-size:14px;font-weight:900;color:#6ee7b7;">
               🌟 İngilizce Atölyeleri, Sınavlar ve 13 - 9. Üniteler
@@ -8892,11 +9895,19 @@
       }
     }
 
+    function speakStoryProblemSmartHint() {
+      const p = mathStoryProblems[storyProblemIndex];
+      if (!p || typeof generateSmartPedagogicalHint !== 'function') return;
+      const hint = generateSmartPedagogicalHint((p.text || '') + ' ' + (p.operation || ''), String(p.answer), p.solution || '', 'math');
+      speakSmartHint(hint, 'storyProblemHintBox');
+    }
+
     /* MEB MAARİF MODELİ HİKAYELİ PROBLEM ÇÖZME ATÖLYESİ */
     function renderMathProblems() {
       recordActivity();
       currentMainTab = 'math_problems';
-      document.getElementById('subHeaderTitle').textContent = '🧠 2. Sınıf Hikayeli Problem Çözme Atölyesi';
+      const gradeNum = typeof getStudentGrade === 'function' ? getStudentGrade() : 2;
+      document.getElementById('subHeaderTitle').textContent = `🧠 ${gradeNum}. Sınıf Hikayeli Problem Çözme Atölyesi`;
 
       if (storyProblemIndex >= mathStoryProblems.length) {
         // TÜM PROBLEMLER TAMAMLANDI EKRANI
@@ -8911,13 +9922,13 @@
             <div style="font-size:60px;margin-bottom:8px;">🏆🎖️</div>
             <h3 style="font-size:24px;color:#fde047;margin-bottom:8px;font-weight:900;">Tebrikler Şampiyon!</h3>
             <p style="font-size:14px;color:#cbd5e1;margin-bottom:18px;">
-              2. Sınıf Hikayeli Problem Çözme Atölyesini başarıyla tamamladın!
+              ${gradeNum}. Sınıf Hikayeli Problem Çözme Atölyesini başarıyla tamamladın!
             </p>
             <div style="font-size:36px;color:#fff;font-weight:900;margin-bottom:20px;">
               ${storyProblemScore} / ${fullScore} Puan
             </div>
             <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
-              <button class="whatsapp-share-btn" onclick="openWhatsAppShare('🌟 *Lingo Ders Arkadaşım 2. Sınıf Matematik Karne Raporu* 🌟\n👤 Öğrenci Hikayeli Problem Atölyesini ' + storyProblemScore + '/${fullScore} tam puanla tamamladı!\nTebrikler! 🏆')">
+              <button class="whatsapp-share-btn" onclick="openWhatsAppShare('🌟 *Lingo Ders Arkadaşım ${gradeNum}. Sınıf Matematik Karne Raporu* 🌟\n👤 Öğrenci Hikayeli Problem Atölyesini ' + storyProblemScore + '/${fullScore} tam puanla tamamladı!\nTebrikler! 🏆')">
                 📲 Karneni WhatsApp ile Paylaş
               </button>
               <button class="action-btn" style="background:#3b82f6;color:#fff;font-weight:800;font-size:14px;padding:12px 20px;" onclick="storyProblemIndex = 0; storyProblemScore = 0; storyProblemUserChoice = null; renderMathProblems();">
@@ -8958,9 +9969,14 @@
                 ${p.theme}
               </span>
             </div>
-            <button class="sound-btn" onclick="speakTurkish('${p.text.replace(/'/g, "\\'")}')" title="Problemi Sesli Dinle">
-              🔊 Soruyu Dinle
-            </button>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button class="sound-btn" onclick="speakTurkish('${p.text.replace(/'/g, "\\'")}')" title="Problemi Sesli Dinle">
+                🔊 Soruyu Dinle
+              </button>
+              <button class="action-btn" style="background:rgba(250,204,21,0.18);border:1px solid rgba(250,204,21,0.5);color:#fde047;font-size:12px;font-weight:900;padding:6px 12px;" onclick="speakStoryProblemSmartHint()">
+                💡 Sesli İpucu Al
+              </button>
+            </div>
           </div>
 
           <h3 style="font-size:19px;color:#fff;font-weight:900;margin-bottom:10px;">
@@ -8968,9 +9984,10 @@
           </h3>
 
           <!-- PROBLEM METNİ -->
-          <div style="background:rgba(255,255,255,0.04);border-left:4px solid #38bdf8;border-radius:8px;padding:16px;margin-bottom:16px;font-size:15px;line-height:1.6;color:#f8fafc;">
+          <div style="background:rgba(255,255,255,0.04);border-left:4px solid #38bdf8;border-radius:8px;padding:16px;margin-bottom:14px;font-size:15px;line-height:1.6;color:#f8fafc;">
             ${p.text}
           </div>
+          <div id="storyProblemHintBox" style="display:none;margin-bottom:14px;"></div>
 
           <!-- CEVAP ŞIKLARI -->
           <div style="font-size:14px;font-weight:800;color:#fff;margin-bottom:10px;">
@@ -9062,6 +10079,15 @@
     let mathQuizWrongCurrent = 0;
     let mathQuizAnswered = false;
     let mathQuizWrongClicked = [];
+    let mathQuizLastHint = '';
+
+    function speakMathQuizSmartHint() {
+      const q = mathQuizQuestions[mathQuizCurrentIndex];
+      if (!q || typeof generateSmartPedagogicalHint !== 'function') return;
+      const hint = generateSmartPedagogicalHint(q.prompt, q.correct, q.explanation, 'math');
+      mathQuizLastHint = hint;
+      speakSmartHint(hint, 'mathQuizHintBox');
+    }
 
     function shuffleArray(arr) {
       const a = [...arr];
@@ -9257,6 +10283,7 @@
       mathQuizWrongCurrent = 0;
       mathQuizAnswered = false;
       mathQuizWrongClicked = [];
+      mathQuizLastHint = '';
       renderMathQuizScreen(type);
     }
 
@@ -9266,12 +10293,12 @@
       if (!mathQuizQuestions || mathQuizQuestions.length === 0) {
         mathQuizQuestions = generateMathQuizQuestions(type, mathQuizActiveLevel);
       }
-
+      const gradeNum = typeof getStudentGrade === 'function' ? getStudentGrade() : 2;
       const typeMeta = {
-        addition: { title: "➕ 2. Sınıf Toplama İşlemi Testi", color: "#10b981", backTab: "math_addition" },
-        subtraction: { title: "➖ 2. Sınıf Çıkarma İşlemi Testi", color: "#ef4444", backTab: "math_subtraction" },
-        multiplication: { title: "✖️ 2. Sınıf Çarpma İşlemi Testi", color: "#8b5cf6", backTab: "math_multiplication" },
-        division: { title: "➗ 2. Sınıf Bölme İşlemi Testi", color: "#06b6d4", backTab: "math_division" }
+        addition: { title: `➕ ${gradeNum}. Sınıf Toplama İşlemi Testi`, color: "#10b981", backTab: "math_addition" },
+        subtraction: { title: `➖ ${gradeNum}. Sınıf Çıkarma İşlemi Testi`, color: "#ef4444", backTab: "math_subtraction" },
+        multiplication: { title: `✖️ ${gradeNum}. Sınıf Çarpma İşlemi Testi`, color: "#8b5cf6", backTab: "math_multiplication" },
+        division: { title: `➗ ${gradeNum}. Sınıf Bölme İşlemi Testi`, color: "#06b6d4", backTab: "math_division" }
       }[type] || { title: "Matematik Testi", color: "#10b981", backTab: "menu" };
 
       // TEST TAMAMLANDI EKRANI
@@ -9351,14 +10378,23 @@
             <span style="font-size:11px;font-weight:900;background:${typeMeta.color};color:#0f172a;padding:3px 10px;border-radius:6px;">
               ${q.badge}
             </span>
-            <span style="font-size:12px;color:#94a3b8;">Her Soru +10 Puan</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button class="action-btn" style="background:rgba(250,204,21,0.18);border:1px solid rgba(250,204,21,0.5);color:#fde047;font-size:12px;font-weight:900;padding:5px 12px;" onclick="speakMathQuizSmartHint()">
+                💡 Sesli İpucu Al
+              </button>
+              <span style="font-size:12px;color:#94a3b8;">Her Soru +10 Puan</span>
+            </div>
           </div>
 
           <h3 style="font-size:19px;color:#fff;margin-bottom:16px;line-height:1.4;">${q.prompt}</h3>
 
           <!-- İŞLEM KUTUSU VEYA GÖRSEL -->
-          <div style="background:#0f172a;border:2px dashed ${typeMeta.color};border-radius:16px;padding:20px;text-align:center;margin-bottom:20px;">
+          <div style="background:#0f172a;border:2px dashed ${typeMeta.color};border-radius:16px;padding:20px;text-align:center;margin-bottom:16px;">
             ${q.visual}
+          </div>
+
+          <div id="mathQuizHintBox" style="display:${mathQuizLastHint ? 'block' : 'none'};margin-bottom:14px;">
+            ${mathQuizLastHint ? `<div style="background:rgba(250,204,21,0.14);border:1.5px solid rgba(250,204,21,0.55);border-radius:12px;padding:10px 12px;font-size:12px;color:#fef08a;line-height:1.45;">💡 <strong>Akıllı Rehber:</strong> ${mathQuizLastHint.replace(/^İpucu:\s*/i, '')}</div>` : ''}
           </div>
 
           <!-- ŞIKLAR -->
@@ -9402,6 +10438,7 @@
 
       if (selectedOption === q.correct) {
         mathQuizAnswered = true;
+        mathQuizLastHint = '';
         playChimeSound('fanfare');
         if (mathQuizWrongCurrent === 0) {
           mathQuizScore += 10;
@@ -9423,7 +10460,11 @@
           mathQuizWrongClicked.push(selectedOption);
         }
         recordParentActivityLog('math_' + mathQuizActiveType, false, `${q.title}: ${q.prompt}`, `Doğru: ${q.correct} | Seçilen: ${selectedOption}`);
-        speakTurkish("Tekrar dikkatlice hesapla!");
+        const hint = typeof generateSmartPedagogicalHint === 'function'
+          ? generateSmartPedagogicalHint(q.prompt, q.correct, q.explanation, 'math')
+          : '';
+        mathQuizLastHint = hint;
+        speakTurkish(hint ? ("Tekrar dikkatlice hesapla! " + hint) : "Tekrar dikkatlice hesapla!");
         renderMathQuizScreen(mathQuizActiveType);
       }
     }
@@ -9434,14 +10475,16 @@
       mathQuizWrongCurrent = 0;
       mathQuizWrongClicked = [];
       mathQuizAnswered = false;
+      mathQuizLastHint = '';
       if (mathQuizCurrentIndex >= mathQuizQuestions.length) {
         const fullScore = (mathQuizQuestions.length || 1) * 10;
         const pct = Math.min(100, Math.round((mathQuizScore / fullScore) * 100));
+        const gradeNum = typeof getStudentGrade === 'function' ? getStudentGrade() : 2;
         const quizTitleMap = {
-          addition: '➕ 2. Sınıf Toplama İşlemi Testi',
-          subtraction: '➖ 2. Sınıf Çıkarma İşlemi Testi',
-          multiplication: '✖️ 2. Sınıf Çarpma İşlemi Testi',
-          division: '➗ 2. Sınıf Bölme İşlemi Testi'
+          addition: `➕ ${gradeNum}. Sınıf Toplama İşlemi Testi`,
+          subtraction: `➖ ${gradeNum}. Sınıf Çıkarma İşlemi Testi`,
+          multiplication: `✖️ ${gradeNum}. Sınıf Çarpma İşlemi Testi`,
+          division: `➗ ${gradeNum}. Sınıf Bölme İşlemi Testi`
         };
         const tLabel = quizTitleMap[mathQuizActiveType] || 'Matematik Testi';
         recordParentMilestone('math_' + mathQuizActiveType, tLabel, `${mathQuizScore}/${fullScore} Puan • İlk Denemede Doğru: ${mathQuizFirstTry}/${mathQuizQuestions.length}`);
@@ -16748,6 +17791,14 @@
       listenMatchAnswered = false;
     }
 
+    function speakListenMatchSmartHint() {
+      if (!listenMatchTarget || typeof speakSmartHint !== 'function') return;
+      const phon = typeof getEnPhonetic === 'function' ? getEnPhonetic(listenMatchTarget.en) : listenMatchTarget.en;
+      const firstWord = String(listenMatchTarget.en || '').trim();
+      const hint = `İpucu: Kelime "${firstWord.charAt(0).toUpperCase()}" harfiyle başlıyor ve okunuşu "${phon}". Sesine dikkat edip uygun resmi seç!`;
+      speakSmartHint(hint, 'listenMatchHintBox');
+    }
+
     function renderListenMatch() {
       if (!listenMatchTarget) {
         prepareListenMatchQuestion();
@@ -16772,14 +17823,20 @@
           <h3 style="font-size:20px;color:#fff;margin-bottom:6px;">🎧 Sesi Dinle ve Doğru Resmi Yakala!</h3>
           <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Hoparlöre basarak İngilizce kelimeyi dinle ve hangi resim olduğunu seç.</p>
           <div style="background:#0f172a;border:2px dashed #ec4899;border-radius:16px;padding:18px;margin-bottom:16px;">
-            <button class="action-btn" style="background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;font-size:16px;font-weight:900;padding:12px 24px;border-radius:999px;" onclick="speakText('${listenMatchTarget.en}')">
-              🔊 Kelimeyi Dinle: "${listenMatchTarget.en}"
-            </button>
+            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+              <button class="action-btn" style="background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;font-size:16px;font-weight:900;padding:12px 24px;border-radius:999px;" onclick="speakText('${listenMatchTarget.en}')">
+                🔊 Kelimeyi Dinle: "${listenMatchTarget.en}"
+              </button>
+              <button class="action-btn" style="background:rgba(250,204,21,0.18);border:1px solid rgba(250,204,21,0.5);color:#fde047;font-size:13px;font-weight:900;padding:10px 16px;border-radius:999px;" onclick="speakListenMatchSmartHint()">
+                💡 Sesli İpucu Al
+              </button>
+            </div>
             <div style="margin-top:10px;">
               <span style="display:inline-block;background:rgba(253,224,71,0.15);border:1px solid rgba(253,224,71,0.4);color:#fde047;font-size:13px;font-weight:900;padding:4px 12px;border-radius:999px;">
                 🗣️ ${getEnPhonetic(listenMatchTarget.en)}
               </span>
             </div>
+            <div id="listenMatchHintBox" style="display:none;text-align:left;margin-top:8px;"></div>
           </div>
           <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
             ${listenMatchOptions.map((opt, i) => `
@@ -16821,7 +17878,8 @@
         }
       } else {
         playChimeSound('wrong');
-        speakText('Try again');
+        const phon = listenMatchTarget && typeof getEnPhonetic === 'function' ? getEnPhonetic(listenMatchTarget.en) : '';
+        speakTurkish('Tekrar dene! Okunuşuna dikkat et: ' + phon);
         recordParentActivityLog('english_quiz', false, `Dinle ve Yakala: ${listenMatchTarget ? listenMatchTarget.en : ''}`, `Seçilen: ${chosen ? chosen.en : ''}`);
         recordLessonInteractiveAttempt('listen_match', false, `Dinle ve Yakala Hatalı Seçim`);
         if (btn) {
@@ -16829,7 +17887,7 @@
           btn.style.background = 'rgba(239,68,68,0.18)';
         }
         if (fb) {
-          fb.innerHTML = `<div class="feedback-banner error"><span>❌ Tekrar dinle ve doğru resmi bul!</span></div>`;
+          fb.innerHTML = `<div class="feedback-banner error"><span>❌ Tekrar dinle ve okunuş ipucundan doğru resmi bul!</span></div>`;
         }
       }
     }
@@ -16961,6 +18019,7 @@
       mebExtraQuizState.answered = false;
       mebExtraQuizState.wrongClicked = [];
       mebExtraQuizState.firstTryCount = 0;
+      mebExtraQuizState.lastHint = '';
       renderMebExtraQuizUI();
     }
 
@@ -16968,6 +18027,15 @@
       const bank = mebExtraQuizBanks[mebExtraQuizState.topicKey] || mebExtraQuizBanks.numbers;
       const item = bank && bank.questions ? bank.questions[mebExtraQuizState.qIndex] : null;
       if (item && item.q) speakTurkish(item.q);
+    }
+
+    function speakMebExtraSmartHint() {
+      const bank = mebExtraQuizBanks[mebExtraQuizState.topicKey] || mebExtraQuizBanks.numbers;
+      const item = bank && bank.questions ? bank.questions[mebExtraQuizState.qIndex] : null;
+      if (!item || typeof generateSmartPedagogicalHint !== 'function') return;
+      const hint = generateSmartPedagogicalHint(item.q, item.ans, item.exp, 'math');
+      mebExtraQuizState.lastHint = hint;
+      speakSmartHint(hint, 'mebExtraHintBox');
     }
 
     function renderMebExtraQuizUI() {
@@ -17010,7 +18078,7 @@
             <span style="background:rgba(245,158,11,0.2);color:#fde047;font-size:12px;font-weight:900;padding:4px 12px;border-radius:999px;">
               📝 Soru ${mebExtraQuizState.qIndex + 1} / ${total}
             </span>
-            <div style="display:flex;gap:8px;align-items:center;">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <span style="background:rgba(16,185,129,0.2);color:#6ee7b7;font-size:12px;font-weight:900;padding:4px 12px;border-radius:999px;">
                 ⭐ Puan: ${mebExtraQuizState.score}
               </span>
@@ -17020,13 +18088,22 @@
             </div>
           </div>
 
-          <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:16px;margin-bottom:14px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-              <h3 style="font-size:18px;color:#fff;font-weight:900;line-height:1.4;margin:0;">${item.q}</h3>
-              <button class="action-btn" style="background:#0284c7;color:#fff;font-size:12px;padding:8px 12px;flex-shrink:0;" onclick="speakCurrentMebExtraQuizQuestion()">
-                🔊 Dinle
-              </button>
+          <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:16px;margin-bottom:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <h3 style="font-size:18px;color:#fff;font-weight:900;line-height:1.4;margin:0;flex:1;min-width:200px;">${item.q}</h3>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;">
+                <button class="action-btn" style="background:#0284c7;color:#fff;font-size:12px;padding:8px 12px;" onclick="speakCurrentMebExtraQuizQuestion()">
+                  🔊 Dinle
+                </button>
+                <button class="action-btn" style="background:rgba(250,204,21,0.18);border:1px solid rgba(250,204,21,0.5);color:#fde047;font-size:12px;font-weight:900;padding:8px 12px;" onclick="speakMebExtraSmartHint()">
+                  💡 Sesli İpucu Al
+                </button>
+              </div>
             </div>
+          </div>
+
+          <div id="mebExtraHintBox" style="display:${mebExtraQuizState.lastHint ? 'block' : 'none'};margin-bottom:12px;">
+            ${mebExtraQuizState.lastHint ? `<div style="background:rgba(250,204,21,0.14);border:1.5px solid rgba(250,204,21,0.55);border-radius:12px;padding:10px 12px;font-size:12px;color:#fef08a;line-height:1.45;">💡 <strong>Akıllı Rehber:</strong> ${mebExtraQuizState.lastHint.replace(/^İpucu:\s*/i, '')}</div>` : ''}
           </div>
 
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
@@ -17076,6 +18153,7 @@
       mebExtraQuizState.qIndex++;
       mebExtraQuizState.answered = false;
       mebExtraQuizState.wrongClicked = [];
+      mebExtraQuizState.lastHint = '';
       const bank = mebExtraQuizBanks[mebExtraQuizState.topicKey] || mebExtraQuizBanks.numbers;
       const total = bank.questions.length || 10;
       if (mebExtraQuizState.qIndex >= total) {
@@ -17100,6 +18178,7 @@
       const catId = getMebExtraCategoryId(mebExtraQuizState.topicKey);
       if (choice === item.ans) {
         mebExtraQuizState.answered = true;
+        mebExtraQuizState.lastHint = '';
         if (mebExtraQuizState.wrongClicked.length === 0) {
           mebExtraQuizState.score += 10;
           mebExtraQuizState.firstTryCount += 1;
@@ -17116,7 +18195,11 @@
           mebExtraQuizState.wrongClicked.push(choice);
         }
         if (typeof playErrorTone === 'function') playErrorTone();
-        if (typeof speakTurkish === 'function') speakTurkish('Tekrar dene bakalım');
+        const hint = typeof generateSmartPedagogicalHint === 'function'
+          ? generateSmartPedagogicalHint(item.q, item.ans, item.exp, 'math')
+          : '';
+        mebExtraQuizState.lastHint = hint;
+        if (typeof speakTurkish === 'function') speakTurkish(hint ? ('Tekrar dene! ' + hint) : 'Tekrar dene bakalım');
         if (typeof recordParentActivityLog === 'function') {
           recordParentActivityLog(catId, false, `${bank.title}: ${item.q}`, `Seçilen: ${choice} | Doğru: ${item.ans}`);
         }
@@ -23086,6 +24169,14 @@
       };
     }
 
+    function speakEngExtraSmartHint() {
+      const st = engExtraQuizState;
+      const cur = st && st.questions ? st.questions[st.qIndex] : null;
+      if (!cur || typeof generateSmartPedagogicalHint !== 'function') return;
+      const hint = generateSmartPedagogicalHint(cur.q, cur.ans, cur.exp, 'english');
+      speakSmartHint(hint, 'engExtraHintBox');
+    }
+
     function renderEngExtraTopicQuizHtml(topicId, topicTitle, badgeColor) {
       if (!engExtraQuizState.questions || engExtraQuizState.questions.length === 0 || engExtraQuizState.topicId !== topicId) {
         initEngExtraTopicQuiz(topicId);
@@ -23134,10 +24225,13 @@
               <button class="action-btn" style="background:#334155;color:#fff;font-size:11px;padding:6px 10px;" onclick="speakTurkish('${safeQuestionTr}')">
                 🇹🇷 Soruyu Oku
               </button>
+              <button class="action-btn" style="background:rgba(250,204,21,0.18);border:1px solid rgba(250,204,21,0.5);color:#fde047;font-size:11px;padding:6px 10px;font-weight:900;" onclick="speakEngExtraSmartHint()">
+                💡 Sesli İpucu Al
+              </button>
             </div>
           </div>
 
-          <div style="font-size:18px;font-weight:900;color:#fff;line-height:1.45;margin-bottom:16px;padding:14px;background:rgba(255,255,255,0.05);border-radius:14px;border:1px solid rgba(255,255,255,0.1);">
+          <div style="font-size:18px;font-weight:900;color:#fff;line-height:1.45;margin-bottom:14px;padding:14px;background:rgba(255,255,255,0.05);border-radius:14px;border:1px solid rgba(255,255,255,0.1);">
             <div>${cur.q}</div>
             ${cur.speakEn ? `
               <div style="margin-top:8px;display:inline-block;background:rgba(253,224,71,0.14);border:1px solid rgba(253,224,71,0.35);color:#fde047;font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px;">
@@ -23145,6 +24239,7 @@
               </div>
             ` : ''}
           </div>
+          <div id="engExtraHintBox" style="display:none;margin-bottom:12px;"></div>
 
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
             ${cur.options.map((opt, idx) => {
@@ -23943,7 +25038,8 @@
        BARTU'NUN SÜPER OKUMA & OYUNLAŞTIRMA MOTORU
     ======================================================== */
     function getStudentName() {
-      return localStorage.getItem('lingo_student_name') || 'Bartu';
+      const p = typeof getActiveProfile === 'function' ? getActiveProfile() : null;
+      return (p && p.name) || localStorage.getItem('lingo_student_name') || 'Bartu';
     }
 
     // 1. DAHİLİ OYUN SESLERİ (Paylaşımlı Web Audio Context - Sıfır Sızıntı & Sıfır Dış Bağımlılık)
@@ -26316,23 +27412,20 @@
             { subject: 'turkish' }
           );
         }
+        if (typeof markDailyRouteProgress === 'function') markDailyRouteProgress('turkish', 1);
         if (typeof scheduleMemoryMirrorSync === 'function') scheduleMemoryMirrorSync();
       } catch (e) {}
     }
 
     /* ========================================================
-       TÜRKİYE YÜZYILI MAARİF MODELİ & MEB 2. SINIF AKICI OKUMA NORMLARI
-       - 1. Sınıf Düzeyi / Geliştirilmeli: < 45 kelime/dk (50 - 66 Puan)
-       - 2. Sınıf Başlangıç Seviyesi: 45 - 59 kelime/dk (68 - 82 Puan)
-       - 2. Sınıf Akıcı Seviye: 60 - 69 kelime/dk (85 - 92 Puan)
-       - 2. Sınıf Maarif Modeli İdeal Hedefi: 70 - 85 kelime/dk (94 - 100 Puan)
-       - Süper Akıcı: 86 - 110 kelime/dk (98 Puan)
+       TÜRKİYE YÜZYILI MAARİF MODELİ & MEB AKICI OKUMA NORMLARI
     ======================================================== */
     function calculateReadingSpeedScore(wordsCount, elapsedSeconds) {
       const s = Math.max(1, Math.floor(elapsedSeconds || 1));
       const wpm = Math.round((wordsCount / s) * 60);
+      const gr = typeof getStudentGrade === 'function' ? getStudentGrade() : 2;
       let score = 75;
-      let label = '2. Sınıf Seviyesinde Okuma';
+      let label = `${gr}. Sınıf Seviyesinde Okuma`;
 
       if (s < 15 || wpm > 140) {
         // Çok hızlı geçiş (metni okumadan basma koruması)
@@ -26343,24 +27436,20 @@
         score = Math.max(30, Math.round(wpm * 1.4));
         label = '⚠️ Heceleme Aşaması (Bol Tekrar ve Pratik Gerekli)';
       } else if (wpm >= 30 && wpm < 45) {
-        // 30 wpm: 50 P -> 44 wpm: 66 P
         score = Math.round(50 + ((wpm - 30) / 15) * 16);
-        label = '🟡 Geliştirilmeli (1. Sınıf Düzeyi, Daha Çok Okunmalı)';
+        label = '🟡 Geliştirilmeli (Daha Çok Sesli Okuma Yapılmalı)';
       } else if (wpm >= 45 && wpm < 60) {
-        // 45 wpm: 68 P -> 59 wpm: 82 P
         score = Math.round(68 + ((wpm - 45) / 15) * 14);
-        label = '🔵 İyi Başlangıç (2. Sınıf Temel Düzey, Hızlanıyor)';
+        label = `🔵 İyi Başlangıç (${gr}. Sınıf Temel Düzey, Hızlanıyor)`;
       } else if (wpm >= 60 && wpm < 70) {
-        // 60 wpm: 85 P -> 69 wpm: 92 P
         score = Math.round(85 + ((wpm - 60) / 10) * 7);
-        label = '🟢 Güzel & Akıcı (2. Sınıf Seviyesi)';
+        label = `🟢 Güzel & Akıcı (${gr}. Sınıf Seviyesi)`;
       } else if (wpm >= 70 && wpm <= 85) {
-        // 70 wpm: 94 P -> 80 wpm: 100 P
         score = Math.min(100, Math.round(94 + ((wpm - 70) / 15) * 6));
-        label = '🌟 Mükemmel! (Türkiye Maarif Modeli 2. Sınıf İdeal Hedefi)';
+        label = `🌟 Mükemmel! (${gr}. Sınıf Akıcı Okuma Hedefi)`;
       } else if (wpm > 85 && wpm <= 110) {
         score = 98;
-        label = '🏆 Süper Akıcı Okuyucu (2. Sınıf Hedefinin Üzerinde)';
+        label = `🏆 Süper Akıcı Okuyucu (${gr}. Sınıf Hedefinin Üzerinde)`;
       } else {
         score = 85;
         label = '⚡ Çok Hızlı Okuma (Anlamaya da Dikkat Edilmeli)';
@@ -26380,6 +27469,7 @@
               ⬅️ Ana Ders Menüsüne Dön
             </button>
           </div>
+          ${typeof renderSubjectRoadmapStripHtml === 'function' ? renderSubjectRoadmapStripHtml('turkish', '#f59e0b') : ''}
 
           <!-- KAHRAMANIMIZ BARTU VIP PANELİ & KOLEKSİYON ALBÜMÜ BUTONU -->
           <div style="background:linear-gradient(135deg,rgba(245,158,11,0.22),rgba(15,23,42,0.98));border:2px solid #f59e0b;border-radius:16px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;box-shadow:0 8px 24px rgba(245,158,11,0.2);">
@@ -26791,6 +27881,15 @@
       if (q) speakTurkish(`${q.q}. Seçenekler: ${(q.options || []).join(', ')}`);
     }
 
+    function speakTurkishQuizSmartHint() {
+      const book = turkishBooksBank.find(b => b.id === turkishReaderBookId) || turkishBooksBank[0];
+      const q = book && book.questions ? book.questions[turkishQuizCurrentQuestion] : null;
+      if (!q || typeof generateSmartPedagogicalHint !== 'function') return;
+      const ansText = Array.isArray(q.options) ? (q.options[q.correct] || '') : '';
+      const hint = generateSmartPedagogicalHint(q.q, ansText, q.explanation || '', 'turkish');
+      speakSmartHint(hint, 'trQuizHintBox');
+    }
+
     // 5. OKUDUĞUNU ANLAMA SINAVI EKRANI (4 SORU)
     function renderTurkishComprehensionQuiz() {
       const book = turkishBooksBank.find(b => b.id === turkishReaderBookId) || turkishBooksBank[0];
@@ -26837,17 +27936,23 @@
             </div>
 
             <!-- SORU METNİ -->
-            <div style="background:#0f172a;border:2px solid #38bdf8;border-radius:16px;padding:18px;margin-bottom:18px;text-align:left;">
+            <div style="background:#0f172a;border:2px solid #38bdf8;border-radius:16px;padding:18px;margin-bottom:14px;text-align:left;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
                 <div style="font-size:13px;color:#38bdf8;font-weight:800;">SORU ${qNum}:</div>
-                <button class="action-btn" style="background:#0284c7;color:#fff;font-size:11px;font-weight:900;padding:6px 12px;" onclick="speakCurrentTurkishQuizQuestion()">
-                  🔊 Soruyu AI Sesle Oku
-                </button>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="action-btn" style="background:#0284c7;color:#fff;font-size:11px;font-weight:900;padding:6px 12px;" onclick="speakCurrentTurkishQuizQuestion()">
+                    🔊 Soruyu AI Sesle Oku
+                  </button>
+                  <button class="action-btn" style="background:rgba(250,204,21,0.18);border:1px solid rgba(250,204,21,0.5);color:#fde047;font-size:11px;font-weight:900;padding:6px 12px;" onclick="speakTurkishQuizSmartHint()">
+                    💡 Sesli İpucu Al
+                  </button>
+                </div>
               </div>
               <div style="font-size:19px;font-weight:900;color:#fff;line-height:1.5;">
                 ${q.q}
               </div>
             </div>
+            <div id="trQuizHintBox" style="display:none;margin-bottom:14px;"></div>
 
             <!-- ŞIKLAR -->
             <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
@@ -26985,7 +28090,7 @@
                 </div>
                 <div style="font-size:10px;color:#cbd5e1;">${formatTimerClock(turkishReaderElapsedSeconds)} sürede okundu (${speedResult.wpm} Kelime/Dk)</div>
                 <div style="font-size:10px;color:#34d399;font-weight:800;margin-top:3px;">${speedResult.label}</div>
-   <div style="font-size:9px;color:#94a3b8;margin-top:2px;">(2. Sınıf Akıcı Okuma Hedefi: 70-80 Kelime/Dk)</div>
+   <div style="font-size:9px;color:#94a3b8;margin-top:2px;">(${typeof getGradeReadingTargetWpmLabel === 'function' ? getGradeReadingTargetWpmLabel() : '2. Sınıf Akıcı Okuma Hedefi: 70-80 Kelime/Dk'})</div>
               </div>
 
               <div style="background:#0f172a;border:2px solid #10b981;border-radius:14px;padding:14px;text-align:center;">
@@ -27041,7 +28146,7 @@
       const durationStr = mins > 0 ? `${mins} dk ${secs > 0 ? secs + ' sn' : ''}` : `${secs} sn`;
 
       const text = 
-`📖 *2. Sınıf Türkçe Kitap Okuma Raporu* 📖
+`📖 *${typeof getStudentGrade === 'function' ? getStudentGrade() : 2}. Sınıf Türkçe Kitap Okuma Raporu* 📖
 Öğrencimiz *${getStudentName()}*, *"${book.title}"* kitabını başarıyla tamamladı!
 
 • 📝 *Metin Uzunluğu:* ${book.wordsCount} Kelime (${book.pages.length} Bölüm)
@@ -27984,7 +29089,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
        PWA, SAFARI & CHROME OTOMATİK GÜNCELLEME SİSTEMİ
        (Ana ekrana eklenen ikonların güncel sürümü otomatik alması için)
     ======================================================== */
-    const CURRENT_APP_VERSION = '4.15.0';
+    const CURRENT_APP_VERSION = '4.16.0';
     (function syncFooterVersionLabel() {
       const btn = document.getElementById('footerRefreshVersionBtn');
       if (btn) btn.textContent = `🔄 Sürümü Yenile (v${CURRENT_APP_VERSION})`;
@@ -28365,8 +29470,10 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
       showPwaInstallModal();
     }
 
-    // Başlangıçta Çift Katmanlı Kalıcı Hafıza, Service Worker ve Ana Ekrana Ekle kontrolü
+    // Başlangıçta Çoklu Profil, Çift Katmanlı Kalıcı Hafıza, Eşitleme Linki, Service Worker ve Ana Ekrana Ekle kontrolü
+    if (typeof ensureProfilesRegistry === 'function') ensureProfilesRegistry();
     initPersistentMemorySystem();
+    if (typeof checkIncomingSyncUrlHash === 'function') checkIncomingSyncUrlHash();
     registerServiceWorker();
     checkVersionManifest(true);
     checkAutoInstallPrompt();

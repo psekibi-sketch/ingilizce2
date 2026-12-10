@@ -1,5 +1,5 @@
 {
-  "version": "4.15.0",
+  "version": "4.16.0",
   "releaseDate": "2026-12-10",
-  "notes": "Genel Sadeleştirme & Akıllı Öğrenme Araçları (v4.15.0): Tüm derslerde gereksiz logo, rozet ve tekrar eden butonlar temizlendi; Kaldığın Yerden Devam Et, 7 Günlük Çalışma Serisi, Anında Arama, Günün 5 Soruluk Karma Sınavı ve Akıllı Yanlış Tekrarı eklendi."
+  "notes": "Global Eğitim Platformu Güncellemesi (v4.16.0): Günlük 15 Dakikalık Akıllı Çalışma Rotası, Ders Bazlı Tamamlanma Yüzdesi ve Müfredat Yol Haritası, Çoklu Öğrenci Profili ve 1-4. Sınıf Seçimi, Cihazlar Arası Eşitleme & Yedekleme Merkezi (Tek Tıkla Link, Kısa Kod, JSON Dosyası) ve tüm testlerde Sesli Takılma İpucu (Akıllı Rehber) eklendi."
 }
