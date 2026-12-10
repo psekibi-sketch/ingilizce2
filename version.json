@@ -1,5 +1,5 @@
 {
-  "version": "4.14.3",
+  "version": "4.14.4",
   "releaseDate": "2026-12-10",
-  "notes": "Ses Sistemi Acil Onarımı (v4.14.3): Doğrudan ses oynatma önceliği geri yüklendi, tarayıcı tıklama iznini bozan bekleme kaldırıldı, Piper model dosya bütünlüğü ve sentez zaman aşımı koruması ile otomatik yerel ses yedeklemesi eklendi."
+  "notes": "Otomatik Ses İndirme & Anında AI Başlatma (v4.14.4): AI Ses penceresinde Fahrettin veya başka bir ses seçildiğinde indir düğmesine basmadan otomatik indirme eklendi, açılış beklemesi kaldırıldı ve mevcut indirilmiş seslerin yanlışlıkla silinmesi engellendi."
 }

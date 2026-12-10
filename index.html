@@ -1195,7 +1195,7 @@
           📲 Ana Ekrana Ekle
         </button>
         <button id="footerRefreshVersionBtn" onclick="manualCheckForUpdates(true)" class="action-btn" style="background:#06b6d4;color:#0f172a;font-size:11px;padding:7px 12px;font-weight:900;" title="Önbelleği temizle ve son sürümü yükle">
-          🔄 Sürümü Yenile (v4.14.3)
+          🔄 Sürümü Yenile (v4.14.4)
         </button>
         <button onclick="switchMainTab('fun_games')" class="action-btn" style="background:#8b5cf6;color:#fff;font-size:11px;padding:7px 12px;font-weight:900;">
           🎈 Oyun &amp; Düello
@@ -2067,7 +2067,7 @@
       return {
         id: 'full_snapshot',
         backupSchema: 'LINGO_BACKUP_V1',
-        appVersion: typeof CURRENT_APP_VERSION !== 'undefined' ? CURRENT_APP_VERSION : '4.14.3',
+        appVersion: typeof CURRENT_APP_VERSION !== 'undefined' ? CURRENT_APP_VERSION : '4.14.4',
         savedAt: nowIso,
         parentLogs: (parentLogs && typeof parentLogs === 'object') ? parentLogs : {},
         lessonRecords: (lessonRecords && typeof lessonRecords === 'object') ? lessonRecords : {},
@@ -3543,7 +3543,9 @@
       sharedAudio: null,
       sharedAudioUnlocked: false,
       unlockInProgress: false,
+      silentWavUrl: null,
       lastNativeCancelAt: 0,
+      lastDiagText: '',
       piperModPromise: null,
       activePiperVoiceId: '',
       activePiperSession: null,
@@ -3558,8 +3560,47 @@
       autoHydrateStarted: false,
       autoHydrateActive: false,
       autoHydratePct: 0,
+      autoHydratePromise: null,
+      autoHydrateResync: false,
       lastAutoHydrateTryAt: 0
     };
+
+    function setVoiceDiagnostic(msg) {
+      aiVoiceRuntime.lastDiagText = msg || '';
+      const el = typeof document !== 'undefined' ? document.getElementById('aiVoiceDiagBox') : null;
+      if (el && msg) {
+        el.textContent = msg;
+      }
+    }
+
+    function getSilentWavUrl() {
+      if (aiVoiceRuntime.silentWavUrl) return aiVoiceRuntime.silentWavUrl;
+      try {
+        if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof ArrayBuffer !== 'undefined') {
+          const sampleRate = 24000;
+          const pcmLen = 960; // 20ms 16-bit mono
+          const buf = new ArrayBuffer(44 + pcmLen);
+          const v = new DataView(buf);
+          const ws = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+          ws(0, 'RIFF');
+          v.setUint32(4, 36 + pcmLen, true);
+          ws(8, 'WAVE');
+          ws(12, 'fmt ');
+          v.setUint32(16, 16, true);
+          v.setUint16(20, 1, true);
+          v.setUint16(22, 1, true);
+          v.setUint32(24, sampleRate, true);
+          v.setUint32(28, sampleRate * 2, true);
+          v.setUint16(32, 2, true);
+          v.setUint16(34, 16, true);
+          ws(36, 'data');
+          v.setUint32(40, pcmLen, true);
+          aiVoiceRuntime.silentWavUrl = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+          return aiVoiceRuntime.silentWavUrl;
+        }
+      } catch (e) {}
+      return SILENT_WAV_DATA_URI;
+    }
 
     function unlockSharedHtmlAudio() {
       if (typeof Audio === 'undefined') return null;
@@ -3574,7 +3615,7 @@
           const safetyTimer = setTimeout(() => {
             aiVoiceRuntime.unlockInProgress = false;
           }, 600);
-          a.src = SILENT_WAV_DATA_URI;
+          a.src = getSilentWavUrl();
           const p = a.play();
           if (p && typeof p.then === 'function') {
             p.then(() => {
@@ -3784,12 +3825,13 @@
               speakChunk();
             }
           };
-          try {
-            if (window.speechSynthesis.paused && typeof window.speechSynthesis.resume === 'function') {
-              window.speechSynthesis.resume();
-            }
-            window.speechSynthesis.speak(u);
-          } catch (e) {
+            try {
+              if (window.speechSynthesis.paused && typeof window.speechSynthesis.resume === 'function') {
+                window.speechSynthesis.resume();
+              }
+              setVoiceDiagnostic(`⚡ Cihaz Sesi: ${voiceOverride ? voiceOverride.name : (isTr ? 'Türkçe Varsayılan' : 'İngilizce Varsayılan')}`);
+              window.speechSynthesis.speak(u);
+            } catch (e) {
             if (!isRetry && voiceOverride) {
               speakAttempt(localFallbackVoice, true);
             } else {
@@ -3917,9 +3959,7 @@
         const dir = await root.getDirectoryHandle('piper');
         const onnxHandle = await dir.getFileHandle(`${voiceId}.onnx`);
         const onnxFile = await onnxHandle.getFile();
-        const jsonHandle = await dir.getFileHandle(`${voiceId}.onnx.json`);
-        const jsonFile = await jsonHandle.getFile();
-        return onnxFile.size > 5000000 && jsonFile.size > 500;
+        return onnxFile.size > 1000000;
       } catch (e) {
         return false;
       }
@@ -3966,8 +4006,6 @@
             const ok = await verifyPiperOpfsVoice(vid);
             if (ok) {
               validSet.add(vid);
-            } else if (typeof mod.remove === 'function') {
-              try { await mod.remove(vid); } catch (e) {}
             }
           }
           aiVoiceRuntime.storedVoiceIds = validSet;
@@ -4111,8 +4149,10 @@
             speakWithSmartNative(rest, fallbackLang, rate, token, onDone);
             return;
           }
+          setVoiceDiagnostic(`🤖 AI Ses çalıyor: ${voiceId}`);
           const played = await playAudioBlob(wavBlob, rate, token);
           if (!played && token === aiVoiceRuntime.token) {
+            setVoiceDiagnostic('⚡ AI oynatma engellendi → Cihaz Sesine geçildi');
             const rest = chunks.slice(i).join(' ');
             speakWithSmartNative(rest, fallbackLang, rate, token, onDone);
             return;
@@ -4122,6 +4162,7 @@
         if (token === aiVoiceRuntime.token && onDone) onDone();
       } catch (err) {
         aiVoiceRuntime.piperFailCount++;
+        setVoiceDiagnostic(`⚡ AI Ses hazır değil (${err && err.message ? err.message : 'hata'}) → Cihaz Sesi`);
         if (token === aiVoiceRuntime.token && soundEnabled) {
           speakWithSmartNative(text, fallbackLang, rate, token, onDone);
         }
@@ -4292,55 +4333,128 @@
       return speakUnified(text, 'tr', rate, onEndCallback);
     }
 
+    function syncModalAutoDownloadUi(text, isError) {
+      const box = typeof document !== 'undefined' ? document.getElementById('aiVoiceDownloadProgressBox') : null;
+      if (!box) return;
+      if (!text) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = `<div style="padding:8px 10px;border-radius:10px;background:${isError ? 'rgba(239,68,68,0.14)' : 'rgba(56,189,248,0.14)'};border:1px solid ${isError ? '#ef4444' : '#38bdf8'};color:${isError ? '#fca5a5' : '#7dd3fc'};font-weight:800;">${text}</div>`;
+    }
+
+    function triggerAutoDownloadPiperVoices(forceRestart = false) {
+      aiVoiceSettings.autoDownloadDisabled = false;
+      aiVoiceRuntime.piperFailCount = 0;
+      if (forceRestart) {
+        aiVoiceRuntime.autoHydrateStarted = false;
+        aiVoiceRuntime.lastAutoHydrateTryAt = 0;
+        if (aiVoiceRuntime.autoHydrateActive) {
+          aiVoiceRuntime.autoHydrateResync = true;
+        }
+      }
+      return autoHydratePiperAiVoice();
+    }
+
+    function selectPiperVoiceChoice(langKey, voiceId) {
+      if (langKey === 'tr') {
+        aiVoiceSettings.piperTrVoice = voiceId;
+      } else {
+        aiVoiceSettings.piperEnVoice = voiceId;
+      }
+      aiVoiceSettings.engine = 'piper';
+      aiVoiceSettings.autoDownloadDisabled = false;
+      saveAiVoiceSettings();
+      if (document.getElementById('aiVoiceSettingsModal')) {
+        document.getElementById('aiVoiceSettingsModal').remove();
+        openAiVoiceSettingsModal();
+      }
+      return triggerAutoDownloadPiperVoices(true);
+    }
+
     async function autoHydratePiperAiVoice() {
+      if (aiVoiceRuntime.autoHydratePromise) {
+        aiVoiceRuntime.autoHydrateResync = true;
+        return aiVoiceRuntime.autoHydratePromise;
+      }
       if (aiVoiceRuntime.autoHydrateStarted) return;
       if ((aiVoiceSettings.engine || 'piper') !== 'piper' || aiVoiceSettings.autoDownloadDisabled) return;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
       const now = Date.now();
-      if (now - (aiVoiceRuntime.lastAutoHydrateTryAt || 0) < 12000) return;
+      if (now - (aiVoiceRuntime.lastAutoHydrateTryAt || 0) < 3000) return;
       aiVoiceRuntime.lastAutoHydrateTryAt = now;
       aiVoiceRuntime.autoHydrateStarted = true;
-      try {
-        await refreshStoredPiperVoices();
-        const trId = aiVoiceSettings.piperTrVoice || 'tr_TR-fettah-medium';
-        const enId = aiVoiceSettings.piperEnVoice || 'en_US-amy-medium';
-        if (aiVoiceRuntime.storedVoiceIds.has(trId) && aiVoiceRuntime.storedVoiceIds.has(enId)) {
-          updateAiVoiceHeaderBadge();
-          return;
-        }
-        aiVoiceRuntime.autoHydrateActive = true;
-        let trPct = aiVoiceRuntime.storedVoiceIds.has(trId) ? 100 : 0;
-        let enPct = aiVoiceRuntime.storedVoiceIds.has(enId) ? 100 : 0;
-        const syncPct = () => {
-          aiVoiceRuntime.autoHydratePct = Math.round((trPct + enPct) * 0.5);
-          updateAiVoiceHeaderBadge();
-        };
-        syncPct();
-        let anyFailed = false;
-        if (!aiVoiceRuntime.storedVoiceIds.has(trId)) {
-          try {
-            await downloadPiperVoice(trId, (pct) => { trPct = pct; syncPct(); });
-          } catch (eTr) {
-            anyFailed = true;
-          }
-        }
-        if (!aiVoiceRuntime.storedVoiceIds.has(enId)) {
-          try {
-            await downloadPiperVoice(enId, (pct) => { enPct = pct; syncPct(); });
-          } catch (eEn) {
-            anyFailed = true;
-          }
-        }
-        if (anyFailed) {
+
+      const runHydrate = async () => {
+        try {
+          await refreshStoredPiperVoices();
+          do {
+            aiVoiceRuntime.autoHydrateResync = false;
+            const trId = aiVoiceSettings.piperTrVoice || 'tr_TR-fettah-medium';
+            const enId = aiVoiceSettings.piperEnVoice || 'en_US-amy-medium';
+            if (aiVoiceRuntime.storedVoiceIds.has(trId) && aiVoiceRuntime.storedVoiceIds.has(enId)) {
+              updateAiVoiceHeaderBadge();
+              syncModalAutoDownloadUi('', false);
+              break;
+            }
+            aiVoiceRuntime.autoHydrateActive = true;
+            let trPct = aiVoiceRuntime.storedVoiceIds.has(trId) ? 100 : 0;
+            let enPct = aiVoiceRuntime.storedVoiceIds.has(enId) ? 100 : 0;
+            const syncPct = (activeLabel, curPct) => {
+              aiVoiceRuntime.autoHydratePct = Math.round((trPct + enPct) * 0.5);
+              updateAiVoiceHeaderBadge();
+              if (activeLabel) {
+                syncModalAutoDownloadUi(`📥 ${activeLabel} otomatik indiriliyor... %${curPct}`, false);
+              }
+            };
+            syncPct('', 0);
+            let anyFailed = false;
+            if (!aiVoiceRuntime.storedVoiceIds.has(trId)) {
+              try {
+                await downloadPiperVoice(trId, (pct) => {
+                  trPct = pct;
+                  syncPct(`Türkçe AI Ses (${trId})`, pct);
+                });
+              } catch (eTr) {
+                anyFailed = true;
+                syncModalAutoDownloadUi(`⚠️ Türkçe AI ses indirilemedi (${eTr && eTr.message ? eTr.message : 'bağlantı hatası'}).`, true);
+              }
+            }
+            if (!aiVoiceRuntime.storedVoiceIds.has(enId)) {
+              try {
+                await downloadPiperVoice(enId, (pct) => {
+                  enPct = pct;
+                  syncPct(`İngilizce AI Ses (${enId})`, pct);
+                });
+              } catch (eEn) {
+                anyFailed = true;
+                syncModalAutoDownloadUi(`⚠️ İngilizce AI ses indirilemedi (${eEn && eEn.message ? eEn.message : 'bağlantı hatası'}).`, true);
+              }
+            }
+            if (anyFailed) {
+              aiVoiceRuntime.autoHydrateStarted = false;
+            }
+            aiVoiceRuntime.autoHydratePct = Math.round((trPct + enPct) * 0.5);
+          } while (aiVoiceRuntime.autoHydrateResync && (aiVoiceSettings.engine || 'piper') === 'piper' && !aiVoiceSettings.autoDownloadDisabled);
+        } catch (e) {
           aiVoiceRuntime.autoHydrateStarted = false;
+        } finally {
+          aiVoiceRuntime.autoHydrateActive = false;
+          aiVoiceRuntime.autoHydratePromise = null;
+          updateAiVoiceHeaderBadge();
+          if (typeof document !== 'undefined' && document.getElementById('aiVoiceSettingsModal')) {
+            const trReadyNow = aiVoiceRuntime.storedVoiceIds.has(aiVoiceSettings.piperTrVoice || 'tr_TR-fettah-medium');
+            const enReadyNow = aiVoiceRuntime.storedVoiceIds.has(aiVoiceSettings.piperEnVoice || 'en_US-amy-medium');
+            if (trReadyNow && enReadyNow) {
+              document.getElementById('aiVoiceSettingsModal').remove();
+              openAiVoiceSettingsModal();
+            }
+          }
         }
-        aiVoiceRuntime.autoHydratePct = Math.round((trPct + enPct) * 0.5);
-      } catch (e) {
-        aiVoiceRuntime.autoHydrateStarted = false;
-      } finally {
-        aiVoiceRuntime.autoHydrateActive = false;
-        updateAiVoiceHeaderBadge();
-      }
+      };
+
+      aiVoiceRuntime.autoHydratePromise = runHydrate();
+      return aiVoiceRuntime.autoHydratePromise;
     }
 
     function updateAiVoiceHeaderBadge() {
@@ -4372,8 +4486,7 @@
       aiVoiceSettings.engine = engine;
       saveAiVoiceSettings();
       if (engine === 'piper' && !aiVoiceSettings.autoDownloadDisabled) {
-        aiVoiceRuntime.autoHydrateStarted = false;
-        autoHydratePiperAiVoice();
+        triggerAutoDownloadPiperVoices(true);
       }
       if (document.getElementById('aiVoiceSettingsModal')) {
         document.getElementById('aiVoiceSettingsModal').remove();
@@ -4430,40 +4543,42 @@
             <div style="background:rgba(16,185,129,0.08);border:1.5px solid #10b981;border-radius:16px;padding:14px;margin-bottom:14px;">
               <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
                 <div style="font-size:14px;font-weight:900;color:#6ee7b7;">🤖 Piper Açık Kaynak Nöral Ses (MIT Lisans • Ücretsiz)</div>
-                <span style="font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;background:${trReady && enReady ? 'rgba(16,185,129,0.25)' : 'rgba(245,158,11,0.2)'};color:${trReady && enReady ? '#6ee7b7' : '#fde047'};">
-                  ${trReady && enReady ? '✅ TR + EN Cihazda Hazır' : '📥 İndirince Cihaza Kaydedilir'}
+                <span style="font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;background:${trReady && enReady ? 'rgba(16,185,129,0.25)' : 'rgba(56,189,248,0.2)'};color:${trReady && enReady ? '#6ee7b7' : '#7dd3fc'};">
+                  ${trReady && enReady ? '✅ TR + EN Cihazda Hazır' : (aiVoiceRuntime.autoHydrateActive ? `⏳ Otomatik İndiriliyor (%${aiVoiceRuntime.autoHydratePct || 1})` : '🔄 Seçtiğin An Otomatik İndirilir')}
                 </span>
               </div>
               <p style="font-size:12px;color:#cbd5e1;margin:0 0 12px;line-height:1.5;">
-                Yapay zeka ses modelleri tarayıcının güvenli yerel belleğine <strong>1 kez</strong> indirilir; sonrasında hem ücretsiz hem internetsiz çalışır. İndirilmeden önce de otomatik olarak <em>Akıllı Doğal Cihaz Sesi</em> ile kesintisiz konuşur.
+                Hangi sesi seçersen otomatik olarak cihazın yerel belleğine <strong>1 kez</strong> indirilir; ayrıca "İndir" tuşuna basmana gerek kalmaz. İndirme bitene kadar da otomatik olarak cihaz sesiyle kesintisiz konuşur.
               </p>
 
               <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));gap:10px;margin-bottom:12px;">
                 <div>
-                  <label style="display:block;font-size:11px;font-weight:800;color:#94a3b8;margin-bottom:4px;">🇹🇷 Türkçe AI Ses ${trReady ? '✅ (Hazır)' : '⏳ (İndirilmedi)'}</label>
-                  <select onchange="aiVoiceSettings.piperTrVoice=this.value;saveAiVoiceSettings();openAiVoiceSettingsModal();" style="width:100%;background:#1e293b;color:#fff;border:1.5px solid #475569;border-radius:10px;padding:8px;font-size:12px;font-weight:700;">
+                  <label style="display:block;font-size:11px;font-weight:800;color:#94a3b8;margin-bottom:4px;">🇹🇷 Türkçe AI Ses ${trReady ? '✅ (Hazır)' : (aiVoiceRuntime.downloading[trId] ? `⏳ (%${aiVoiceRuntime.downloading[trId]})` : '🔄 (Otomatik İndirilecek)')}</label>
+                  <select onchange="selectPiperVoiceChoice('tr', this.value)" style="width:100%;background:#1e293b;color:#fff;border:1.5px solid #475569;border-radius:10px;padding:8px;font-size:12px;font-weight:700;">
                     ${PIPER_TR_VOICES.map(v => `<option value="${v.id}" ${v.id === trId ? 'selected' : ''}>${v.label}</option>`).join('')}
                   </select>
                 </div>
                 <div>
-                  <label style="display:block;font-size:11px;font-weight:800;color:#94a3b8;margin-bottom:4px;">🇬🇧 İngilizce AI Ses ${enReady ? '✅ (Hazır)' : '⏳ (İndirilmedi)'}</label>
-                  <select onchange="aiVoiceSettings.piperEnVoice=this.value;saveAiVoiceSettings();openAiVoiceSettingsModal();" style="width:100%;background:#1e293b;color:#fff;border:1.5px solid #475569;border-radius:10px;padding:8px;font-size:12px;font-weight:700;">
+                  <label style="display:block;font-size:11px;font-weight:800;color:#94a3b8;margin-bottom:4px;">🇬🇧 İngilizce AI Ses ${enReady ? '✅ (Hazır)' : (aiVoiceRuntime.downloading[enId] ? `⏳ (%${aiVoiceRuntime.downloading[enId]})` : '🔄 (Otomatik İndirilecek)')}</label>
+                  <select onchange="selectPiperVoiceChoice('en', this.value)" style="width:100%;background:#1e293b;color:#fff;border:1.5px solid #475569;border-radius:10px;padding:8px;font-size:12px;font-weight:700;">
                     ${PIPER_EN_VOICES.map(v => `<option value="${v.id}" ${v.id === enId ? 'selected' : ''}>${v.label}</option>`).join('')}
                   </select>
                 </div>
               </div>
 
-              <div id="aiVoiceDownloadProgressBox" style="font-size:12px;margin-bottom:10px;"></div>
+              <div id="aiVoiceDownloadProgressBox" style="font-size:12px;margin-bottom:10px;">
+                ${aiVoiceRuntime.autoHydrateActive ? `<div style="padding:8px 10px;border-radius:10px;background:rgba(56,189,248,0.14);border:1px solid #38bdf8;color:#7dd3fc;font-weight:800;">📥 Seçili AI sesler otomatik indiriliyor... %${aiVoiceRuntime.autoHydratePct || 1}</div>` : ''}
+              </div>
 
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-                ${!(trReady && enReady) ? `
-                  <button id="aiVoiceDownloadBothBtn" class="action-btn" style="flex:1;min-width:210px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:900;padding:11px 14px;" onclick="downloadBothPiperVoicesFromModal()">
-                    📥 Türkçe &amp; İngilizce AI Sesini İndir (~60 MB)
-                  </button>
-                ` : `
+                ${(trReady && enReady) ? `
                   <div style="flex:1;min-width:210px;background:rgba(16,185,129,0.2);border:1.5px solid #10b981;color:#6ee7b7;border-radius:12px;padding:10px 14px;font-size:12px;font-weight:900;text-align:center;">
                     ✅ Türkçe &amp; İngilizce Yapay Zeka Sesi Aktif ve Hazır!
                   </div>
+                ` : `
+                  <button id="aiVoiceDownloadBothBtn" class="action-btn" style="flex:1;min-width:210px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:900;padding:11px 14px;" onclick="downloadBothPiperVoicesFromModal()">
+                    ${aiVoiceRuntime.autoHydrateActive ? `⏳ Otomatik İndiriliyor (%${aiVoiceRuntime.autoHydratePct || 1})` : '📥 Hemen İndirmeyi Başlat / Yenile'}
+                  </button>
                 `}
                 <button class="action-btn" style="background:#0284c7;color:#fff;font-weight:900;padding:10px 14px;" onclick="speakTurkish('Merhaba Bartu! Bugün maceraya ve yeni şeyler öğrenmeye hazır mısın?', 0.94)">
                   🔊 Türkçe Dene
@@ -4472,9 +4587,10 @@
                   🔊 İngilizce Dene
                 </button>
               </div>
+              <div id="aiVoiceDiagBox" style="font-size:11px;color:#94a3b8;font-weight:700;margin-bottom:8px;min-height:16px;">${aiVoiceRuntime.lastDiagText || ''}</div>
               <label style="display:flex;align-items:center;gap:8px;font-size:11px;color:#cbd5e1;font-weight:700;cursor:pointer;">
-                <input type="checkbox" ${!aiVoiceSettings.autoDownloadDisabled ? 'checked' : ''} onchange="aiVoiceSettings.autoDownloadDisabled=!this.checked;saveAiVoiceSettings();if(this.checked){aiVoiceRuntime.autoHydrateStarted=false;autoHydratePiperAiVoice();}" />
-                Uygulama açılışında tüm bölümlerde varsayılan olarak AI Nöral Sesini otomatik hazırla
+                <input type="checkbox" ${!aiVoiceSettings.autoDownloadDisabled ? 'checked' : ''} onchange="aiVoiceSettings.autoDownloadDisabled=!this.checked;saveAiVoiceSettings();if(this.checked){triggerAutoDownloadPiperVoices(true);}" />
+                Uygulama açılışında ve ses seçiminde otomatik indir &amp; hazırla
               </label>
             </div>
           ` : ''}
@@ -4560,14 +4676,14 @@
       }
       setTimeout(() => {
         updateAiVoiceHeaderBadge();
-        if (aiVoiceSettings.engine === 'piper') {
+        if ((aiVoiceSettings.engine || 'piper') === 'piper') {
           refreshStoredPiperVoices().then(() => {
             if (!aiVoiceSettings.autoDownloadDisabled) {
               autoHydratePiperAiVoice();
             }
           });
         }
-      }, 1200);
+      }, 60);
       const hydrateOnFirstGesture = () => {
         if ((aiVoiceSettings.engine || 'piper') === 'piper' && !aiVoiceSettings.autoDownloadDisabled) {
           autoHydratePiperAiVoice();
@@ -27175,7 +27291,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
        PWA, SAFARI & CHROME OTOMATİK GÜNCELLEME SİSTEMİ
        (Ana ekrana eklenen ikonların güncel sürümü otomatik alması için)
     ======================================================== */
-    const CURRENT_APP_VERSION = '4.14.3';
+    const CURRENT_APP_VERSION = '4.14.4';
     (function syncFooterVersionLabel() {
       const btn = document.getElementById('footerRefreshVersionBtn');
       if (btn) btn.textContent = `🔄 Sürümü Yenile (v${CURRENT_APP_VERSION})`;
