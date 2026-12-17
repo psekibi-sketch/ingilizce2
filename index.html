@@ -1200,7 +1200,7 @@
         📲 Ana Ekrana Ekle
       </button>
       <button id="footerRefreshVersionBtn" onclick="manualCheckForUpdates(true)" class="action-btn" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;font-size:11px;padding:7px 12px;font-weight:800;" title="Güncellemeleri kontrol et">
-        🔄 Sürümü Yenile (v4.18.0)
+        🔄 Sürümü Yenile (v4.19.0)
       </button>
     </div>
   </footer>
@@ -1297,6 +1297,7 @@
        ⚠️ KURAL: Yeni eklenen rozetler DAİMA bu dizinin EN ÜSTÜNE (0. sıraya) eklenir!
     ======================================================== */
     const BADGE_DEFINITIONS = [
+      { id: 'math_carry_addition_hero', title: "2 Haneli Eldeli Toplama Ustası", icon: '➕📝', desc: "Elde kutusunu kullanarak 2 haneli eldeli toplama sınavını başarıyla tamamladı!", color: '#10b981' },
       { id: 'eng_numbers_100_master', title: "1-100 İngilizce Sayı Ustası", icon: '💯🇬🇧', desc: "İngilizce 1'den 100'e sesli sayma ve okuma sınavını tamamladı!", color: '#06b6d4' },
       { id: 'tema2_math_hero', title: "2. Tema Matematik Şampiyonu", icon: '📝', desc: "2. Tema Matematik Değerlendirme Sınavını yüksek puanla tamamladı!", color: '#f59e0b' },
       { id: 'eng_numbers_20_master', title: "1-20 İngilizce Sayma Şampiyonu", icon: '🔢🇬🇧', desc: "İngilizce 1'den 20'ye sesli sayma ve okuma sınavını tamamladı!", color: '#10b981' },
@@ -1475,6 +1476,7 @@
 
     // ⚠️ KURAL: Yeni kategori eklendiğinde DAİMA bu nesnenin EN ÜSTÜNE (ilk anahtar) eklenir!
     const PARENT_CATEGORY_LABELS = {
+      math_carry_addition: { title: '➕📝 2 Haneli Eldeli Toplama Sınavı (100 Puan)', color: '#10b981' },
       eng_numbers_100: { title: '💯🇬🇧 İngilizce 1-100 Sayma (Sesli & Okuma)', color: '#06b6d4' },
       math_tema2_exam: { title: '📝 2. Tema Değerlendirme Sınavı (100 Puan)', color: '#f59e0b' },
       ai_creative_studio: { title: '🎨🎬 Açık Kaynak AI Resim & Video Stüdyosu', color: '#ec4899' },
@@ -1518,6 +1520,7 @@
       { id: 'game_balloon', subject: 'games', icon: '🎈', title: 'Balon Patlatma Oyunu', subtitle: 'Hızlı Soru & Balon Yakalama', color: '#0284c7', openAction: "switchMainTab('fun_games');renderFunGamesHub('balloon');" },
 
       // MATEMATİK KONULARI (EN SON EKLENENLER EN ÜSTTE)
+      { id: 'math_carry_addition', subject: 'math', icon: '➕📝', title: '2 Haneli Eldeli Toplama & Sınav (100 Puan)', subtitle: 'Elde Yazma Kutulu İşlem Kağıdı + Adım Adım Anlatım', color: '#10b981', openAction: "openCarryAdditionWorkshop('guide')" },
       { id: 'math_tema2_exam', subject: 'math', icon: '📝', title: '2. Tema Değerlendirme Sınavı (100 Puan)', subtitle: 'Okunuş, Basamak, Yuvarlama, Ritmik, Örüntü, Sıralama & Sayı Doğrusu', color: '#f59e0b', openAction: "openTema2MathExamScreen(false)" },
       { id: 'math_bilsem', subject: 'math', icon: '🧠', title: 'BİLSEM Zeka & Mantık Sınavı (10 Soru)', subtitle: 'Matris, Küp, Ayna, Terazi, Şifre & Kodlama', color: '#f43f5e', openAction: "switchMainTab('math_bilsem')" },
       { id: 'math_data_graphs', subject: 'math', icon: '📊', title: 'Tablo ve Grafik Okuma', subtitle: 'Çetele, Sıklık & Şekil Grafiği', color: '#6366f1', openAction: "switchMainTab('math_data_graphs')" },
@@ -3086,7 +3089,7 @@
       return {
         id: 'full_snapshot',
         backupSchema: 'LINGO_BACKUP_V2',
-        appVersion: typeof CURRENT_APP_VERSION !== 'undefined' ? CURRENT_APP_VERSION : '4.18.0',
+        appVersion: typeof CURRENT_APP_VERSION !== 'undefined' ? CURRENT_APP_VERSION : '4.19.0',
         savedAt: nowIso,
         studentName: ws.studentName || 'Öğrenci',
         studentGrade: typeof getStudentGrade === 'function' ? getStudentGrade() : 2,
@@ -4465,6 +4468,16 @@
         actionLabel: '🎯 Çıkarma Tahtasını Aç',
         actionKey: 'math_subtraction'
       },
+      math_carry_addition: {
+        id: 'math_carry_addition',
+        icon: '➕🧱',
+        subject: 'Matematik',
+        title: '2 Haneli Eldeli Toplamada Elde Kutusu & Onluk Aktarma',
+        cause: 'Birlikler 10’u geçtiğinde yukarıdaki Elde kutusuna "1" yazmayı unutma veya eldeyi onlar basamağına eklememe görülüyor.',
+        tip: 'Her işlemde önce sağdan (birler) toplatın: 10 veya büyükse birliğini alta, 1 onluğunu mutlaka yukarıdaki Elde kutusuna yazdırın.',
+        actionLabel: '🎯 Elde Kutulu Toplama Sınavı',
+        actionKey: 'math_carry_addition'
+      },
       math_addition: {
         id: 'math_addition',
         icon: '➕🧱',
@@ -4472,8 +4485,8 @@
         title: 'Eldeli Toplamada Onluk Aktarma Hatası',
         cause: 'Birler toplamı 10’u geçtiğinde elde oluşan 1 onluğu onlar basamağına eklemeyi unutma görülebiliyor.',
         tip: '10 birlik = 1 onluk kuralını eldeli toplama tahtasında tekrarlayın.',
-        actionLabel: '🎯 Toplama Tahtasını Aç',
-        actionKey: 'math_addition'
+        actionLabel: '🎯 Eldeli Toplama Çalış',
+        actionKey: 'math_carry_addition'
       },
       math_mult_div: {
         id: 'math_mult_div',
@@ -4546,6 +4559,7 @@
       if (cat === 'math_rhythm') return PARENT_DIAGNOSIS_RULES.ritmik_skip;
       if (cat === 'math_patterns_symmetry') return PARENT_DIAGNOSIS_RULES.oruntu_direction;
       if (cat === 'math_subtraction') return PARENT_DIAGNOSIS_RULES.math_subtraction;
+      if (cat === 'math_carry_addition') return PARENT_DIAGNOSIS_RULES.math_carry_addition;
       if (cat === 'math_addition') return PARENT_DIAGNOSIS_RULES.math_addition;
       if (cat === 'math_multiplication' || cat === 'math_division') return PARENT_DIAGNOSIS_RULES.math_mult_div;
       if (cat === 'math_bilsem') return PARENT_DIAGNOSIS_RULES.math_bilsem_logic;
@@ -4611,6 +4625,7 @@
       else if (actionKey === 'tema2_okunus') { startTema2MathExam(6, 'okunus', false); switchMainTab('math_tema2_exam'); }
       else if (actionKey === 'rhythm_practice') { selectRhythmStepAndOpen(5, 'practice'); }
       else if (actionKey === 'math_subtraction') { switchMainTab('math_subtraction'); }
+      else if (actionKey === 'math_carry_addition') { openCarryAdditionWorkshop('exam'); }
       else if (actionKey === 'math_addition') { switchMainTab('math_addition'); }
       else if (actionKey === 'math_multiplication') { switchMainTab('math_multiplication'); }
       else if (actionKey === 'math_bilsem') { switchMainTab('math_bilsem'); }
@@ -6750,6 +6765,9 @@
       } else if (tabId === 'math_data_graphs') {
         subHeaderEl.textContent = '📊 Tablo ve Grafik Okuma';
         renderMathDataGraphsModule();
+      } else if (tabId === 'math_carry_addition') {
+        subHeaderEl.textContent = '➕📝 2 Haneli Eldeli Toplama Atölyesi & Sınavı (100 Puan)';
+        renderCarryAdditionWorkshop();
       } else if (tabId === 'math_tema2_exam') {
         subHeaderEl.textContent = '📝 2. Tema Matematik Değerlendirme Sınavı (100 Puan)';
         openTema2MathExamScreen(false);
@@ -6851,7 +6869,7 @@
           id: 'math',
           icon: '🔢',
           title: 'MATEMATİK DERSİ',
-          badge: '14 KONU & BİLSEM',
+          badge: '15 KONU & BİLSEM',
           badgeBg: '#ec4899',
           badgeColor: '#fff',
           borderColor: '#8b5cf6',
@@ -6859,7 +6877,7 @@
           bg: 'linear-gradient(135deg, rgba(139,92,246,0.20), rgba(236,72,153,0.14))',
           descColor: '#fce7f3',
           arrowColor: '#fde047',
-          desc: 'BİLSEM • Dört İşlem • Ritmik Sayma • Kesirler • Ölçme • Saat, Para & Geometri'
+          desc: 'Eldeli Toplama Sınavı • 2. Tema • BİLSEM • Dört İşlem • Kesirler • Ölçme'
         },
         {
           id: 'english',
@@ -6878,6 +6896,24 @@
       ];
 
       const mathTopicCards = [
+        {
+          id: 'math_carry_addition',
+          icon: '➕📝',
+          badge: 'YENİ ÖDEV • ELDE KUTULU SINAV (100 PUAN)',
+          badgeBg: '#10b981',
+          badgeColor: '#0f172a',
+          borderColor: '#10b981',
+          bg: 'linear-gradient(145deg, rgba(16,185,129,0.22), rgba(15,23,42,0.96))',
+          titleColor: '#6ee7b7',
+          title: '2 Haneli Eldeli Toplama Atölyesi & Sınavı',
+          subtitle: 'Elde Yazma Kutusu • Nasıl Yapılır Rehberi • 100 Puan Karne',
+          desc: 'Önce adım adım elde nasıl yazılır öğren; sonra yukarıdaki Elde kutusunu, birler ve onlar kutusunu kendin doldurarak 100 puanlık sınavı çöz!',
+          cardClick: "openCarryAdditionWorkshop('guide')",
+          buttons: [
+            { label: '📖 Nasıl Yapılır? (Anlatım)', bg: '#38bdf8', color: '#0f172a', action: "openCarryAdditionWorkshop('guide')" },
+            { label: '📝 Eldeli Sınav Başlat (100 P)', bg: '#10b981', color: '#0f172a', action: "openCarryAdditionWorkshop('exam')" }
+          ]
+        },
         {
           id: 'math_tema2_exam',
           icon: '📝',
@@ -9763,6 +9799,9 @@
             ⬅️ Matematik Menüsüne Dön
           </button>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="action-btn" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:12px;font-weight:900;padding:8px 14px;" onclick="openCarryAdditionWorkshop('exam')">
+              ➕📝 Elde Kutulu 2 Haneli Sınav (100 P)
+            </button>
             <button class="action-btn" style="background:#059669;color:#fff;font-size:12px;font-weight:900;padding:8px 14px;" onclick="switchMainTab('math_addition_quiz')">
               🎯 Toplama Testleri (3 Seviye)
             </button>
@@ -22401,6 +22440,765 @@
     }
 
     /* ========================================================
+       2 HANELİ ELDELİ TOPLAMA ATÖLYESİ & PUANLI SINAVI (100 PUAN)
+       (Elde Yazma Kutulu Defter Düzeni • Nasıl Yapılır Rehberi • Puanlı Karne)
+    ======================================================== */
+    let carryAddState = {
+      tab: 'guide',           // 'guide' | 'exam'
+      guideSample: null,      // { n1, n2, tens1, ones1, tens2, ones2, onesSum, carry, onesDigit, tensDigit, sum }
+      guideStep: 1,           // 1 | 2 | 3
+      examMode: 'with_carry', // 'with_carry' | 'mixed' | 'quick5'
+      questions: [],
+      qIndex: 0,
+      carryInput: '',
+      onesInput: '',
+      tensInput: '',
+      activeBox: 'ones',      // 'ones' | 'carry' | 'tens'
+      hintShown: false,
+      submitted: false,
+      lastEval: null,         // { status: 'perfect'|'missing_carry'|'wrong', earnedPts, maxPts, message }
+      answers: [],
+      scorePoints: 0,
+      earnedStars: 0,
+      finished: false
+    };
+    let carryAddKeyListenerBound = false;
+
+    function buildCarryAdditionProblem(requireCarry = true) {
+      let n1 = 28, n2 = 15, tens1 = 2, ones1 = 8, tens2 = 1, ones2 = 5;
+      for (let attempt = 0; attempt < 120; attempt++) {
+        if (requireCarry) {
+          ones1 = Math.floor(Math.random() * 8) + 2; // 2..9
+          const minOnes2 = 10 - ones1;
+          ones2 = minOnes2 + Math.floor(Math.random() * (9 - minOnes2 + 1)); // ones1 + ones2 >= 10
+          tens1 = Math.floor(Math.random() * 7) + 1; // 1..7
+          const maxTens2 = Math.max(1, 8 - tens1);   // tens1 + tens2 + 1 <= 9 -> sum <= 98
+          tens2 = Math.floor(Math.random() * maxTens2) + 1;
+        } else {
+          ones1 = Math.floor(Math.random() * 8) + 1; // 1..8
+          ones2 = Math.floor(Math.random() * (9 - ones1 + 1)); // ones1 + ones2 <= 9
+          if (ones2 === 0 && ones1 === 0) ones2 = 2;
+          tens1 = Math.floor(Math.random() * 7) + 1;
+          const maxTens2 = Math.max(1, 9 - tens1);
+          tens2 = Math.floor(Math.random() * maxTens2) + 1;
+        }
+        n1 = tens1 * 10 + ones1;
+        n2 = tens2 * 10 + ones2;
+        if (n1 >= 12 && n2 >= 11 && n1 + n2 <= 99) break;
+      }
+      const onesSum = ones1 + ones2;
+      const carry = onesSum >= 10 ? 1 : 0;
+      const onesDigit = onesSum % 10;
+      const tensDigit = tens1 + tens2 + carry;
+      return {
+        n1, n2, tens1, ones1, tens2, ones2,
+        onesSum, carry, onesDigit, tensDigit,
+        sum: n1 + n2
+      };
+    }
+
+    function ensureCarryGuideSample(forceNew = false) {
+      if (!carryAddState.guideSample || forceNew) {
+        carryAddState.guideSample = buildCarryAdditionProblem(true);
+        carryAddState.guideStep = 1;
+      }
+    }
+
+    function buildCarryAdditionExamSet(mode = 'with_carry', customProblems = null) {
+      if (Array.isArray(customProblems) && customProblems.length > 0) {
+        return customProblems.map(p => ({ ...p }));
+      }
+      const count = mode === 'quick5' ? 5 : 10;
+      const usedKeys = new Set();
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        const wantCarry = mode === 'mixed' ? (i % 3 !== 2) : true;
+        let prob = buildCarryAdditionProblem(wantCarry);
+        for (let tries = 0; tries < 25; tries++) {
+          const key = `${prob.n1}+${prob.n2}`;
+          if (!usedKeys.has(key)) {
+            usedKeys.add(key);
+            break;
+          }
+          prob = buildCarryAdditionProblem(wantCarry);
+        }
+        list.push(prob);
+      }
+      return list;
+    }
+
+    function startCarryAdditionExam(mode = null, customProblems = null) {
+      recordActivity();
+      const chosenMode = mode || carryAddState.examMode || 'with_carry';
+      carryAddState.tab = 'exam';
+      carryAddState.examMode = chosenMode;
+      carryAddState.questions = buildCarryAdditionExamSet(chosenMode, customProblems);
+      carryAddState.qIndex = 0;
+      carryAddState.carryInput = '';
+      carryAddState.onesInput = '';
+      carryAddState.tensInput = '';
+      carryAddState.activeBox = 'ones';
+      carryAddState.hintShown = false;
+      carryAddState.submitted = false;
+      carryAddState.lastEval = null;
+      carryAddState.answers = [];
+      carryAddState.scorePoints = 0;
+      carryAddState.earnedStars = 0;
+      carryAddState.finished = false;
+      if (currentMainTab === 'math_carry_addition') {
+        renderCarryAdditionWorkshop();
+      }
+    }
+
+    function openCarryAdditionWorkshop(tab = 'guide') {
+      recordActivity();
+      ensureCarryGuideSample(false);
+      carryAddState.tab = tab === 'exam' ? 'exam' : 'guide';
+      if (carryAddState.tab === 'exam' && (!carryAddState.questions || carryAddState.questions.length === 0 || carryAddState.finished)) {
+        startCarryAdditionExam(carryAddState.examMode || 'with_carry');
+      }
+      if (!carryAddKeyListenerBound && typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        carryAddKeyListenerBound = true;
+        window.addEventListener('keydown', (ev) => {
+          if (currentMainTab !== 'math_carry_addition' || carryAddState.tab !== 'exam' || carryAddState.finished) return;
+          if (/^[0-9]$/.test(ev.key)) {
+            ev.preventDefault();
+            pressCarryAddDigit(ev.key);
+          } else if (ev.key === 'Backspace') {
+            ev.preventDefault();
+            backspaceCarryAddDigit();
+          } else if (ev.key === 'Enter') {
+            ev.preventDefault();
+            if (carryAddState.submitted) nextCarryAdditionQuestion();
+            else submitCarryAdditionQuestion();
+          }
+        });
+      }
+      switchMainTab('math_carry_addition');
+    }
+
+    function switchCarryAddTab(tab) {
+      recordActivity();
+      carryAddState.tab = tab === 'exam' ? 'exam' : 'guide';
+      if (carryAddState.tab === 'exam' && (!carryAddState.questions || carryAddState.questions.length === 0)) {
+        startCarryAdditionExam(carryAddState.examMode || 'with_carry');
+        return;
+      }
+      renderCarryAdditionWorkshop();
+    }
+
+    function setCarryGuideStep(step) {
+      recordActivity();
+      ensureCarryGuideSample(false);
+      carryAddState.guideStep = step;
+      renderCarryAdditionWorkshop();
+      const s = carryAddState.guideSample;
+      if (typeof speakTurkish === 'function') {
+        if (step === 1) {
+          speakTurkish(`1. Adım: Sağdan yani birler basamağından başla. ${s.ones1} artı ${s.ones2} eşittir ${s.onesSum}.`, 0.95);
+        } else if (step === 2) {
+          speakTurkish(`2. Adım: ${s.onesSum} sayısının birliği olan ${s.onesDigit} rakamını birler kutusuna yaz, 1 onluğu ise yukarıdaki Elde kutusuna koy!`, 0.95);
+        } else {
+          speakTurkish(`3. Adım: Onlar basamağını eldemizle toplayalım: 1 elde artı ${s.tens1} artı ${s.tens2} eşittir ${s.tensDigit}. Cevap ${s.sum}!`, 0.95);
+        }
+      }
+    }
+
+    function speakFullCarryGuide() {
+      ensureCarryGuideSample(false);
+      const s = carryAddState.guideSample;
+      if (typeof speakTurkish === 'function') {
+        speakTurkish(`${s.n1} ile ${s.n2} sayılarını toplayalım. Önce birler basamağı: ${s.ones1} artı ${s.ones2} eşittir ${s.onesSum}. ${s.onesDigit} rakamını aşağıya birler kutusuna yaz, 1 onluğu yukarıdaki Elde kutusuna taşı! Sonra onlar basamağı: 1 elde artı ${s.tens1} artı ${s.tens2} eşittir ${s.tensDigit}. Sonuç ${s.sum}!`, 0.93);
+      }
+    }
+
+    function selectCarryAddBox(boxName) {
+      if (carryAddState.submitted) return;
+      carryAddState.activeBox = boxName;
+      renderCarryAdditionWorkshop();
+    }
+
+    function pressCarryAddDigit(digitChar) {
+      recordActivity();
+      if (carryAddState.tab !== 'exam' || carryAddState.finished || carryAddState.submitted) return;
+      const d = String(digitChar);
+      const box = carryAddState.activeBox || 'ones';
+      if (box === 'ones') {
+        carryAddState.onesInput = d;
+        carryAddState.activeBox = carryAddState.carryInput === '' ? 'carry' : (carryAddState.tensInput === '' ? 'tens' : 'ones');
+      } else if (box === 'carry') {
+        carryAddState.carryInput = d;
+        carryAddState.activeBox = 'tens';
+      } else if (box === 'tens') {
+        carryAddState.tensInput = d;
+      }
+      renderCarryAdditionWorkshop();
+    }
+
+    function backspaceCarryAddDigit() {
+      recordActivity();
+      if (carryAddState.tab !== 'exam' || carryAddState.finished || carryAddState.submitted) return;
+      const box = carryAddState.activeBox || 'ones';
+      if (box === 'tens') {
+        if (carryAddState.tensInput !== '') carryAddState.tensInput = '';
+        else { carryAddState.activeBox = 'carry'; }
+      } else if (box === 'carry') {
+        if (carryAddState.carryInput !== '') carryAddState.carryInput = '';
+        else { carryAddState.activeBox = 'ones'; }
+      } else {
+        carryAddState.onesInput = '';
+      }
+      renderCarryAdditionWorkshop();
+    }
+
+    function clearCarryAddInputs() {
+      if (carryAddState.submitted) return;
+      carryAddState.carryInput = '';
+      carryAddState.onesInput = '';
+      carryAddState.tensInput = '';
+      carryAddState.activeBox = 'ones';
+      renderCarryAdditionWorkshop();
+    }
+
+    function toggleCarryAddHint() {
+      recordActivity();
+      carryAddState.hintShown = !carryAddState.hintShown;
+      renderCarryAdditionWorkshop();
+      if (carryAddState.hintShown) {
+        const q = carryAddState.questions[carryAddState.qIndex];
+        if (q && typeof speakTurkish === 'function') {
+          speakTurkish(`İpucu: Önce sağdan birler basamağındaki ${q.ones1} artı ${q.ones2} işlemini yap. Toplam 10 veya büyükse yukarıdaki Elde kutusuna 1 yazmayı unutma!`, 0.95);
+        }
+      }
+    }
+
+    function evaluateCarryAdditionAnswer(prob, carryStr, onesStr, tensStr, ptsPerQ = 10) {
+      const userOnes = Number(onesStr);
+      const userTens = Number(tensStr);
+      const userSum = userTens * 10 + userOnes;
+      const carryWasWritten = carryStr !== '';
+      const userCarry = carryWasWritten ? Number(carryStr) : 0;
+
+      // Eldeli işlemde "1" yazılmış olmalı; eldesiz işlemde boş veya "0" kabul edilir.
+      const carryCorrect = prob.carry === 1
+        ? (carryWasWritten && userCarry === 1)
+        : (userCarry === 0);
+
+      if (userSum === prob.sum && carryCorrect) {
+        return {
+          status: 'perfect',
+          earnedPts: ptsPerQ,
+          maxPts: ptsPerQ,
+          userSum,
+          userCarry: carryWasWritten ? userCarry : null,
+          title: `🎉 Süper! Tam Puan (+${ptsPerQ} Puan, +5 ⭐)`,
+          explanation: `${prob.ones1} + ${prob.ones2} = ${prob.onesSum}. ${prob.carry === 1 ? `Birliğe ${prob.onesDigit}, Elde kutusuna 1 yazdın! Onlukta 1 + ${prob.tens1} + ${prob.tens2} = ${prob.tensDigit}. Sonuç ${prob.sum}!` : `Elde yok (0). Onlukta ${prob.tens1} + ${prob.tens2} = ${prob.tensDigit}. Sonuç ${prob.sum}!`}`
+        };
+      }
+
+      if (userSum === prob.sum && !carryCorrect) {
+        const partialPts = Math.max(1, Math.round(ptsPerQ * 0.7));
+        const msg = prob.carry === 1
+          ? `Sonuç ${prob.sum} doğru ama yukarıdaki ELDE kutusuna "1" yazmayı unuttun! Sınavda öğretmen eldeyi görmek ister.`
+          : `Sonuç ${prob.sum} doğru ama ${prob.ones1} + ${prob.ones2} = ${prob.onesSum} (10'dan küçük), yani elde yoktu; Elde kutusu boş veya 0 olmalıydı!`;
+        return {
+          status: 'missing_carry',
+          earnedPts: partialPts,
+          maxPts: ptsPerQ,
+          userSum,
+          userCarry: carryWasWritten ? userCarry : null,
+          title: `⚠️ Sonuç Doğru Ama Elde Kutusu Eksik/Hatalı! (${partialPts}/${ptsPerQ} Puan)`,
+          explanation: msg
+        };
+      }
+
+      // Yanlış sonuç teşhisi
+      let diagMsg = '';
+      if (prob.carry === 1 && userOnes === prob.onesDigit && userTens === (prob.tens1 + prob.tens2)) {
+        diagMsg = `Elde Unutma Hatası! ${prob.ones1} + ${prob.ones2} = ${prob.onesSum} eder. Birliğe ${prob.onesDigit} yazdın ama 1 onluğu Elde kutusuna ekleyip onlar basamağına (${prob.tens1} + ${prob.tens2} + 1 = ${prob.tensDigit}) katmayı unuttun!`;
+      } else if (userOnes !== prob.onesDigit) {
+        diagMsg = `Birler Basamağı Hatası: ${prob.ones1} + ${prob.ones2} = ${prob.onesSum} eder. Birler kutusuna ${prob.onesDigit}${prob.carry === 1 ? `, Elde kutusuna 1` : ''} yazılmalıydı. Doğru sonuç ${prob.sum}!`;
+      } else if (prob.carry === 0 && userTens === (prob.tens1 + prob.tens2 + 1)) {
+        diagMsg = `Eldesiz İşlem Dikkat! ${prob.ones1} + ${prob.ones2} = ${prob.onesSum} (10'dan küçük), yani elde yoktu. Onlar basamağı ${prob.tens1} + ${prob.tens2} = ${prob.tensDigit}, sonuç ${prob.sum}!`;
+      } else {
+        diagMsg = `Onlar Basamağı Hatası: ${prob.carry === 1 ? `1 (elde) + ` : ''}${prob.tens1} + ${prob.tens2} = ${prob.tensDigit} olmalıydı. Doğru sonuç ${prob.sum}!`;
+      }
+      return {
+        status: 'wrong',
+        earnedPts: 0,
+        maxPts: ptsPerQ,
+        userSum,
+        userCarry: carryWasWritten ? userCarry : null,
+        title: `❌ Dikkat! Doğru Cevap: ${prob.sum} (${prob.carry === 1 ? 'Elde: 1' : 'Elde: 0'})`,
+        explanation: diagMsg
+      };
+    }
+
+    function submitCarryAdditionQuestion() {
+      recordActivity();
+      if (carryAddState.submitted || carryAddState.finished) return;
+      if (carryAddState.onesInput === '' || carryAddState.tensInput === '') {
+        if (typeof speakTurkish === 'function') speakTurkish('Lütfen birler ve onlar basamağı kutularını doldur!', 0.95);
+        return;
+      }
+      const q = carryAddState.questions[carryAddState.qIndex];
+      const total = carryAddState.questions.length || 10;
+      const ptsPerQ = Math.round(100 / total);
+      const evaluation = evaluateCarryAdditionAnswer(q, carryAddState.carryInput, carryAddState.onesInput, carryAddState.tensInput, ptsPerQ);
+
+      carryAddState.submitted = true;
+      carryAddState.lastEval = evaluation;
+      carryAddState.scorePoints = Math.min(100, carryAddState.scorePoints + evaluation.earnedPts);
+
+      if (evaluation.status === 'perfect') {
+        carryAddState.earnedStars += 5;
+        if (typeof addStarCoins === 'function') addStarCoins(5, false);
+        playChimeSound('correct');
+        if (typeof speakTurkish === 'function') speakTurkish(`Harika! ${q.n1} artı ${q.n2} eşittir ${q.sum}. Elde kutusuyla tam puan aldın!`);
+      } else if (evaluation.status === 'missing_carry') {
+        carryAddState.earnedStars += 2;
+        if (typeof addStarCoins === 'function') addStarCoins(2, false);
+        playChimeSound('voice_tick');
+        if (typeof speakTurkish === 'function') speakTurkish(evaluation.explanation, 0.94);
+      } else {
+        playChimeSound('wrong');
+        if (typeof speakTurkish === 'function') speakTurkish(evaluation.explanation, 0.94);
+      }
+
+      carryAddState.answers.push({
+        prob: q,
+        carryInput: carryAddState.carryInput,
+        onesInput: carryAddState.onesInput,
+        tensInput: carryAddState.tensInput,
+        ...evaluation
+      });
+
+      if (typeof recordParentActivityLog === 'function') {
+        const isOk = evaluation.status === 'perfect';
+        recordParentActivityLog(
+          'math_carry_addition',
+          isOk,
+          `${q.n1} + ${q.n2} (${q.carry === 1 ? 'Eldeli' : 'Eldesiz'})`,
+          isOk
+            ? `Doğru: ${q.sum} (Elde: ${q.carry})`
+            : `Yazılan: ${evaluation.userSum} (Elde: ${carryAddState.carryInput || 'boş'}) | Doğru: ${q.sum} (Elde: ${q.carry})`
+        );
+      }
+      renderCarryAdditionWorkshop();
+    }
+
+    function nextCarryAdditionQuestion() {
+      recordActivity();
+      carryAddState.qIndex++;
+      carryAddState.carryInput = '';
+      carryAddState.onesInput = '';
+      carryAddState.tensInput = '';
+      carryAddState.activeBox = 'ones';
+      carryAddState.hintShown = false;
+      carryAddState.submitted = false;
+      carryAddState.lastEval = null;
+
+      if (carryAddState.qIndex >= carryAddState.questions.length) {
+        carryAddState.finished = true;
+        const total = carryAddState.answers.length || 1;
+        const perfectCnt = carryAddState.answers.filter(a => a.status === 'perfect').length;
+        const missingCarryCnt = carryAddState.answers.filter(a => a.status === 'missing_carry').length;
+        const wrongCnt = carryAddState.answers.filter(a => a.status === 'wrong').length;
+        const score100 = Math.max(0, Math.min(100, carryAddState.scorePoints));
+
+        if (score100 >= 70) {
+          if (typeof launchConfetti === 'function') launchConfetti();
+          playChimeSound('fanfare');
+          if (typeof unlockBadge === 'function') unlockBadge('math_carry_addition_hero');
+        } else {
+          playGameAudio('star');
+        }
+        const bonusStars = Math.max(5, Math.round(score100 / 5));
+        carryAddState.earnedStars += bonusStars;
+        if (typeof addStarCoins === 'function') addStarCoins(bonusStars, false);
+        if (typeof recordParentMilestone === 'function') {
+          recordParentMilestone(
+            'math_carry_addition',
+            `➕📝 2 Haneli Eldeli Toplama Sınavı (${total} Soru)`,
+            `${score100}/100 Puan • Tam Doğru: ${perfectCnt} • Elde Eksik: ${missingCarryCnt} • Yanlış: ${wrongCnt}`
+          );
+        }
+        if (typeof recordLessonProgress === 'function') {
+          recordLessonProgress(
+            'math_carry_addition',
+            score100,
+            `${score100}/100 Puan • ${perfectCnt}/${total} Tam Doğru`,
+            { subject: 'math', icon: '➕📝', title: '2 Haneli Eldeli Toplama Sınavı' }
+          );
+        }
+      }
+      renderCarryAdditionWorkshop();
+    }
+
+    function retryCarryAdditionMistakes() {
+      const retryProbs = (carryAddState.answers || [])
+        .filter(a => a.status !== 'perfect')
+        .map(a => buildCarryAdditionProblem(a.prob.carry === 1));
+      if (!retryProbs.length) {
+        startCarryAdditionExam(carryAddState.examMode);
+        return;
+      }
+      while (retryProbs.length < 5) {
+        retryProbs.push(buildCarryAdditionProblem(true));
+      }
+      startCarryAdditionExam(carryAddState.examMode, retryProbs.slice(0, 10));
+    }
+
+    function shareCarryAdditionWhatsApp() {
+      const total = (carryAddState.answers && carryAddState.answers.length) || 1;
+      const perfectCnt = (carryAddState.answers || []).filter(a => a.status === 'perfect').length;
+      const missingCnt = (carryAddState.answers || []).filter(a => a.status === 'missing_carry').length;
+      const score100 = Math.max(0, Math.min(100, carryAddState.scorePoints));
+      const stName = typeof getStudentName === 'function' ? getStudentName() : 'Bartu';
+      const gradeNum = typeof getStudentGrade === 'function' ? getStudentGrade() : 2;
+      const waMsg = `🌟 *Lingo Ders Arkadaşım - ${gradeNum}. Sınıf 2 Haneli Eldeli Toplama Karnesi* 🌟\n👤 Öğrenci: *${stName}*\n🏆 Sınav Puanı: *${score100} / 100 Puan*\n✅ Tam Doğru (Elde Dahil): ${perfectCnt}/${total}${missingCnt > 0 ? ` • ⚠️ Elde Kutusu Eksik: ${missingCnt}` : ''}\n⭐ Kazanılan Yıldız: +${carryAddState.earnedStars}`;
+      if (typeof openWhatsAppShare === 'function') openWhatsAppShare(waMsg);
+    }
+
+    function renderCarryAdditionWorkshop() {
+      const container = document.getElementById('appContent');
+      if (!container) return;
+      ensureCarryGuideSample(false);
+      const stName = typeof getStudentName === 'function' ? getStudentName() : 'Bartu';
+
+      const topHeaderHtml = `
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <button class="action-btn" style="background:#334155;color:#f8fafc;font-size:12px;font-weight:800;padding:8px 14px;" onclick="selectHomeSubject('math')">
+            ⬅️ Matematik Konularına Dön
+          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="action-btn" style="background:${carryAddState.tab === 'guide' ? '#38bdf8' : '#1e293b'};color:${carryAddState.tab === 'guide' ? '#0f172a' : '#e2e8f0'};border:2px solid #38bdf8;font-size:12px;font-weight:900;padding:8px 14px;" onclick="switchCarryAddTab('guide')">
+              📖 1. Nasıl Yapılır? (Anlatım)
+            </button>
+            <button class="action-btn" style="background:${carryAddState.tab === 'exam' ? '#10b981' : '#1e293b'};color:${carryAddState.tab === 'exam' ? '#0f172a' : '#e2e8f0'};border:2px solid #10b981;font-size:12px;font-weight:900;padding:8px 14px;" onclick="switchCarryAddTab('exam')">
+              📝 2. Eldeli Toplama Sınavı (100 P)
+            </button>
+          </div>
+        </div>
+      `;
+
+      let bodyHtml = '';
+
+      if (carryAddState.tab === 'guide') {
+        const s = carryAddState.guideSample;
+        const step = carryAddState.guideStep || 1;
+        const showCarry = step >= 2;
+        const showOnes = step >= 2;
+        const showTens = step >= 3;
+
+        bodyHtml = `
+          <div class="card" style="border:2px solid #38bdf8;background:linear-gradient(145deg,rgba(14,165,233,0.16),rgba(15,23,42,0.97));">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+              <div>
+                <h2 style="font-size:20px;color:#fff;font-weight:900;margin:0;">📖 2 Haneli Eldeli Toplama Nasıl Yapılır?</h2>
+                <p style="font-size:12px;color:#bae6fd;margin:4px 0 0;">Örneği adım adım incele, sonra elde kutusunu kendin yazarak sınavı çöz!</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="action-btn" style="background:#0284c7;color:#fff;font-size:12px;font-weight:900;padding:8px 12px;" onclick="speakFullCarryGuide()">
+                  🔊 Tam Anlatımı Dinle
+                </button>
+                <button class="action-btn" style="background:#f59e0b;color:#0f172a;font-size:12px;font-weight:900;padding:8px 12px;" onclick="ensureCarryGuideSample(true);renderCarryAdditionWorkshop()">
+                  🎲 Başka Örnek Getir
+                </button>
+              </div>
+            </div>
+
+            <!-- ADIM BUTONLARI -->
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">
+              <button class="action-btn" style="background:${step === 1 ? '#38bdf8' : '#1e293b'};color:${step === 1 ? '#0f172a' : '#e2e8f0'};border:2px solid #38bdf8;font-size:12px;font-weight:900;padding:10px 6px;" onclick="setCarryGuideStep(1)">
+                1️⃣ Birleri Topla
+              </button>
+              <button class="action-btn" style="background:${step === 2 ? '#ef4444' : '#1e293b'};color:#fff;border:2px solid #ef4444;font-size:12px;font-weight:900;padding:10px 6px;" onclick="setCarryGuideStep(2)">
+                2️⃣ Eldeyi Yukarı Yaz
+              </button>
+              <button class="action-btn" style="background:${step === 3 ? '#10b981' : '#1e293b'};color:${step === 3 ? '#0f172a' : '#e2e8f0'};border:2px solid #10b981;font-size:12px;font-weight:900;padding:10px 6px;" onclick="setCarryGuideStep(3)">
+                3️⃣ Onluk + Elde = Sonuç
+              </button>
+            </div>
+
+            <!-- KARELİ DEFTER GÖRÜNÜMLÜ CANLI ÖRNEK -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;align-items:center;margin-bottom:16px;">
+              <div style="background:#ffffff;background-image:linear-gradient(to right, rgba(148,163,184,0.18) 1px, transparent 1px),linear-gradient(to bottom, rgba(148,163,184,0.18) 1px, transparent 1px);background-size:24px 24px;border:3px solid #cbd5e1;border-radius:18px;padding:18px;color:#0f172a;text-align:center;">
+                <div style="font-size:11px;font-weight:900;color:#475569;margin-bottom:8px;">✏️ DEFTERDE NASIL YAZILIR?</div>
+                <div style="display:inline-grid;grid-template-columns:36px 64px 64px;gap:6px;align-items:center;justify-items:center;font-family:monospace;">
+                  <div></div>
+                  <div style="font-size:11px;font-weight:900;color:#b45309;font-family:sans-serif;">ONLAR</div>
+                  <div style="font-size:11px;font-weight:900;color:#0369a1;font-family:sans-serif;">BİRLER</div>
+
+                  <div style="font-size:11px;font-weight:900;color:#dc2626;font-family:sans-serif;">Elde➔</div>
+                  <div style="width:46px;height:40px;border-radius:10px;border:2.5px ${showCarry ? 'solid #dc2626' : 'dashed #94a3b8'};background:${showCarry ? '#fee2e2' : '#f8fafc'};color:#dc2626;font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;">
+                    ${showCarry ? '+1' : '?'}
+                  </div>
+                  <div></div>
+
+                  <div></div>
+                  <div style="font-size:40px;font-weight:900;color:${step === 3 ? '#059669' : '#0f172a'};">${s.tens1}</div>
+                  <div style="font-size:40px;font-weight:900;color:${step === 1 || step === 2 ? '#0284c7' : '#0f172a'};">${s.ones1}</div>
+
+                  <div style="font-size:32px;font-weight:900;color:#10b981;">+</div>
+                  <div style="font-size:40px;font-weight:900;color:${step === 3 ? '#059669' : '#0f172a'};">${s.tens2}</div>
+                  <div style="font-size:40px;font-weight:900;color:${step === 1 || step === 2 ? '#0284c7' : '#0f172a'};">${s.ones2}</div>
+
+                  <div style="grid-column:1 / span 3;width:100%;height:4px;background:#0f172a;border-radius:4px;margin:4px 0;"></div>
+
+                  <div></div>
+                  <div style="width:54px;height:54px;border-radius:12px;border:3px solid ${showTens ? '#10b981' : '#94a3b8'};background:${showTens ? '#d1fae5' : '#f1f5f9'};color:#065f46;font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center;">
+                    ${showTens ? s.tensDigit : '?'}
+                  </div>
+                  <div style="width:54px;height:54px;border-radius:12px;border:3px solid ${showOnes ? '#0284c7' : '#94a3b8'};background:${showOnes ? '#e0f2fe' : '#f1f5f9'};color:#0369a1;font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center;">
+                    ${showOnes ? s.onesDigit : '?'}
+                  </div>
+                </div>
+              </div>
+
+              <!-- ADIM AÇIKLAMA KARTI -->
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div style="background:${step === 1 ? 'rgba(56,189,248,0.22)' : 'rgba(15,23,42,0.75)'};border:2px solid ${step === 1 ? '#38bdf8' : '#334155'};border-radius:14px;padding:12px;">
+                  <div style="font-size:13px;font-weight:900;color:#7dd3fc;">1. ADIM: Sağdan (Birlerden) Başla</div>
+                  <div style="font-size:14px;color:#fff;margin-top:4px;line-height:1.45;">
+                    Birlikleri topla: <strong>${s.ones1} + ${s.ones2} = ${s.onesSum}</strong>.<br>
+                    10 veya daha büyük olduğu için <strong>ELDE VAR 1!</strong>
+                  </div>
+                </div>
+                <div style="background:${step === 2 ? 'rgba(239,68,68,0.22)' : 'rgba(15,23,42,0.75)'};border:2px solid ${step === 2 ? '#ef4444' : '#334155'};border-radius:14px;padding:12px;">
+                  <div style="font-size:13px;font-weight:900;color:#fca5a5;">2. ADIM: Birlik Alta, 1 Onluk Elde Kutusuna!</div>
+                  <div style="font-size:14px;color:#fff;margin-top:4px;line-height:1.45;">
+                    <strong>${s.onesSum}</strong> = <strong>1 Onluk</strong> + <strong>${s.onesDigit} Birlik</strong>.<br>
+                    Aşağıya <strong>${s.onesDigit}</strong> yaz, yukarıdaki kırmızı <strong>Elde kutusuna 1</strong> yaz!
+                  </div>
+                </div>
+                <div style="background:${step === 3 ? 'rgba(16,185,129,0.22)' : 'rgba(15,23,42,0.75)'};border:2px solid ${step === 3 ? '#10b981' : '#334155'};border-radius:14px;padding:12px;">
+                  <div style="font-size:13px;font-weight:900;color:#6ee7b7;">3. ADIM: Onlukları Eldeyle Birlikte Topla</div>
+                  <div style="font-size:14px;color:#fff;margin-top:4px;line-height:1.45;">
+                    <strong style="color:#fca5a5;">1 (elde)</strong> + ${s.tens1} + ${s.tens2} = <strong>${s.tensDigit}</strong>.<br>
+                    Toplam sonuç: <strong style="color:#fde047;font-size:17px;">${s.sum}</strong>!
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- MAARİF ALTIN KURAL KUTUSU -->
+            <div style="background:rgba(245,158,11,0.14);border:1.5px solid #f59e0b;border-radius:14px;padding:12px 14px;margin-bottom:16px;font-size:13px;color:#fef3c7;line-height:1.5;">
+              💡 <strong>Altın Kural:</strong> Birler basamağının toplamı <strong>10, 11, 12, ... 18</strong> çıkarsa mutlaka <strong>Elde kutusuna 1</strong> yazılır! Eğer <strong>9 veya daha küçük</strong> çıkarsa elde yoktur (<strong>0</strong>).
+            </div>
+
+            <button class="action-btn" style="width:100%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:16px;font-weight:900;padding:14px;" onclick="startCarryAdditionExam('with_carry')">
+              📝 Öğrendim! Elde Kutulu 100 Puanlı Sınava Başla ➔
+            </button>
+          </div>
+        `;
+      } else if (carryAddState.finished) {
+        const total = carryAddState.answers.length || 1;
+        const perfectCnt = carryAddState.answers.filter(a => a.status === 'perfect').length;
+        const missingCarryCnt = carryAddState.answers.filter(a => a.status === 'missing_carry').length;
+        const wrongCnt = carryAddState.answers.filter(a => a.status === 'wrong').length;
+        const score100 = Math.max(0, Math.min(100, carryAddState.scorePoints));
+        const badgeColor = score100 >= 85 ? '#10b981' : (score100 >= 60 ? '#f59e0b' : '#f43f5e');
+        const reviewItems = carryAddState.answers.map((a, i) => ({ ...a, num: i + 1 })).filter(a => a.status !== 'perfect');
+
+        bodyHtml = `
+          <div class="card" style="border:2px solid ${badgeColor};background:linear-gradient(145deg,rgba(16,185,129,0.14),rgba(15,23,42,0.98));text-align:center;padding:22px;">
+            <div style="font-size:50px;margin-bottom:6px;">${score100 >= 85 ? '🏆➕' : (score100 >= 60 ? '🎯📝' : '💪📚')}</div>
+            <span style="background:${badgeColor};color:#0f172a;font-size:11px;font-weight:900;padding:4px 12px;border-radius:999px;">
+              2 HANELİ ELDELİ TOPLAMA SINAV KARNESİ
+            </span>
+            <div style="font-size:44px;font-weight:900;color:#fde047;margin:10px 0 4px;">
+              ${score100} <span style="font-size:20px;color:#cbd5e1;">/ 100 Puan</span>
+            </div>
+            <div style="font-size:13px;font-weight:800;color:#e2e8f0;margin-bottom:12px;">
+              ✅ Tam Doğru: <strong style="color:#34d399;">${perfectCnt}</strong> • ⚠️ Elde Kutusu Eksik: <strong style="color:#fbbf24;">${missingCarryCnt}</strong> • ❌ Yanlış: <strong style="color:#fb7185;">${wrongCnt}</strong> • ⭐ +${carryAddState.earnedStars} Yıldız
+            </div>
+            <p style="font-size:13px;color:#cbd5e1;margin:0 0 16px;">
+              ${score100 === 100
+                ? `Harikasın ${stName}! Hem eldeleri doğru yazdın hem de tüm toplamaları kusursuz çözdün!`
+                : `Güzel emek ${stName}! Aşağıdaki soru incelemelerine bakarak tekrar çözersen 100 puan alırsın!`}
+            </p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <button class="whatsapp-share-btn" onclick="shareCarryAdditionWhatsApp()">
+                📲 Karneni WhatsApp ile Paylaş
+              </button>
+              ${reviewItems.length > 0 ? `
+                <button class="action-btn" style="background:#f59e0b;color:#0f172a;font-weight:900;padding:10px 16px;" onclick="retryCarryAdditionMistakes()">
+                  🎯 Hatalı / Eldesi Eksik Soruları Tekrar Çöz
+                </button>
+              ` : ''}
+              <button class="action-btn" style="background:#10b981;color:#0f172a;font-weight:900;padding:10px 16px;" onclick="startCarryAdditionExam('${carryAddState.examMode}')">
+                🎲 Yeni Sınav Başlat
+              </button>
+            </div>
+          </div>
+
+          ${reviewItems.length > 0 ? `
+            <div style="margin-top:16px;">
+              <h3 style="font-size:16px;color:#fda4af;font-weight:900;margin:0 0 10px;">🔎 İncelenecek Sorular (${reviewItems.length})</h3>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                ${reviewItems.map(r => `
+                  <div class="card" style="margin:0;border:2px solid ${r.status === 'missing_carry' ? '#f59e0b' : '#ef4444'};background:#0f172a;padding:14px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                      <span style="font-size:12px;font-weight:900;color:${r.status === 'missing_carry' ? '#fde047' : '#fca5a5'};">${r.num}. Soru: ${r.prob.n1} + ${r.prob.n2}</span>
+                      <button class="action-btn" style="background:#334155;color:#fde047;font-size:11px;padding:4px 10px;" onclick="speakTurkish('${r.explanation.replace(/'/g, '')}', 0.94)">🔊 Dinle</button>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;margin-bottom:8px;">
+                      <div style="background:rgba(239,68,68,0.14);border:1px solid #ef4444;border-radius:8px;padding:8px;color:#fca5a5;">
+                        <strong>Senin Yazdığın:</strong> ${r.userSum} (Elde: ${r.carryInput !== '' ? r.carryInput : 'boş'})
+                      </div>
+                      <div style="background:rgba(16,185,129,0.14);border:1px solid #10b981;border-radius:8px;padding:8px;color:#6ee7b7;">
+                        <strong>Doğrusu:</strong> ${r.prob.sum} (Elde: ${r.prob.carry})
+                      </div>
+                    </div>
+                    <div style="font-size:12px;color:#e2e8f0;background:rgba(56,189,248,0.12);border:1px solid #38bdf8;border-radius:8px;padding:8px 10px;">
+                      💡 ${r.explanation}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        `;
+      } else {
+        const q = carryAddState.questions[carryAddState.qIndex] || buildCarryAdditionProblem(true);
+        const total = carryAddState.questions.length || 10;
+        const ptsPerQ = Math.round(100 / total);
+        const pct = Math.round(((carryAddState.qIndex + 1) / total) * 100);
+        const boxStyle = (name, defaultBg, defaultBorder, defaultText) => {
+          const isActive = !carryAddState.submitted && carryAddState.activeBox === name;
+          return `border:3px solid ${isActive ? '#f59e0b' : defaultBorder};background:${isActive ? '#fef3c7' : defaultBg};color:${defaultText};box-shadow:${isActive ? '0 0 0 4px rgba(245,158,11,0.35)' : 'none'};cursor:${carryAddState.submitted ? 'default' : 'pointer'};`;
+        };
+        const activeLabel = carryAddState.activeBox === 'carry'
+          ? '🔴 Yukarıdaki ELDE kutusuna yaz (Elde varsa 1, yoksa 0)'
+          : (carryAddState.activeBox === 'tens'
+            ? '🟡 Alttaki ONLAR kutusuna yaz (Elde + Onluklar)'
+            : '🔵 Alttaki BİRLER kutusuna yaz (Sağdan başla!)');
+        const evalRes = carryAddState.lastEval;
+
+        bodyHtml = `
+          <!-- SINAV MOD SEÇİCİ -->
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+            <button class="action-btn" style="background:${carryAddState.examMode === 'with_carry' ? '#ef4444' : '#1e293b'};color:#fff;border:1.5px solid #ef4444;font-size:11px;font-weight:900;padding:7px 11px;" onclick="startCarryAdditionExam('with_carry')">
+              🔴 Sadece Eldeli (10 Soru • 100 P)
+            </button>
+            <button class="action-btn" style="background:${carryAddState.examMode === 'mixed' ? '#f59e0b' : '#1e293b'};color:${carryAddState.examMode === 'mixed' ? '#0f172a' : '#e2e8f0'};border:1.5px solid #f59e0b;font-size:11px;font-weight:900;padding:7px 11px;" onclick="startCarryAdditionExam('mixed')">
+              🎯 Karma: Eldeli + Eldesiz (10 Soru)
+            </button>
+            <button class="action-btn" style="background:${carryAddState.examMode === 'quick5' ? '#38bdf8' : '#1e293b'};color:${carryAddState.examMode === 'quick5' ? '#0f172a' : '#e2e8f0'};border:1.5px solid #38bdf8;font-size:11px;font-weight:900;padding:7px 11px;" onclick="startCarryAdditionExam('quick5')">
+              ⚡ 5 Soruluk Hızlı Sınav
+            </button>
+          </div>
+
+          <div class="card" style="border:2px solid #10b981;background:linear-gradient(145deg,rgba(16,185,129,0.14),rgba(15,23,42,0.98));padding:18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <span style="background:rgba(16,185,129,0.22);border:1px solid #10b981;color:#6ee7b7;font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;">
+                ➕ ELDE KUTULU TOPLAMA SINAVI • ${ptsPerQ} PUAN/SORU
+              </span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="background:rgba(250,204,21,0.2);color:#fde047;font-size:12px;font-weight:900;padding:4px 10px;border-radius:999px;">🏆 Puan: ${carryAddState.scorePoints}/100</span>
+                <span style="font-size:12px;font-weight:900;color:#cbd5e1;">Soru ${carryAddState.qIndex + 1} / ${total}</span>
+              </div>
+            </div>
+
+            <div style="width:100%;height:8px;background:#0f172a;border-radius:999px;overflow:hidden;margin-bottom:14px;">
+              <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#10b981,#f59e0b);transition:width 0.25s;"></div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+              <div style="font-size:14px;font-weight:900;color:#fff;">Kutulara dokun ve rakamları yaz (Elde kutusunu unutma!):</div>
+              <div style="display:flex;gap:6px;">
+                <button class="action-btn" style="background:#0284c7;color:#fff;font-size:11px;font-weight:900;padding:6px 10px;" onclick="speakTurkish('${q.n1} artı ${q.n2} işlemini yap. Sağdan birlerden başla, elde varsa yukarıdaki elde kutusuna yaz!', 0.94)">🔊 Dinle</button>
+                <button class="action-btn" style="background:rgba(250,204,21,0.18);border:1px solid #f59e0b;color:#fde047;font-size:11px;font-weight:900;padding:6px 10px;" onclick="toggleCarryAddHint()">💡 İpucu</button>
+              </div>
+            </div>
+
+            ${carryAddState.hintShown ? `
+              <div style="background:rgba(250,204,21,0.15);border:1.5px solid #f59e0b;border-radius:12px;padding:10px 12px;font-size:12px;color:#fef08a;margin-bottom:12px;">
+                💡 <strong>İpucu:</strong> Önce sağ sütunu (<strong>${q.ones1} + ${q.ones2}</strong>) topla. Toplam 10 veya büyükse birliğini alt sağ kutuya, <strong>1</strong> onluğunu yukarıdaki <strong>Elde</strong> kutusuna yaz!
+              </div>
+            ` : ''}
+
+            <!-- KARELİ DEFTER İŞLEM ALANI (ELDE KUTULU) -->
+            <div style="background:#ffffff;background-image:linear-gradient(to right, rgba(148,163,184,0.18) 1px, transparent 1px),linear-gradient(to bottom, rgba(148,163,184,0.18) 1px, transparent 1px);background-size:24px 24px;border:3px solid #cbd5e1;border-radius:18px;padding:18px 12px;color:#0f172a;text-align:center;margin-bottom:14px;">
+              <div style="display:inline-grid;grid-template-columns:56px 76px 76px;gap:8px;align-items:center;justify-items:center;font-family:monospace;">
+                <div></div>
+                <div style="font-size:11px;font-weight:900;color:#b45309;font-family:sans-serif;">ONLAR</div>
+                <div style="font-size:11px;font-weight:900;color:#0369a1;font-family:sans-serif;">BİRLER</div>
+
+                <div style="font-size:12px;font-weight:900;color:#dc2626;font-family:sans-serif;">Elde ➔</div>
+                <button type="button" onclick="selectCarryAddBox('carry')" style="width:54px;height:48px;border-radius:12px;font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;${boxStyle('carry', '#fff1f2', '#fb7185', '#dc2626')}">
+                  ${carryAddState.carryInput !== '' ? carryAddState.carryInput : '<span style="font-size:13px;color:#fda4af;font-family:sans-serif;">Elde</span>'}
+                </button>
+                <div></div>
+
+                <div></div>
+                <div style="font-size:44px;font-weight:900;">${q.tens1}</div>
+                <div style="font-size:44px;font-weight:900;">${q.ones1}</div>
+
+                <div style="font-size:36px;font-weight:900;color:#10b981;">+</div>
+                <div style="font-size:44px;font-weight:900;">${q.tens2}</div>
+                <div style="font-size:44px;font-weight:900;">${q.ones2}</div>
+
+                <div style="grid-column:1 / span 3;width:100%;height:4px;background:#0f172a;border-radius:4px;margin:4px 0;"></div>
+
+                <div style="font-size:11px;font-weight:900;color:#475569;font-family:sans-serif;">Sonuç ➔</div>
+                <button type="button" onclick="selectCarryAddBox('tens')" style="width:66px;height:64px;border-radius:14px;font-size:36px;font-weight:900;display:flex;align-items:center;justify-content:center;${boxStyle('tens', '#f8fafc', '#94a3b8', '#0f172a')}">
+                  ${carryAddState.tensInput !== '' ? carryAddState.tensInput : '<span style="font-size:18px;color:#94a3b8;">?</span>'}
+                </button>
+                <button type="button" onclick="selectCarryAddBox('ones')" style="width:66px;height:64px;border-radius:14px;font-size:36px;font-weight:900;display:flex;align-items:center;justify-content:center;${boxStyle('ones', '#f0f9ff', '#38bdf8', '#0369a1')}">
+                  ${carryAddState.onesInput !== '' ? carryAddState.onesInput : '<span style="font-size:18px;color:#7dd3fc;">?</span>'}
+                </button>
+              </div>
+              <div style="margin-top:10px;font-size:12px;font-weight:900;color:#334155;">
+                ${carryAddState.submitted ? '✅ İşlem gönderildi' : activeLabel}
+              </div>
+            </div>
+
+            ${!carryAddState.submitted ? `
+              <!-- DOKUNMATİK RAKAM TUŞ TAKIMI -->
+              <div style="max-width:440px;margin:0 auto;">
+                <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px;">
+                  ${['1','2','3','4','5','6','7','8','9','0'].map(d => `
+                    <button type="button" onclick="pressCarryAddDigit('${d}')" style="min-height:50px;border-radius:12px;border:2px solid #475569;background:#1e293b;color:#fff;font-size:22px;font-weight:900;cursor:pointer;">
+                      ${d}
+                    </button>
+                  `).join('')}
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="action-btn" style="background:#334155;color:#fff;font-size:13px;font-weight:800;padding:12px 14px;min-height:48px;" onclick="backspaceCarryAddDigit()">⌫ Sil</button>
+                  <button type="button" class="action-btn" style="background:#334155;color:#cbd5e1;font-size:13px;font-weight:800;padding:12px 14px;min-height:48px;" onclick="clearCarryAddInputs()">🧹 Temizle</button>
+                  <button type="button" class="action-btn" ${carryAddState.onesInput === '' || carryAddState.tensInput === '' ? 'disabled' : ''} onclick="submitCarryAdditionQuestion()" style="flex:1;min-height:48px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:15px;font-weight:900;opacity:${carryAddState.onesInput !== '' && carryAddState.tensInput !== '' ? '1' : '0.55'};">
+                    ✅ Cevabı Onayla
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <div style="padding:14px;border-radius:14px;background:${evalRes.status === 'perfect' ? 'rgba(16,185,129,0.18)' : (evalRes.status === 'missing_carry' ? 'rgba(245,158,11,0.18)' : 'rgba(239,68,68,0.18)')};border:2px solid ${evalRes.status === 'perfect' ? '#10b981' : (evalRes.status === 'missing_carry' ? '#f59e0b' : '#ef4444')};display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                <div style="flex:1;min-width:210px;">
+                  <div style="font-weight:900;font-size:14px;color:${evalRes.status === 'perfect' ? '#6ee7b7' : (evalRes.status === 'missing_carry' ? '#fde047' : '#fca5a5')};margin-bottom:4px;">
+                    ${evalRes.title}
+                  </div>
+                  <div style="font-size:13px;color:#e2e8f0;line-height:1.45;">💡 ${evalRes.explanation}</div>
+                </div>
+                <button class="action-btn" style="background:#10b981;color:#052e16;font-weight:900;padding:12px 18px;font-size:14px;min-height:48px;" onclick="nextCarryAdditionQuestion()">
+                  ${carryAddState.qIndex + 1 >= total ? '🏆 Karneni Gör ➔' : 'Sonraki Soru ➔'}
+                </button>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div style="max-width:740px;margin:0 auto;padding-bottom:24px;">
+          ${topHeaderHtml}
+          ${bodyHtml}
+        </div>
+      `;
+    }
+
+    /* ========================================================
        İNGİLİZCE 100 PUANLI DİNAMİK SINAV MOTORU
        (Sınıf Eşyaları, 1-20 Sayılar, This is / These are,
         Yazım, Yönergeler, Dinleme • 14 Prosedürel Aile • 6 Şık A-F
@@ -31793,7 +32591,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
        PWA, SAFARI & CHROME OTOMATİK GÜNCELLEME SİSTEMİ
        (Ana ekrana eklenen ikonların güncel sürümü otomatik alması için)
     ======================================================== */
-    const CURRENT_APP_VERSION = '4.18.0';
+    const CURRENT_APP_VERSION = '4.19.0';
     (function syncFooterVersionLabel() {
       const btn = document.getElementById('footerRefreshVersionBtn');
       if (btn) btn.textContent = `🔄 Sürümü Yenile (v${CURRENT_APP_VERSION})`;

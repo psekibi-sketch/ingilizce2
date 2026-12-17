@@ -1,5 +1,5 @@
 {
-  "version": "4.18.0",
-  "releaseDate": "2026-12-13",
-  "notes": "Maarif Teşhis Radarı & İngilizce 1-100 / Kopyasız Dinleme (v4.18.0): Veli Paneli'ne hataların nedenini tespit eden Kavram Yanılgısı Teşhis Radarı ve Otomatik Hedef Çalışma Listesi eklendi; 1-20 saymaya kopyasız mikrofon dinleme modu eklendi; yeni 1'den 100'e İngilizce Sayma Atölyesi eklendi."
+  "version": "4.19.0",
+  "releaseDate": "2026-12-17",
+  "notes": "2 Haneli Eldeli Toplama Atölyesi & Puanlı Sınavı (v4.19.0): Elde yazma kutulu gerçek defter düzeni, adım adım sesli ve görsel anlatım rehberi, 100 puanlık sınav ve karne eklendi."
 }
