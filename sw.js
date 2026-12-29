@@ -1,5 +1,5 @@
 // Lingo Ders Arkadaşım - Service Worker (Hafif Kurulum & Talep Üzerine Çevrimdışı Önbellek)
-const APP_VERSION = '4.20.0';
+const APP_VERSION = '4.21.0';
 const SHELL_CACHE_NAME = `lingo-ders-arkadasim-shell-v${APP_VERSION}`;
 const MEDIA_CACHE_NAME = 'lingo-ders-arkadasim-media-v1';
 

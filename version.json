@@ -1,5 +1,5 @@
 {
-  "version": "4.20.0",
+  "version": "4.21.0",
   "releaseDate": "2026-12-29",
-  "notes": "Performans, Güvenlik ve Gezinme Güncellemesi (v4.20.0): Görseller WebP ile %88 küçültüldü, Service Worker hafifletildi, kullanılmayan dosyalar temizlendi, 4 haneli Ebeveyn PIN kilidi eklendi, AI galeri IndexedDB'ye taşındı ve telefon Geri tuşu desteği eklendi."
+  "notes": "Çoklu Öğrenci Kişiselleştirme & Arama Motoru Gizliliği (v4.21.0): Tüm hikaye, kahraman kartları, ses testleri ve başlıklar aktif öğrenci adına göre Türkçe ek uyumuyla otomatik kişiselleştirildi; robots.txt ve noindex eklendi."
 }
