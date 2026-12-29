@@ -6,6 +6,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow, noarchive">
   <title>Lingo Ders Arkadaşım</title>
   <meta name="apple-mobile-web-app-title" content="Ders Arkadaşım">
   <meta name="application-name" content="Lingo Ders Arkadaşım">
@@ -1200,8 +1201,11 @@
         📲 Ana Ekrana Ekle
       </button>
       <button id="footerRefreshVersionBtn" onclick="manualCheckForUpdates(true)" class="action-btn" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;font-size:11px;padding:7px 12px;font-weight:800;" title="Güncellemeleri kontrol et">
-        🔄 Sürümü Yenile (v4.20.0)
+        🔄 Sürümü Yenile (v4.21.0)
       </button>
+    </div>
+    <div style="font-size:10px;color:#64748b;margin-top:8px;">
+      Ücretsiz eğitim ve okul dersi pekiştirme amaçlıdır • Ticari kullanım dışıdır.
     </div>
   </footer>
 
@@ -1544,7 +1548,7 @@
 
       // İNGİLİZCE KONU VE ÜNİTELER (EN SON EKLENENLER EN ÜSTTE)
       { id: 'eng_numbers_100', subject: 'english', icon: '💯🇬🇧', title: '1\'den 100\'e İngilizce Sayma (Sesli & Okuma)', subtitle: '1-100 Dinle • İpuçlu Say • Kopyasız Mikrofon • 100 Puan Sınav', color: '#06b6d4', openAction: "openEngNumbers100Workshop('learn')" },
-      { id: 'eng_numbers_20', subject: 'english', icon: '🔢🇬🇧', title: '1\'den 20\'ye İngilizce Sayma (Sesli & Okuma)', subtitle: 'Sistem Saysın • Bartu Sesli Saysın • Kopyasız Dinle • Okuma Sınavı', color: '#10b981', openAction: "openEngNumbers20Workshop('learn')" },
+      { id: 'eng_numbers_20', subject: 'english', icon: '🔢🇬🇧', title: '1\'den 20\'ye İngilizce Sayma (Sesli & Okuma)', subtitle: 'Sistem Saysın • Sen Sesli Say • Kopyasız Dinle • Okuma Sınavı', color: '#10b981', openAction: "openEngNumbers20Workshop('learn')" },
       { id: 'eng_classroom_exam', subject: 'english', icon: '🇬🇧📝', title: 'İngilizce 100 Puanlı Dinamik Sınav', subtitle: 'Sınıf Eşyaları, 1-20 Sayılar, This/These & Diyaloglar', color: '#0ea5e9', openAction: "startEngClassroomExam();switchMainTab('eng_classroom_exam')" },
       { id: 'eng_maarif_dialogues', subject: 'english', icon: '🗣️🔤', title: '13. Ünite: Maarif Konuşma & Alfabe', subtitle: 'Diyaloglar, 1-20 & A-Z Testi', color: '#8b5cf6', openAction: "openEngExtraTopic('eng_maarif_dialogues','lesson')" },
       { id: 'eng_actions_weather', subject: 'english', icon: '🚴☀️', title: '12. Ünite: Actions & Weather', subtitle: 'Can/Can\'t & Hava Durumu', color: '#06b6d4', openAction: "openEngExtraTopic('eng_actions_weather','lesson')" },
@@ -2110,7 +2114,7 @@
         } catch (e) { return fb; }
       };
       return {
-        studentName: localStorage.getItem('lingo_student_name') || 'Bartu',
+        studentName: localStorage.getItem('lingo_student_name') || 'Öğrenci',
         parentLogs: safeJson(PARENT_LOGS_STORAGE_KEY, {}),
         lessonRecords: safeJson(LESSON_PROGRESS_STORAGE_KEY, {}),
         turkishReadingRecords: safeJson(TURKISH_READING_STORAGE_KEY, {}),
@@ -2158,7 +2162,7 @@
           }
         }
       } catch (e) {}
-      const initialName = localStorage.getItem('lingo_student_name') || 'Bartu';
+      const initialName = localStorage.getItem('lingo_student_name') || 'Öğrenci';
       const initReg = {
         activeId: 'profile_1',
         profiles: [{
@@ -2215,6 +2219,7 @@
       if (typeof invalidateLessonRecordsCache === 'function') invalidateLessonRecordsCache();
       if (typeof invalidateParentLogsCache === 'function') invalidateParentLogsCache();
       if (typeof invalidateTurkishReadingCache === 'function') invalidateTurkishReadingCache();
+      if (typeof applyStudentNamePersonalization === 'function') applyStudentNamePersonalization();
       if (typeof time60State !== 'undefined') {
         time60State.bestScore = parseInt(localStorage.getItem('lingo_best_60s') || '0', 10) || 0;
       }
@@ -3089,7 +3094,7 @@
       return {
         id: 'full_snapshot',
         backupSchema: 'LINGO_BACKUP_V2',
-        appVersion: typeof CURRENT_APP_VERSION !== 'undefined' ? CURRENT_APP_VERSION : '4.20.0',
+        appVersion: typeof CURRENT_APP_VERSION !== 'undefined' ? CURRENT_APP_VERSION : '4.21.0',
         savedAt: nowIso,
         studentName: ws.studentName || 'Öğrenci',
         studentGrade: typeof getStudentGrade === 'function' ? getStudentGrade() : 2,
@@ -4782,7 +4787,7 @@
 
     function shareParentDiagnosticRadarWhatsApp(activeDateKey) {
       const rep = buildParentMisconceptionReport(activeDateKey);
-      const stName = typeof getStudentName === 'function' ? getStudentName() : 'Bartu';
+      const stName = typeof getStudentName === 'function' ? getStudentName() : 'Öğrenci';
       if (!rep.findings.length) {
         openWhatsAppShare(`🧠 *${stName} - Kavram Yanılgısı Teşhis Radarı*\nSon ${rep.daysAnalyzed} günde öne çıkan bir hata kalıbı tespit edilmedi! Harika gidiyor. 🌟`);
         return;
@@ -6114,7 +6119,7 @@
           document.getElementById('aiVoiceSettingsModal').remove();
           openAiVoiceSettingsModal();
         }
-        speakTurkish('Merhaba Bartu! Açık kaynak yapay zeka ses motoru artık hazır.', 0.94);
+        speakTurkish('Merhaba ' + getStudentName() + '! Açık kaynak yapay zeka ses motoru artık hazır.', 0.94);
       } catch (err) {
         if (statusEl) {
           statusEl.innerHTML = `<div style="color:#fca5a5;font-weight:800;">⚠️ Bu tarayıcı/ağda model indirilemedi (${err && err.message ? err.message : 'bağlantı hatası'}). Akıllı Doğal Cihaz Sesi kesintisiz çalışmaya devam ediyor!</div>`;
@@ -6656,10 +6661,10 @@
                     ${aiVoiceRuntime.autoHydrateActive ? `⏳ Otomatik İndiriliyor (%${aiVoiceRuntime.autoHydratePct || 1})` : '📥 Hemen İndirmeyi Başlat / Yenile'}
                   </button>
                 `}
-                <button class="action-btn" style="background:#0284c7;color:#fff;font-weight:900;padding:10px 14px;" onclick="speakTurkish('Merhaba Bartu! Bugün maceraya ve yeni şeyler öğrenmeye hazır mısın?', 0.94)">
+                <button class="action-btn" style="background:#0284c7;color:#fff;font-weight:900;padding:10px 14px;" onclick="speakTurkish('Merhaba ' + getStudentName() + '! Bugün maceraya ve yeni şeyler öğrenmeye hazır mısın?', 0.94)">
                   🔊 Türkçe Dene
                 </button>
-                <button class="action-btn" style="background:#7c3aed;color:#fff;font-weight:900;padding:10px 14px;" onclick="speakText('Hello Bartu! Let us count from eleven to twenty together.', 0.88)">
+                <button class="action-btn" style="background:#7c3aed;color:#fff;font-weight:900;padding:10px 14px;" onclick="speakText('Hello ' + getStudentName() + '! Let us count from eleven to twenty together.', 0.88)">
                   🔊 İngilizce Dene
                 </button>
               </div>
@@ -6690,10 +6695,10 @@
                 </div>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="action-btn" style="background:#0284c7;color:#fff;font-weight:900;padding:10px 14px;" onclick="aiVoiceSettings.geminiApiKey=(document.getElementById('geminiTtsKeyInput')?.value||'').trim();saveAiVoiceSettings();speakTurkish('Harika iş çıkardın Bartu! Gemini stüdyo sesiyle okumaya başlıyoruz.', 0.94)">
+                <button class="action-btn" style="background:#0284c7;color:#fff;font-weight:900;padding:10px 14px;" onclick="aiVoiceSettings.geminiApiKey=(document.getElementById('geminiTtsKeyInput')?.value||'').trim();saveAiVoiceSettings();speakTurkish('Harika iş çıkardın ' + getStudentName() + '! Gemini stüdyo sesiyle okumaya başlıyoruz.', 0.94)">
                   🔊 Gemini Türkçe Test Et
                 </button>
-                <button class="action-btn" style="background:#7c3aed;color:#fff;font-weight:900;padding:10px 14px;" onclick="aiVoiceSettings.geminiApiKey=(document.getElementById('geminiTtsKeyInput')?.value||'').trim();saveAiVoiceSettings();speakText('Great job Bartu! Fifteen, sixteen, seventeen!', 0.9)">
+                <button class="action-btn" style="background:#7c3aed;color:#fff;font-weight:900;padding:10px 14px;" onclick="aiVoiceSettings.geminiApiKey=(document.getElementById('geminiTtsKeyInput')?.value||'').trim();saveAiVoiceSettings();speakText('Great job ' + getStudentName() + '! Fifteen, sixteen, seventeen!', 0.9)">
                   🔊 Gemini İngilizce Test Et
                 </button>
                 ${aiVoiceSettings.geminiApiKey ? `
@@ -6726,7 +6731,7 @@
             </div>
             ${activeEng === 'smart_native' ? `
               <div style="display:flex;gap:8px;margin-top:10px;">
-                <button class="action-btn" style="background:#0284c7;color:#fff;font-size:12px;font-weight:800;padding:8px 12px;" onclick="speakTurkish('Merhaba Bartu! Doğal cihaz sesiyle cümle cümle okuyorum.', 0.94)">🔊 Türkçe Dene</button>
+                <button class="action-btn" style="background:#0284c7;color:#fff;font-size:12px;font-weight:800;padding:8px 12px;" onclick="speakTurkish('Merhaba ' + getStudentName() + '! Doğal cihaz sesiyle cümle cümle okuyorum.', 0.94)">🔊 Türkçe Dene</button>
                 <button class="action-btn" style="background:#7c3aed;color:#fff;font-size:12px;font-weight:800;padding:8px 12px;" onclick="speakText('Eleven, twelve, thirteen, fourteen, fifteen!', 0.88)">🔊 İngilizce Dene</button>
               </div>
             ` : ''}
@@ -20699,7 +20704,7 @@
 
     // 17. Sıralama & Podyum Mantığı (6 Kişilik, 6 Şıklı)
     function genBilsemPodiumOrder() {
-      const names = bilsemSample(['Bartu', 'Yamaç', 'Asya', 'Kuzey', 'Ece', 'Can', 'Selin', 'Mert'], 6);
+      const names = bilsemSample(['Deniz', 'Yamaç', 'Asya', 'Kuzey', 'Ece', 'Can', 'Selin', 'Mert'], 6);
       const missingStep = bilsemPick([1, 2, 3, 4, 5]);
       const colors = ['#f59e0b', '#38bdf8', '#4ade80', '#c084fc', '#f472b6', '#2dd4bf'];
 
@@ -22476,7 +22481,7 @@
       const total = (tema2ExamState.answers && tema2ExamState.answers.length) || 1;
       const correctCount = (tema2ExamState.answers || []).filter(a => a.isCorrect).length;
       const score100 = Math.round((correctCount / total) * 100);
-      const stName = typeof getStudentName === 'function' ? getStudentName() : 'Bartu';
+      const stName = typeof getStudentName === 'function' ? getStudentName() : 'Öğrenci';
       const gradeNum = typeof getStudentGrade === 'function' ? getStudentGrade() : 2;
       const waMsg = `🌟 *Lingo Ders Arkadaşım - ${gradeNum}. Sınıf 2. Tema Matematik Sınav Karnesi* 🌟\n👤 Öğrenci: *${stName}*\n🏆 Sınav Puanı: *${score100} / 100 Puan*\n✅ Doğru: ${correctCount}/${total} • ⭐ Kazanılan Yıldız: +${tema2ExamState.earnedStars}\nKonular: Okunuş, Basamak Değeri, Onluk-Birlik, Yuvarlama, Ritmik Sayma, Örüntü, Sıralama ve Sayı Doğrusu!`;
       if (typeof openWhatsAppShare === 'function') openWhatsAppShare(waMsg);
@@ -22517,7 +22522,7 @@
         const score100 = Math.round((correctCount / total) * 100);
         const wrongAnswers = tema2ExamState.answers.map((a, idx) => ({ ...a, num: idx + 1 })).filter(a => !a.isCorrect);
         const badgeColor = score100 >= 85 ? '#10b981' : (score100 >= 60 ? '#f59e0b' : '#f43f5e');
-        const stName = typeof getStudentName === 'function' ? getStudentName() : 'Bartu';
+        const stName = typeof getStudentName === 'function' ? getStudentName() : 'Öğrenci';
         const gradeNum = typeof getStudentGrade === 'function' ? getStudentGrade() : 2;
         const verdict = score100 === 100
           ? `Muhteşem ${stName}! Yarınki sınava %100 hazırsın! Tüm konuları kusursuz çözdün!`
@@ -23105,7 +23110,7 @@
       const perfectCnt = (carryAddState.answers || []).filter(a => a.status === 'perfect').length;
       const missingCnt = (carryAddState.answers || []).filter(a => a.status === 'missing_carry').length;
       const score100 = Math.max(0, Math.min(100, carryAddState.scorePoints));
-      const stName = typeof getStudentName === 'function' ? getStudentName() : 'Bartu';
+      const stName = typeof getStudentName === 'function' ? getStudentName() : 'Öğrenci';
       const gradeNum = typeof getStudentGrade === 'function' ? getStudentGrade() : 2;
       const waMsg = `🌟 *Lingo Ders Arkadaşım - ${gradeNum}. Sınıf 2 Haneli Eldeli Toplama Karnesi* 🌟\n👤 Öğrenci: *${stName}*\n🏆 Sınav Puanı: *${score100} / 100 Puan*\n✅ Tam Doğru (Elde Dahil): ${perfectCnt}/${total}${missingCnt > 0 ? ` • ⚠️ Elde Kutusu Eksik: ${missingCnt}` : ''}\n⭐ Kazanılan Yıldız: +${carryAddState.earnedStars}`;
       if (typeof openWhatsAppShare === 'function') openWhatsAppShare(waMsg);
@@ -23115,7 +23120,7 @@
       const container = document.getElementById('appContent');
       if (!container) return;
       ensureCarryGuideSample(false);
-      const stName = typeof getStudentName === 'function' ? getStudentName() : 'Bartu';
+      const stName = typeof getStudentName === 'function' ? getStudentName() : 'Öğrenci';
 
       const topHeaderHtml = `
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
@@ -28792,7 +28797,75 @@
     ======================================================== */
     function getStudentName() {
       const p = typeof getActiveProfile === 'function' ? getActiveProfile() : null;
-      return (p && p.name) || localStorage.getItem('lingo_student_name') || 'Bartu';
+      return (p && p.name) || localStorage.getItem('lingo_student_name') || 'Öğrenci';
+    }
+
+    function trStudentSuffix(kind) {
+      const rawName = (typeof getStudentName === 'function' ? getStudentName() : 'Öğrenci').trim() || 'Öğrenci';
+      const lower = rawName.toLocaleLowerCase('tr-TR');
+      let lastVowel = 'e';
+      for (let i = lower.length - 1; i >= 0; i--) {
+        if ('aıoueiöü'.includes(lower[i])) {
+          lastVowel = lower[i];
+          break;
+        }
+      }
+      const lastChar = lower[lower.length - 1] || '';
+      const endsWithVowel = 'aıoueiöü'.includes(lastChar);
+      const map4 = { a: 'ı', ı: 'ı', e: 'i', i: 'i', o: 'u', u: 'u', ö: 'ü', ü: 'ü' };
+      const map2 = { a: 'a', ı: 'a', o: 'a', u: 'a', e: 'e', i: 'e', ö: 'e', ü: 'e' };
+      const v4 = map4[lastVowel] || 'i';
+      const v2 = map2[lastVowel] || 'e';
+      if (kind === 'nin') return `${rawName}'${endsWithVowel ? 'n' : ''}${v4}n`;
+      if (kind === 'NIN') return `${rawName.toLocaleUpperCase('tr-TR')}'${(endsWithVowel ? 'N' : '') + v4.toLocaleUpperCase('tr-TR') + 'N'}`;
+      if (kind === 'ya')  return `${rawName}'${endsWithVowel ? 'y' : ''}${v2}`;
+      if (kind === 'yu')  return `${rawName}'${endsWithVowel ? 'y' : ''}${v4}`;
+      if (kind === 'dur') {
+        const hard = 'fstkçşhp'.includes(lastChar);
+        return `${rawName}'${hard ? 't' : 'd'}${v4}r`;
+      }
+      if (kind === 'upper') return rawName.toLocaleUpperCase('tr-TR');
+      return rawName;
+    }
+
+    let __rawHeroCardsTemplateJson = null;
+    let __rawTurkishBooksTemplateJson = null;
+    let __rawAiPromptTemplatesJson = null;
+
+    function fillStudentTokens(str) {
+      if (typeof str !== 'string') return str;
+      return str
+        .replace(/\{ST_NIN\}/g, () => trStudentSuffix('nin'))
+        .replace(/\{ST_YA\}/g, () => trStudentSuffix('ya'))
+        .replace(/\{ST_YU\}/g, () => trStudentSuffix('yu'))
+        .replace(/\{ST_DUR\}/g, () => trStudentSuffix('dur'))
+        .replace(/\{ST_UPPER\}/g, () => trStudentSuffix('upper'))
+        .replace(/\{ST_NAME\}/g, () => getStudentName());
+    }
+
+    function applyStudentNamePersonalization() {
+      try {
+        if (typeof bartuHeroCardsData !== 'undefined' && Array.isArray(bartuHeroCardsData)) {
+          if (!__rawHeroCardsTemplateJson) __rawHeroCardsTemplateJson = JSON.stringify(bartuHeroCardsData);
+          const parsed = JSON.parse(fillStudentTokens(__rawHeroCardsTemplateJson));
+          bartuHeroCardsData.length = 0;
+          parsed.forEach(item => bartuHeroCardsData.push(item));
+        }
+        if (typeof turkishBooksBank !== 'undefined' && Array.isArray(turkishBooksBank)) {
+          if (!__rawTurkishBooksTemplateJson) __rawTurkishBooksTemplateJson = JSON.stringify(turkishBooksBank);
+          const parsed = JSON.parse(fillStudentTokens(__rawTurkishBooksTemplateJson));
+          turkishBooksBank.length = 0;
+          parsed.forEach(item => turkishBooksBank.push(item));
+        }
+        if (typeof AI_PROMPT_TEMPLATES !== 'undefined' && Array.isArray(AI_PROMPT_TEMPLATES)) {
+          if (!__rawAiPromptTemplatesJson) __rawAiPromptTemplatesJson = JSON.stringify(AI_PROMPT_TEMPLATES);
+          const parsed = JSON.parse(fillStudentTokens(__rawAiPromptTemplatesJson));
+          AI_PROMPT_TEMPLATES.length = 0;
+          parsed.forEach(item => AI_PROMPT_TEMPLATES.push(item));
+        }
+      } catch (e) {
+        console.warn('[Personalization] Güncelleme uyarısı:', e);
+      }
     }
 
     // 1. DAHİLİ OYUN SESLERİ (Paylaşımlı Web Audio Context - Sıfır Sızıntı & Sıfır Dış Bağımlılık)
@@ -28926,7 +28999,7 @@
       ];
       const regex = new RegExp('(\\b(?:' + keywords.join('|') + ')\\b)', 'gi');
       return text.replace(regex, (match) => {
-        return '<span class="golden-word-chip" onclick="collectBartuGoldenWord(this, \'' + match + '\')" title="Bartu dokun ve +10 Altın Puan kazan! ⭐">✨ ' + match + ' ✨</span>';
+        return '<span class="golden-word-chip" onclick="collectBartuGoldenWord(this, \'' + match + '\')" title="Dokun ve +10 Altın Puan kazan! ⭐">✨ ' + match + ' ✨</span>';
       });
     }
 
@@ -29124,40 +29197,40 @@
     const bartuHeroCardsData = [
       {
         id: 'book_fortnite_bartu',
-        title: 'Bartu • Fortnite Adası Şampiyonu',
-        hero: 'Kahraman Bartu & Pofuduk Lama',
+        title: '{ST_NAME} • Fortnite Adası Şampiyonu',
+        hero: 'Kahraman {ST_NAME} & Pofuduk Lama',
         icon: '🪂',
         tier: 'ALTIN ZAFER TACI KARTI',
         cardColor: '#0284c7',
         image: 'book_fortnite_bartu.webp',
         stats: { 'Strateji': 100, 'İnşaat Hızı': 99, 'Takım Ruhu': 100 },
-        desc: 'Savaş Otobüsü\'nden gökkuşağı planörüyle atlayıp fırtınaya karşı dev kuleler kuran ve Altın Zafer Tacı\'nı kazanan Bartu!'
+        desc: 'Savaş Otobüsü\'nden gökkuşağı planörüyle atlayıp fırtınaya karşı dev kuleler kuran ve Altın Zafer Tacı\'nı kazanan {ST_NAME}!'
       },
       {
         id: 'book_onepiece_bartu',
-        title: 'Kaptan Bartu: One Piece Tayfası',
-        hero: 'Kaptan Bartu, Yamaç, Asya & Kuzey',
+        title: 'Kaptan {ST_NAME}: One Piece Tayfası',
+        hero: 'Kaptan {ST_NAME}, Yamaç, Asya & Kuzey',
         icon: '🏴‍☠️',
         tier: 'BÜYÜK DENİZ EFSANESİ KARTI',
         cardColor: '#e11d48',
         image: 'book_onepiece_bartu.webp',
         stats: { 'Kaptanlık': 100, 'Takım Gücü': 100, 'Cesaret': 100 },
-        desc: 'Hasır şapkalı Kaptan Bartu ve tayfası Yamaç, Asya, Kuzey ile fırtınalı denizlerde Demir Kanca Krag\'ı yenen büyük macera!'
+        desc: 'Hasır şapkalı Kaptan {ST_NAME} ve tayfası Yamaç, Asya, Kuzey ile fırtınalı denizlerde Demir Kanca Krag\'ı yenen büyük macera!'
       },
       {
         id: 'book_sackboy_vex_astrobot',
-        title: 'Bartu • Sackboy, Astrobot & Vex',
+        title: '{ST_NAME} • Sackboy, Astrobot & Vex',
         hero: 'Örgü Şövalye Sackboy & Astrobot',
         icon: '🛡️',
-        tier: 'YAZAR: BARTU • YENİ MACERA KARTI',
+        tier: 'YAZAR: {ST_UPPER} • YENİ MACERA KARTI',
         cardColor: '#7c3aed',
         image: 'book_sackboy_vex_astrobot.webp',
-        stats: { 'Cesaret': 100, 'Takım Gücü': 100, 'Yazar': 'Bartu' },
+        stats: { 'Cesaret': 100, 'Takım Gücü': 100, 'Yazar': '{ST_NAME}' },
         desc: 'Beş Gezegen\'den gelen Astrobot ve Örgü Şövalye Sackboy ile güçlerini birleştirip Vex\'i yenen efsane!'
       },
       {
         id: 'book_kungfupanda',
-        title: 'Bartu & Kung Fu Panda',
+        title: '{ST_NAME} & Kung Fu Panda',
         hero: 'Ejderha Savaşçısı Po & Korkusuz Beşli',
         icon: '🐼',
         tier: 'BİLGELİK VE CESARET KARTI',
@@ -29168,7 +29241,7 @@
       },
       {
         id: 'book_sonic',
-        title: 'Bartu & Kirpi Sonic',
+        title: '{ST_NAME} & Kirpi Sonic',
         hero: 'Sonic, Tails & Knuckles',
         icon: '⚡',
         tier: 'SÜPER HIZ ŞAMPİYONU KARTI',
@@ -29179,7 +29252,7 @@
       },
       {
         id: 'book_epic_hero_alliance',
-        title: 'Bartu & Süper İttifak',
+        title: '{ST_NAME} & Süper İttifak',
         hero: 'Mario, Örümcek Adam & Batman',
         icon: '⭐',
         tier: 'EFSANEVİ ROMAN KARTI',
@@ -29190,7 +29263,7 @@
       },
       {
         id: 'book_epic_galactic_creativity',
-        title: 'Bartu & Galaktik Birlik',
+        title: '{ST_NAME} & Galaktik Birlik',
         hero: 'Astrobot, Sackboy & Bip-Bip',
         icon: '🌌',
         tier: 'EFSANEVİ ROMAN KARTI',
@@ -29201,7 +29274,7 @@
       },
       {
         id: 'book_batman',
-        title: 'Bartu & Batman',
+        title: '{ST_NAME} & Batman',
         hero: 'Bruce Wayne & Alfred',
         icon: '🦇',
         tier: 'BİLGE DEDEKTİF KARTI',
@@ -29212,7 +29285,7 @@
       },
       {
         id: 'book_spiderman',
-        title: 'Bartu & Örümcek Adam',
+        title: '{ST_NAME} & Örümcek Adam',
         hero: 'Peter Parker',
         icon: '🕷️',
         tier: 'CESUR MUHAFIZ KARTI',
@@ -29223,7 +29296,7 @@
       },
       {
         id: 'book_mario',
-        title: 'Bartu & Süper Mario',
+        title: '{ST_NAME} & Süper Mario',
         hero: 'Mario & Luigi',
         icon: '🍄',
         tier: 'ALTIN YILDIZ KARTI',
@@ -29234,7 +29307,7 @@
       },
       {
         id: 'book_ittakestwo',
-        title: 'Bartu & Cody-May',
+        title: '{ST_NAME} & Cody-May',
         hero: 'Cody & May',
         icon: '🤝',
         tier: 'BİRLİK ŞAMPİYONU KARTI',
@@ -29245,7 +29318,7 @@
       },
       {
         id: 'book_sackboy',
-        title: 'Bartu & Sackboy',
+        title: '{ST_NAME} & Sackboy',
         hero: 'Sackboy & Örgü Köyü',
         icon: '🧶',
         tier: 'EL EMEĞİ USTASI KARTI',
@@ -29256,7 +29329,7 @@
       },
       {
         id: 'book_lingo_math',
-        title: 'Bartu & Robot Lingo',
+        title: '{ST_NAME} & Robot Lingo',
         hero: 'Ali & Lingo',
         icon: '🍎',
         tier: 'MATEMATİK DEDEKTİFİ KARTI',
@@ -29267,7 +29340,7 @@
       },
       {
         id: 'book_starwars',
-        title: 'Bartu & Yıldız Muhafızı',
+        title: '{ST_NAME} & Yıldız Muhafızı',
         hero: 'Kaan & Bip-Bip',
         icon: '⚔️',
         tier: 'IŞIK GÜCÜ KARTI',
@@ -29278,7 +29351,7 @@
       },
       {
         id: 'book_dinosaurs',
-        title: 'Bartu & Dinozorlar',
+        title: '{ST_NAME} & Dinozorlar',
         hero: 'Boni & Tobi',
         icon: '🦖',
         tier: 'DOĞA KAŞİFİ KARTI',
@@ -29289,7 +29362,7 @@
       },
       {
         id: 'book_astrobot',
-        title: 'Bartu & Astrobot',
+        title: '{ST_NAME} & Astrobot',
         hero: 'Astro & Piko',
         icon: '🤖',
         tier: 'GALAKSİ KAŞİFİ KARTI',
@@ -29372,7 +29445,7 @@
             <!-- BAŞLIK -->
             <div style="text-align:center;margin-bottom:20px;">
               <span style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#0f172a;font-size:11px;font-weight:900;padding:4px 14px;border-radius:999px;">
-                👑 ${getStudentName().toUpperCase()}'NUN ÖZEL SÜPER KAHRAMAN ALBÜMÜ
+                👑 ${trStudentSuffix('NIN')} ÖZEL SÜPER KAHRAMAN ALBÜMÜ
               </span>
               <h2 style="font-size:24px;color:#fff;font-weight:900;margin:8px 0 4px;">🃏 Efsanevi Koleksiyon Kartları</h2>
               <p style="font-size:13px;color:#fde047;font-weight:800;margin:0;">
@@ -29413,36 +29486,36 @@
             "icon": "🪂",
             "wordsCount": 245,
             "targetDurationSec": 240,
-            "desc": "Bartu Savaş Otobüsü'nden gökkuşağı planörüyle atlayıp Pofuduk Lama ile hazine sandıklarını buluyor ve fırtınaya karşı dev bir kale kurarak Altın Zafer Tacı'nı kazanıyor!",
+            "desc": "{ST_NAME} Savaş Otobüsü'nden gökkuşağı planörüyle atlayıp Pofuduk Lama ile hazine sandıklarını buluyor ve fırtınaya karşı dev bir kale kurarak Altın Zafer Tacı'nı kazanıyor!",
             "pages": [
                   {
                         "pageNum": 1,
                         "title": "1. Bölüm: Savaş Otobüsü ve Gökkuşağı Atlayışı",
                         "image": "book_fortnite_bartu.webp",
-                        "text": "Masmavi gökyüzünde dev bir sıcak hava balonunun taşıdığı Savaş Otobüsü motorlarını gürletti! Otobüsün içinde heyecanla bekleyen Bartu, ışıklı sırt çantasını kontrol etti ve yanındaki mor-mavi tüylü Pofuduk Lama’ya gülümsedi.\n\nAşağıda rengarenk Fortnite Adası uzanıyordu: yemyeşil vadiler, ahşap ağaç evler ve kristal göller güneş altında parlıyordu. Otobüsün kapısı açılıp zil çaldı: 'Diiit! Atlayış zamanı!' Bartu derin bir nefes alıp gökyüzüne atladı."
+                        "text": "Masmavi gökyüzünde dev bir sıcak hava balonunun taşıdığı Savaş Otobüsü motorlarını gürletti! Otobüsün içinde heyecanla bekleyen {ST_NAME}, ışıklı sırt çantasını kontrol etti ve yanındaki mor-mavi tüylü Pofuduk Lama’ya gülümsedi.\n\nAşağıda rengarenk Fortnite Adası uzanıyordu: yemyeşil vadiler, ahşap ağaç evler ve kristal göller güneş altında parlıyordu. Otobüsün kapısı açılıp zil çaldı: 'Diiit! Atlayış zamanı!' {ST_NAME} derin bir nefes alıp gökyüzüne atladı."
                   },
                   {
                         "pageNum": 2,
                         "title": "2. Bölüm: Güneşli Vadi ve Parlayan Sandıklar",
                         "image": "scene_fortnite_island.webp",
-                        "text": "Rüzgar kulaklarında uğuldarken Bartu gökkuşağı planörünü açtı ve süzülerek Güneşli Vadi'ye doğru indi. Tepenin arkasında altın ışıklarıyla parlayan üç hazine sandığı görünce kalbi hızla çarptı.\n\nYere iner inmez çalıların arasından sevimli bir pinyata lama el salladı! Bartu ilk sandığı açtı; içinden mavi kalkan iksiri, inşaat ahşabı ve parlayan plan tableti çıktı. İksiri içince mavi kalkanı tam 100’e ulaştı! Tam o anda ufukta mor Fırtına Bulutu dönmeye başladı."
+                        "text": "Rüzgar kulaklarında uğuldarken {ST_NAME} gökkuşağı planörünü açtı ve süzülerek Güneşli Vadi'ye doğru indi. Tepenin arkasında altın ışıklarıyla parlayan üç hazine sandığı görünce kalbi hızla çarptı.\n\nYere iner inmez çalıların arasından sevimli bir pinyata lama el salladı! {ST_NAME} ilk sandığı açtı; içinden mavi kalkan iksiri, inşaat ahşabı ve parlayan plan tableti çıktı. İksiri içince mavi kalkanı tam 100’e ulaştı! Tam o anda ufukta mor Fırtına Bulutu dönmeye başladı."
                   },
                   {
                         "pageNum": 3,
                         "title": "3. Bölüm: Mavi Plan Tableti ve Kale Savunması",
                         "image": "scene_fortnite_build.webp",
-                        "text": "Fırtına çemberi hızla daralıyordu! Bartu ve takım arkadaşları hemen mavi plan tabletlerini açıp tepeye tırmanmaya koyuldu. Tık, tık, tık! Gökyüzüne doğru parlayan mavi ahşap rampalar ve yüksek bir gözetleme kulesi ördüler.\n\nMor Fırtına'dan fırlayan enerji küreleri kaleye yaklaştıkça Bartu hızlıca yeni duvarlar kurup takımını korudu. Rakipler yüksek kuleye tırmanamayıp şaşkınlıkla fırtınanın dışına savruldu. Bartu ve arkadaşları harika bir takım oyunuyla güvenli çemberin tam ortasında kaldılar!"
+                        "text": "Fırtına çemberi hızla daralıyordu! {ST_NAME} ve takım arkadaşları hemen mavi plan tabletlerini açıp tepeye tırmanmaya koyuldu. Tık, tık, tık! Gökyüzüne doğru parlayan mavi ahşap rampalar ve yüksek bir gözetleme kulesi ördüler.\n\nMor Fırtına'dan fırlayan enerji küreleri kaleye yaklaştıkça {ST_NAME} hızlıca yeni duvarlar kurup takımını korudu. Rakipler yüksek kuleye tırmanamayıp şaşkınlıkla fırtınanın dışına savruldu. {ST_NAME} ve arkadaşları harika bir takım oyunuyla güvenli çemberin tam ortasında kaldılar!"
                   },
                   {
                         "pageNum": 4,
                         "title": "4. Bölüm: Altın Zafer Tacı ve Büyük Kutlama",
                         "image": "scene_fortnite_victory.webp",
-                        "text": "Fırtına dağılıp güneş yeniden açtığında tepedeki kalenin üstünde sadece Bartu ve neşeli takımı kalmıştı! Gökyüzünden süzülen parlak Altın Zafer Tacı Bartu'nun başına kondu.\n\nPofuduk Lama ve arkadaşları konfetiler ve havai fişekler altında neşeyle zafer dansı yaptılar! Bartu bu macerada hızlı düşünmenin, strateji kurmanın ve takım olmanın her oyunu kazandırdığını bir kez daha gördü."
+                        "text": "Fırtına dağılıp güneş yeniden açtığında tepedeki kalenin üstünde sadece {ST_NAME} ve neşeli takımı kalmıştı! Gökyüzünden süzülen parlak Altın Zafer Tacı {ST_NIN} başına kondu.\n\nPofuduk Lama ve arkadaşları konfetiler ve havai fişekler altında neşeyle zafer dansı yaptılar! {ST_NAME} bu macerada hızlı düşünmenin, strateji kurmanın ve takım olmanın her oyunu kazandırdığını bir kez daha gördü."
                   }
             ],
             "questions": [
                   {
-                        "q": "Bartu Fortnite Adası'nın üzerine hangi araçla uçarak geldi?",
+                        "q": "{ST_NAME} Fortnite Adası'nın üzerine hangi araçla uçarak geldi?",
                         "options": [
                               "Kırmızı Denizaltı ile",
                               "Hızlı Yarış Treniyle",
@@ -29452,17 +29525,17 @@
                         "explanation": "Masmavi gökyüzünde dev bir sıcak hava balonunun taşıdığı Savaş Otobüsü ile adanın üzerine geldi."
                   },
                   {
-                        "q": "Bartu gökyüzünden Güneşli Vadi'ye süzülmek için ne açtı?",
+                        "q": "{ST_NAME} gökyüzünden Güneşli Vadi'ye süzülmek için ne açtı?",
                         "options": [
                               "Gökkuşağı planörünü",
                               "Büyük bir şemsiye yaprağı",
                               "Kağıttan roketi"
                         ],
                         "correct": 0,
-                        "explanation": "Rüzgar uğuldarken Bartu gökkuşağı planörünü açıp Güneşli Vadi'ye süzüldü."
+                        "explanation": "Rüzgar uğuldarken {ST_NAME} gökkuşağı planörünü açıp Güneşli Vadi'ye süzüldü."
                   },
                   {
-                        "q": "Bartu Güneşli Vadi'de açtığı ilk hazine sandığından çıkan hangi eşyayla kalkanını 100'e ulaştırdı?",
+                        "q": "{ST_NAME} Güneşli Vadi'de açtığı ilk hazine sandığından çıkan hangi eşyayla kalkanını 100'e ulaştırdı?",
                         "options": [
                               "Sıcak süt şişesiyle",
                               "Mavi kalkan iksiriyle",
@@ -29472,7 +29545,7 @@
                         "explanation": "İlk sandıktan çıkan mavi kalkan iksirini içince kalkanı tam 100'e ulaştı."
                   },
                   {
-                        "q": "Fırtına çemberi daralırken Bartu ve arkadaşları tepeye tırmanmak için ne kullandılar?",
+                        "q": "Fırtına çemberi daralırken {ST_NAME} ve arkadaşları tepeye tırmanmak için ne kullandılar?",
                         "options": [
                               "Taştan bir kaydırak",
                               "Dev bir trambolin",
@@ -29482,7 +29555,7 @@
                         "explanation": "Mavi plan tabletlerini açıp parlayan mavi ahşap rampalar ve yüksek bir gözetleme kulesi ördüler."
                   },
                   {
-                        "q": "Güneşli Vadi'de çalıların arasından Bartu'ya el sallayan sevimli oyun karakteri kimdi?",
+                        "q": "Güneşli Vadi'de çalıların arasından {ST_YA} el sallayan sevimli oyun karakteri kimdi?",
                         "options": [
                               "Yeşil Ejderha",
                               "Sevimli bir pinyata lama",
@@ -29492,31 +29565,31 @@
                         "explanation": "Çalıların arasından el sallayan sevimli karakter bir pinyata lamaydı."
                   },
                   {
-                        "q": "Fırtına dağılıp oyun bittiğinde gökyüzünden süzülerek Bartu'nun başına ne kondu?",
+                        "q": "Fırtına dağılıp oyun bittiğinde gökyüzünden süzülerek {ST_NIN} başına ne kondu?",
                         "options": [
                               "Parlak Altın Zafer Tacı",
                               "Hasır Kaptan Şapkası",
                               "Gümüş Futbol Kupası"
                         ],
                         "correct": 0,
-                        "explanation": "Zafer kazanan Bartu'nun başına gökyüzünden süzülen parlak Altın Zafer Tacı kondu."
+                        "explanation": "Zafer kazanan {ST_NIN} başına gökyüzünden süzülen parlak Altın Zafer Tacı kondu."
                   },
                   {
-                        "q": "Bartu bu heyecanlı Fortnite macerasından hangi önemli dersi çıkardı?",
+                        "q": "{ST_NAME} bu heyecanlı Fortnite macerasından hangi önemli dersi çıkardı?",
                         "options": [
                               "Her zaman saklanıp beklemeyi",
                               "Hızlı düşünmenin, strateji kurmanın ve takım olmanın kazandırdığını",
                               "Tek başına yürümenin daha kolay olduğunu"
                         ],
                         "correct": 1,
-                        "explanation": "Bartu hızlı düşünmenin, strateji kurmanın ve takım olmanın her oyunu kazandırdığını gördü."
+                        "explanation": "{ST_NAME} hızlı düşünmenin, strateji kurmanın ve takım olmanın her oyunu kazandırdığını gördü."
                   }
             ]
       },
       {
             "id": "book_onepiece_bartu",
-            "title": "One Piece Macerası: Kaptan Bartu ve Cesur Tayfası",
-            "subtitle": "Kaptan Bartu, Yamaç, Asya ve Kuzey'in Büyük Deniz Savaşı",
+            "title": "One Piece Macerası: Kaptan {ST_NAME} ve Cesur Tayfası",
+            "subtitle": "Kaptan {ST_NAME}, Yamaç, Asya ve Kuzey'in Büyük Deniz Savaşı",
             "badge": "🏴‍☠️ ONE PIECE • MAX 5 DK",
             "badgeColor": "#e11d48",
             "themeColor": "#f43f5e",
@@ -29524,31 +29597,31 @@
             "icon": "🏴‍☠️",
             "wordsCount": 271,
             "targetDurationSec": 270,
-            "desc": "Hasır şapkalı Kaptan Bartu; gözcü Yamaç, rotacı Asya ve dümenci Kuzey ile Altın Dalga gemisinde fırtınaları aşıp Demir Kanca Krag ile savaşıyor!",
+            "desc": "Hasır şapkalı Kaptan {ST_NAME}; gözcü Yamaç, rotacı Asya ve dümenci Kuzey ile Altın Dalga gemisinde fırtınaları aşıp Demir Kanca Krag ile savaşıyor!",
             "pages": [
                   {
                         "pageNum": 1,
-                        "title": "1. Bölüm: Hasır Şapkalı Kaptan Bartu ve Tayfası",
+                        "title": "1. Bölüm: Hasır Şapkalı Kaptan {ST_NAME} ve Tayfası",
                         "image": "book_onepiece_bartu.webp",
-                        "text": "Güneş masmavi Büyük Deniz'in üzerinden yükselirken Altın Dalga gemisi dalgaları yararak ilerliyordu. Güvertenin en önünde hasır şapkasını sıkıca tutan Kaptan Bartu duruyordu. Tuzlu deniz rüzgarı saçlarını savururken gözleri heyecanla parlıyordu.\n\nYanında en güvendiği tayfası vardı: Zeki rotacı Asya elindeki parlayan deniz haritasını inceliyor, cesur dümenci Kuzey dev ahşap dümeni sımsıkı tutuyordu. Tam o sırada direğin tepesindeki gözcü ve kılıç ustası Yamaç dürbünüyle bağırdı: 'Kaptan Bartu! Demir Kanca Krag adanın Güneş Sandığı’nı çalıp kaçıyor!'"
+                        "text": "Güneş masmavi Büyük Deniz'in üzerinden yükselirken Altın Dalga gemisi dalgaları yararak ilerliyordu. Güvertenin en önünde hasır şapkasını sıkıca tutan Kaptan {ST_NAME} duruyordu. Tuzlu deniz rüzgarı saçlarını savururken gözleri heyecanla parlıyordu.\n\nYanında en güvendiği tayfası vardı: Zeki rotacı Asya elindeki parlayan deniz haritasını inceliyor, cesur dümenci Kuzey dev ahşap dümeni sımsıkı tutuyordu. Tam o sırada direğin tepesindeki gözcü ve kılıç ustası Yamaç dürbünüyle bağırdı: 'Kaptan {ST_NAME}! Demir Kanca Krag adanın Güneş Sandığı’nı çalıp kaçıyor!'"
                   },
                   {
                         "pageNum": 2,
                         "title": "2. Bölüm: Fırtına Boğazı ve Büyük Takip",
                         "image": "scene_onepiece_crew.webp",
-                        "text": "Kaptan Bartu hemen emrini verdi: 'Yelkenler fora tayfam! Krag'ı yakalıyoruz!' Gemimiz Dev Kayalıklar Boğazı'na girdiğinde gökyüzü karardı, dev dalgalar güverteye çarptı.\n\nAsya haritasına ve altın pusulasına bakarak bağırdı: 'Kuzey, sağdaki büyük kayanın yanından dön!' Kuzey tüm gücüyle dümeni çevirdi. Yamaç hızla halatları bağlayıp yelkenleri rüzgara göre ayarladı. Fırtına uğulduyordu ama Bartu ve tayfası tek bir takım gibi hareket ederek dev fırtınayı geçip Krag’ın kara gemisine yetişti!"
+                        "text": "Kaptan {ST_NAME} hemen emrini verdi: 'Yelkenler fora tayfam! Krag'ı yakalıyoruz!' Gemimiz Dev Kayalıklar Boğazı'na girdiğinde gökyüzü karardı, dev dalgalar güverteye çarptı.\n\nAsya haritasına ve altın pusulasına bakarak bağırdı: 'Kuzey, sağdaki büyük kayanın yanından dön!' Kuzey tüm gücüyle dümeni çevirdi. Yamaç hızla halatları bağlayıp yelkenleri rüzgara göre ayarladı. Fırtına uğulduyordu ama {ST_NAME} ve tayfası tek bir takım gibi hareket ederek dev fırtınayı geçip Krag’ın kara gemisine yetişti!"
                   },
                   {
                         "pageNum": 3,
                         "title": "3. Bölüm: Açık Denizde Destansı Savaş",
                         "image": "scene_onepiece_battle.webp",
-                        "text": "Güüüm! Denizde büyük bir savaş başladı! Kötü korsan Krag, devasa demir kancasını savurarak kahkaha attı: 'Bu hazine artık benim!'\n\nTayfa hemen savunmaya geçti! Asya parlayan ışık kalkanıyla gelen su toplarını karşıladı. Yamaç rüzgar gibi atılıp Krag’ın ahşap tuzaklarını tek vuruşta dağıttı. Kuzey ise gemiyi dalgalara karşı dimdik tuttu. Tam Krag kancasını uzatırken Kaptan Bartu gökyüzüne sıçrayıp haykırdı: 'Süper Rüzgar Yumruğu!' Altın renkli hortum Krag’ı savurup denize düşürdü!"
+                        "text": "Güüüm! Denizde büyük bir savaş başladı! Kötü korsan Krag, devasa demir kancasını savurarak kahkaha attı: 'Bu hazine artık benim!'\n\nTayfa hemen savunmaya geçti! Asya parlayan ışık kalkanıyla gelen su toplarını karşıladı. Yamaç rüzgar gibi atılıp Krag’ın ahşap tuzaklarını tek vuruşta dağıttı. Kuzey ise gemiyi dalgalara karşı dimdik tuttu. Tam Krag kancasını uzatırken Kaptan {ST_NAME} gökyüzüne sıçrayıp haykırdı: 'Süper Rüzgar Yumruğu!' Altın renkli hortum Krag’ı savurup denize düşürdü!"
                   },
                   {
                         "pageNum": 4,
                         "title": "4. Bölüm: One Piece Hazinesi ve Zafer Şöleni",
                         "image": "scene_onepiece_victory.webp",
-                        "text": "Demir Kanca Krag yenilip sislerin içinde kayboldu! Zafer kazanan Altın Dalga gemisi güneşli Turkuaz Adası’na demir attı. Sahildeki gizli hazine sandığını Bartu, Yamaç, Asya ve Kuzey hep birlikte açtılar.\n\nSandığın içinden parlayan altın yıldızlar ve şu not çıktı: 'En büyük One Piece hazinesi, zor günlerde birbirini hiç bırakmayan gerçek dostluktur!' Dört cesur arkadaş gökyüzündeki havai fişekler altında çak yapıp Büyük Deniz'de yeni maceralara yelken açtılar!"
+                        "text": "Demir Kanca Krag yenilip sislerin içinde kayboldu! Zafer kazanan Altın Dalga gemisi güneşli Turkuaz Adası’na demir attı. Sahildeki gizli hazine sandığını {ST_NAME}, Yamaç, Asya ve Kuzey hep birlikte açtılar.\n\nSandığın içinden parlayan altın yıldızlar ve şu not çıktı: 'En büyük One Piece hazinesi, zor günlerde birbirini hiç bırakmayan gerçek dostluktur!' Dört cesur arkadaş gökyüzündeki havai fişekler altında çak yapıp Büyük Deniz'de yeni maceralara yelken açtılar!"
                   }
             ],
             "questions": [
@@ -29556,11 +29629,11 @@
                         "q": "Altın Dalga gemisinin başında hasır şapkasıyla duran cesur kaptan kimdir?",
                         "options": [
                               "Demir Kanca Krag",
-                              "Kaptan Bartu",
+                              "Kaptan {ST_NAME}",
                               "Usta Shifu"
                         ],
                         "correct": 1,
-                        "explanation": "Altın Dalga gemisinin hasır şapkalı cesur kaptanı Bartu'dur."
+                        "explanation": "Altın Dalga gemisinin hasır şapkalı cesur kaptanı {ST_DUR}."
                   },
                   {
                         "q": "Direğin tepesinden dürbünüyle Demir Kanca Krag'ın kaçtığını görüp haber veren gözcü ve kılıç ustası kimdir?",
@@ -29570,7 +29643,7 @@
                               "Yamaç"
                         ],
                         "correct": 2,
-                        "explanation": "Gözcü ve kılıç ustası Yamaç dürbünüyle tehlikeyi görüp Kaptan Bartu'ya haber verdi."
+                        "explanation": "Gözcü ve kılıç ustası Yamaç dürbünüyle tehlikeyi görüp Kaptan {ST_YA} haber verdi."
                   },
                   {
                         "q": "Haritasına ve altın pusulasına bakarak güvenli rotayı bulan zeki rotacı kimdir?",
@@ -29586,21 +29659,21 @@
                         "q": "Dev dalgalar arasında ahşap dümeni sımsıkı tutup gemiyi ustalıkla çeviren tayfa üyesi kimdir?",
                         "options": [
                               "Krag",
-                              "Bartu",
+                              "{ST_NAME}",
                               "Kuzey"
                         ],
                         "correct": 2,
                         "explanation": "Cesur dümenci Kuzey tüm gücüyle dümeni çevirerek gemiyi fırtınadan çıkardı."
                   },
                   {
-                        "q": "Savaş sırasında Kaptan Bartu, Demir Kanca Krag'ı hangi özel hamlesiyle yenilgiye uğrattı?",
+                        "q": "Savaş sırasında Kaptan {ST_NAME}, Demir Kanca Krag'ı hangi özel hamlesiyle yenilgiye uğrattı?",
                         "options": [
                               "Kartopu Fırlatışı",
                               "Süper Rüzgar Yumruğu",
                               "Saklambaç Oyunu"
                         ],
                         "correct": 1,
-                        "explanation": "Kaptan Bartu gökyüzüne sıçrayıp 'Süper Rüzgar Yumruğu!' ile altın bir hortum oluşturarak Krag'ı yendi."
+                        "explanation": "Kaptan {ST_NAME} gökyüzüne sıçrayıp 'Süper Rüzgar Yumruğu!' ile altın bir hortum oluşturarak Krag'ı yendi."
                   },
                   {
                         "q": "Savaşta gelen su toplarını parlayan ışık kalkanıyla kim durdurdu?",
@@ -29627,9 +29700,9 @@
       {
             "id": "book_sackboy_vex_astrobot",
             "title": "Örgü Şövalye Sackboy ve Astrobot: Vex'e Karşı Zafer",
-            "subtitle": "Yazar: Bartu • 4 Dakikalık Beş Gezegen Macerası",
-            "author": "Bartu",
-            "badge": "✍️ YAZAR: BARTU • MAX 4 DK",
+            "subtitle": "Yazar: {ST_NAME} • 4 Dakikalık Beş Gezegen Macerası",
+            "author": "{ST_NAME}",
+            "badge": "✍️ YAZAR: {ST_UPPER} • MAX 4 DK",
             "badgeColor": "#7c3aed",
             "themeColor": "#8b5cf6",
             "coverImg": "book_sackboy_vex_astrobot.webp",
@@ -29660,7 +29733,7 @@
                         "pageNum": 4,
                         "title": "4. Bölüm: Vex'in Yenilgisi ve Büyük Zafer",
                         "image": "scene_sackboy_astrobot_victory.webp",
-                        "text": "Örgü Şövalye Sackboy ve Astrobot sırt sırta verip kıvılcımları birleştirdiler. Ardından Beş Gezegen’in kutsal şifresini beşer beşer saydılar: '5... 10... 15... 20... 25!'\n\nGökkuşağı Kalkanı gökyüzüne dev bir ışık yaydı! Vex’in tüm mor küpleri renkli konfetilere dönüştü. Vex şaşkınlıkla dev bir altın baloncuğun içine hapsolup gökyüzüne doğru uçarak yenildi! Bartu’nun kahramanları Sackboy ve Astrobot el ele verip dünyayı kurtarmanın sevincini kutladılar."
+                        "text": "Örgü Şövalye Sackboy ve Astrobot sırt sırta verip kıvılcımları birleştirdiler. Ardından Beş Gezegen’in kutsal şifresini beşer beşer saydılar: '5... 10... 15... 20... 25!'\n\nGökkuşağı Kalkanı gökyüzüne dev bir ışık yaydı! Vex’in tüm mor küpleri renkli konfetilere dönüştü. Vex şaşkınlıkla dev bir altın baloncuğun içine hapsolup gökyüzüne doğru uçarak yenildi! {ST_NAME}’nun kahramanları Sackboy ve Astrobot el ele verip dünyayı kurtarmanın sevincini kutladılar."
                   }
             ],
             "questions": [
@@ -29668,11 +29741,11 @@
                         "q": "Bu heyecanlı maceranın küçük kahraman yazarı kimdir?",
                         "options": [
                               "Usta Shifu",
-                              "Bartu",
+                              "{ST_NAME}",
                               "Soytarı Vex"
                         ],
                         "correct": 1,
-                        "explanation": "Bu özgün hikayenin yazarı Bartu'dur."
+                        "explanation": "Bu özgün hikayenin yazarı {ST_DUR}."
                   },
                   {
                         "q": "Köyün cesur koruyucusu Örgü Şövalye Sackboy'un karşısına çıkıp dünyayı yok etmekle tehdit eden kimdi?",
@@ -31469,7 +31542,7 @@
           <div id="bartuScratchpadArea" style="display:none;background:#0f172a;border:2px dashed #f59e0b;border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:inset 0 2px 8px rgba(0,0,0,0.6);">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
               <div style="font-size:12px;font-weight:900;color:#fde047;display:flex;align-items:center;gap:6px;">
-                <span>✏️ ${getStudentName()}'nun Problem Çözme &amp; Karalama Tahtası</span>
+                <span>✏️ ${trStudentSuffix('nin')} Problem Çözme &amp; Karalama Tahtası</span>
               </div>
               <div style="display:flex;align-items:center;gap:4px;">
                 <button onclick="setCanvasDrawColor('#fde047')" style="background:#fde047;width:22px;height:22px;border-radius:50%;border:none;cursor:pointer;" title="Sarı"></button>
@@ -31566,7 +31639,7 @@
             ${!isLastPage ? `
               <div style="background:linear-gradient(135deg,rgba(2,132,199,0.15),rgba(15,23,42,0.95));border:2px solid #0284c7;border-radius:16px;padding:16px;margin-bottom:20px;">
                 <div style="font-size:13px;font-weight:900;color:#38bdf8;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
-                  <span>🎮</span> <span>BARTU ŞİMDİ NE YAPSIN? (Seçimini Yap ➔)</span>
+                  <span>🎮</span> <span>${trStudentSuffix('upper')} ŞİMDİ NE YAPSIN? (Seçimini Yap ➔)</span>
                 </div>
                 <div style="display:grid;grid-template-columns:1fr;gap:8px;">
                   <button class="bartu-choice-btn" onclick="chooseBartuPath(1, 'Cesurca öne atıl ve ipuçlarını takip et!')">
@@ -32048,7 +32121,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
     ];
 
     const AI_PROMPT_TEMPLATES = [
-      { label: '🏝️ Fortnite Adası', text: 'Bartu ve cesur kahramanlar renkli Fortnite adasında gökkuşağı köprüsü inşa ediyor' },
+      { label: '🏝️ Fortnite Adası', text: '{ST_NAME} ve cesur kahramanlar renkli Fortnite adasında gökkuşağı köprüsü inşa ediyor' },
       { label: '🏴‍☠️ One Piece Gemisi', text: 'Hasır şapkalı korsan gemisi mavi okyanusta güneşli hazine adasına yelken açıyor' },
       { label: '🤖 Astrobot Uzay', text: 'Mavi sevimli robot Astrobot ve sarı yıldızlar parlayan renkli uzay istasyonunda uçuyor' },
       { label: '🦖 Dinozor Vadisi', text: 'Neşeli yavru dinozorlar yemyeşil şelale vadisinde parlayan kristallerle oynuyor' },
@@ -32058,7 +32131,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
 
     const aiStudioState = {
       mode: 'video', // 'image' | 'video'
-      prompt: 'Bartu ve cesur kahramanlar renkli oyun adasında gökkuşağı köprüsü kuruyor',
+      prompt: 'Cesur kahramanlar renkli oyun adasında gökkuşağı köprüsü kuruyor',
       styleId: 'pixar3d',
       targetBookId: 'book_fortnite_bartu',
       targetPageNum: 1,
@@ -32386,7 +32459,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
       const promptInput = document.getElementById('aiStudioPromptInput');
       if (promptInput) aiStudioState.prompt = promptInput.value.trim() || aiStudioState.prompt;
       if (!aiStudioState.prompt.trim()) {
-        aiStudioState.prompt = 'Bartu renkli macera dünyasında kahramanlarla birlikte';
+        aiStudioState.prompt = getStudentName() + ' renkli macera dünyasında kahramanlarla birlikte';
       }
 
       aiStudioState.generatingImage = true;
@@ -32477,7 +32550,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
       if (!aiStudioState.lastGeneratedUrl || typeof document === 'undefined') return;
       const a = document.createElement('a');
       a.href = aiStudioState.lastGeneratedUrl;
-      a.download = `bartu-ai-sahne-${Date.now()}.png`;
+      a.download = `lingo-ai-sahne-${Date.now()}.png`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -32874,7 +32947,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
                 <div style="margin-top:14px;background:rgba(16,185,129,0.12);border:1.5px solid #10b981;border-radius:14px;padding:12px;">
                   <div style="font-size:13px;font-weight:900;color:#6ee7b7;margin-bottom:8px;">🎉 Hikaye Animasyon Videon Hazır!</div>
                   <video src="${aiStudioState.videoRecordedUrl}" controls style="width:100%;border-radius:10px;margin-bottom:8px;max-height:260px;"></video>
-                  <a href="${aiStudioState.videoRecordedUrl}" download="bartu-hikaye-${aiStudioState.videoBookId}.webm" class="action-btn" style="display:inline-flex;align-items:center;gap:6px;background:#10b981;color:#052e16;font-weight:900;padding:9px 16px;text-decoration:none;border-radius:10px;">
+                  <a href="${aiStudioState.videoRecordedUrl}" download="lingo-hikaye-${aiStudioState.videoBookId}.webm" class="action-btn" style="display:inline-flex;align-items:center;gap:6px;background:#10b981;color:#052e16;font-weight:900;padding:9px 16px;text-decoration:none;border-radius:10px;">
                     ⬇️ Videoyu Cihaza İndir (.webm)
                   </a>
                 </div>
@@ -32893,7 +32966,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
                 `).join('')}
               </div>
 
-              <textarea id="aiStudioPromptInput" rows="2" onchange="aiStudioState.prompt=this.value" style="width:100%;box-sizing:border-box;background:#0f172a;color:#fff;border:1.5px solid #475569;border-radius:12px;padding:10px;font-size:13px;font-weight:700;margin-bottom:10px;" placeholder="Örn: Bartu renkli Fortnite adasında arkadaşlarıyla kutlama yapıyor...">${aiStudioState.prompt}</textarea>
+              <textarea id="aiStudioPromptInput" rows="2" onchange="aiStudioState.prompt=this.value" style="width:100%;box-sizing:border-box;background:#0f172a;color:#fff;border:1.5px solid #475569;border-radius:12px;padding:10px;font-size:13px;font-weight:700;margin-bottom:10px;" placeholder="Örn: Çocuk kahraman renkli Fortnite adasında arkadaşlarıyla kutlama yapıyor...">${aiStudioState.prompt}</textarea>
 
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px;">
                 ${AI_IMAGE_STYLES.map(st => `
@@ -32975,7 +33048,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
        PWA, SAFARI & CHROME OTOMATİK GÜNCELLEME SİSTEMİ
        (Ana ekrana eklenen ikonların güncel sürümü otomatik alması için)
     ======================================================== */
-    const CURRENT_APP_VERSION = '4.20.0';
+    const CURRENT_APP_VERSION = '4.21.0';
     (function syncFooterVersionLabel() {
       const btn = document.getElementById('footerRefreshVersionBtn');
       if (btn) btn.textContent = `🔄 Sürümü Yenile (v${CURRENT_APP_VERSION})`;
@@ -33358,6 +33431,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
 
     // Başlangıçta Çoklu Profil, Çift Katmanlı Kalıcı Hafıza, Eşitleme Linki, Service Worker ve Ana Ekrana Ekle kontrolü
     if (typeof ensureProfilesRegistry === 'function') ensureProfilesRegistry();
+    if (typeof applyStudentNamePersonalization === 'function') applyStudentNamePersonalization();
     initPersistentMemorySystem();
     if (typeof initAiMediaIndexedDB === 'function') initAiMediaIndexedDB();
     if (typeof checkIncomingSyncUrlHash === 'function') checkIncomingSyncUrlHash();
