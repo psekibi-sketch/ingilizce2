@@ -1200,7 +1200,7 @@
         📲 Ana Ekrana Ekle
       </button>
       <button id="footerRefreshVersionBtn" onclick="manualCheckForUpdates(true)" class="action-btn" style="background:#1e293b;color:#94a3b8;border:1px solid #334155;font-size:11px;padding:7px 12px;font-weight:800;" title="Güncellemeleri kontrol et">
-        🔄 Sürümü Yenile (v4.19.0)
+        🔄 Sürümü Yenile (v4.20.0)
       </button>
     </div>
   </footer>
@@ -3089,7 +3089,7 @@
       return {
         id: 'full_snapshot',
         backupSchema: 'LINGO_BACKUP_V2',
-        appVersion: typeof CURRENT_APP_VERSION !== 'undefined' ? CURRENT_APP_VERSION : '4.19.0',
+        appVersion: typeof CURRENT_APP_VERSION !== 'undefined' ? CURRENT_APP_VERSION : '4.20.0',
         savedAt: nowIso,
         studentName: ws.studentName || 'Öğrenci',
         studentGrade: typeof getStudentGrade === 'function' ? getStudentGrade() : 2,
@@ -4127,52 +4127,119 @@
        EBEVEYN GÜVENLİK KİLİDİ (HER SEFERİNDE FARKLI SORU)
        VE DETAYLI GÜNLÜK EBEVEYN RAPOR EKRANI
     ======================================================== */
+    const PARENT_PIN_STORAGE_KEY = 'lingo_parent_pin_hash_v1';
+
+    function hashParentPin(pin) {
+      const input = `lingo-parent-salt-v1:${String(pin || '').trim()}`;
+      let h1 = 0xdeadbeef ^ input.length;
+      let h2 = 0x41c6ce57 ^ input.length;
+      for (let i = 0; i < input.length; i++) {
+        const ch = input.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+    }
+
+    function hasParentPin() {
+      try {
+        return Boolean(localStorage.getItem(PARENT_PIN_STORAGE_KEY));
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function saveParentPinFromDashboard() {
+      recordActivity();
+      const input = document.getElementById('parentNewPinInput');
+      const statusEl = document.getElementById('parentPinStatusMsg');
+      if (!input || !statusEl) return;
+      const pin = String(input.value || '').replace(/\D/g, '').trim();
+      if (!/^\d{4}$/.test(pin)) {
+        statusEl.style.color = '#fca5a5';
+        statusEl.textContent = '⚠️ Lütfen tam 4 rakamlı bir PIN kodu girin (ör. 1984).';
+        return;
+      }
+      try {
+        localStorage.setItem(PARENT_PIN_STORAGE_KEY, hashParentPin(pin));
+        input.value = '';
+        playChimeSound('correct');
+        statusEl.style.color = '#6ee7b7';
+        statusEl.textContent = '✅ 4 haneli Ebeveyn PIN kilidi kaydedildi ve etkinleştirildi.';
+        const badge = document.getElementById('parentPinActiveBadge');
+        if (badge) {
+          badge.textContent = 'PIN AKTİF';
+          badge.style.background = '#10b981';
+          badge.style.color = '#0f172a';
+        }
+        const remBtn = document.getElementById('parentRemovePinBtn');
+        if (remBtn) remBtn.style.display = 'inline-flex';
+      } catch (e) {
+        statusEl.style.color = '#fca5a5';
+        statusEl.textContent = '⚠️ PIN kaydedilemedi. Tarayıcı depolama iznini kontrol edin.';
+      }
+    }
+
+    function removeParentPinFromDashboard() {
+      recordActivity();
+      const statusEl = document.getElementById('parentPinStatusMsg');
+      try {
+        localStorage.removeItem(PARENT_PIN_STORAGE_KEY);
+      } catch (e) {}
+      if (statusEl) {
+        statusEl.style.color = '#fde047';
+        statusEl.textContent = 'ℹ️ PIN kilidi kaldırıldı. Girişler yetişkin doğrulama sorusuyla korunacak.';
+      }
+      const badge = document.getElementById('parentPinActiveBadge');
+      if (badge) {
+        badge.textContent = 'PIN YOK (SORU AKTİF)';
+        badge.style.background = '#334155';
+        badge.style.color = '#cbd5e1';
+      }
+      const remBtn = document.getElementById('parentRemovePinBtn');
+      if (remBtn) remBtn.style.display = 'none';
+    }
+
     function generateUniqueParentGateQuestion() {
       const questionGenerators = [
         () => {
           const pairs = [
-            [10, 5], [10, 8], [12, 8], [15, 5], [10, 15],
-            [20, 10], [14, 6], [20, 5], [15, 10], [25, 5]
-          ];
-          const [a, b] = pairs[Math.floor(Math.random() * pairs.length)];
-          return {
-            prompt: `${a} + ${b} işleminin sonucu kaçtır?`,
-            hint: 'Hızlı ebeveyn doğrulaması için basit toplama işlemi.',
-            correct: a + b
-          };
-        },
-        () => {
-          const pairs = [
-            [20, 5], [15, 5], [30, 10], [25, 5], [18, 8],
-            [20, 10], [16, 6], [24, 4], [40, 10]
-          ];
-          const [a, b] = pairs[Math.floor(Math.random() * pairs.length)];
-          return {
-            prompt: `${a} - ${b} işleminin sonucu kaçtır?`,
-            hint: 'Hızlı ebeveyn doğrulaması için basit çıkarma işlemi.',
-            correct: a - b
-          };
-        },
-        () => {
-          const pairs = [
-            [2, 6], [2, 8], [3, 4], [3, 5], [4, 4],
-            [5, 3], [5, 4], [2, 9], [3, 6], [4, 5]
+            [14, 7], [16, 8], [19, 6], [13, 9], [17, 7],
+            [12, 13], [15, 11], [18, 8], [23, 6], [14, 9],
+            [27, 4], [16, 9], [18, 7], [19, 8]
           ];
           const [a, b] = pairs[Math.floor(Math.random() * pairs.length)];
           return {
             prompt: `${a} × ${b} işleminin sonucu kaçtır?`,
-            hint: 'Hızlı ebeveyn doğrulaması için basit çarpma işlemi.',
+            hint: 'Yetişkin doğrulaması için zihinden çarpma işlemi.',
             correct: a * b
           };
         },
         () => {
-          const dailyQuestions = [
-            { prompt: '1 haftada toplam kaç gün vardır?', hint: 'Pazartesi\'den Pazar\'a kadar gün sayısı.', correct: 7 },
-            { prompt: '1 yılda toplam kaç ay vardır?', hint: 'Ocak\'tan Aralık\'a kadar ay sayısı.', correct: 12 },
-            { prompt: '1 günde toplam kaç saat vardır?', hint: 'Bir tam gündeki saat sayısı.', correct: 24 },
-            { prompt: 'İki elimizde toplam kaç parmak vardır?', hint: '5 + 5 işleminin sonucu.', correct: 10 }
+          const pairs = [
+            [245, 87], [312, 146], [420, 168], [503, 179], [384, 129],
+            [276, 98], [415, 167], [600, 243], [351, 178]
           ];
-          return dailyQuestions[Math.floor(Math.random() * dailyQuestions.length)];
+          const [a, b] = pairs[Math.floor(Math.random() * pairs.length)];
+          return {
+            prompt: `${a} - ${b} işleminin sonucu kaçtır?`,
+            hint: 'Yetişkin doğrulaması için çıkarma işlemi.',
+            correct: a - b
+          };
+        },
+        () => {
+          const triples = [
+            [18, 3, 27], [24, 4, 19], [15, 6, 38], [27, 3, 44],
+            [16, 5, 29], [14, 6, 17], [19, 4, 33]
+          ];
+          const [a, b, c] = triples[Math.floor(Math.random() * triples.length)];
+          return {
+            prompt: `(${a} × ${b}) + ${c} = ?`,
+            hint: 'Önce parantez içindeki çarpmayı yapın, sonra ekleyin.',
+            correct: (a * b) + c
+          };
         }
       ];
 
@@ -4187,26 +4254,80 @@
       lastParentQuestionSignature = candidate.prompt;
 
       const choicesSet = new Set([candidate.correct]);
-      const offsets = [-5, -4, -3, -2, 2, 3, 4, 5, 6];
+      const offsets = [-18, -12, -9, -6, 6, 8, 11, 14, 19];
       while (choicesSet.size < 4) {
         const off = offsets[Math.floor(Math.random() * offsets.length)];
         const val = candidate.correct + off;
-        if (val > 1) choicesSet.add(val);
+        if (val > 10) choicesSet.add(val);
       }
       candidate.options = Array.from(choicesSet).sort((a, b) => a - b);
       return candidate;
     }
 
-    function openParentGateModal(wrongAttemptMsg = '') {
+    function openParentGateModal(wrongAttemptMsg = '', forceMathMode = false) {
       recordActivity();
       const existing = document.getElementById('parentGateModal');
       if (existing) existing.remove();
 
-      currentParentGateQuestion = generateUniqueParentGateQuestion();
+      const usePinMode = hasParentPin() && !forceMathMode;
+      if (!usePinMode) {
+        currentParentGateQuestion = generateUniqueParentGateQuestion();
+      }
 
       const modal = document.createElement('div');
       modal.id = 'parentGateModal';
       modal.className = 'rhythm-choice-modal-overlay';
+
+      if (usePinMode) {
+        modal.innerHTML = `
+          <div class="card" style="max-width:440px;width:94%;border:2px solid #10b981;background:#0f172a;box-shadow:0 16px 40px rgba(0,0,0,0.85);text-align:center;padding:24px 20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <span style="background:rgba(16,185,129,0.2);color:#6ee7b7;font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px;">
+                🔐 EBEVEYN PIN KİLİDİ
+              </span>
+              <button onclick="document.getElementById('parentGateModal').remove()" style="background:#334155;color:#fff;border:none;border-radius:10px;width:32px;height:32px;font-weight:900;cursor:pointer;">✕</button>
+            </div>
+
+            <div style="font-size:44px;margin-bottom:6px;">🛡️</div>
+            <h3 style="font-size:19px;color:#fff;font-weight:900;margin-bottom:6px;">4 Haneli Ebeveyn PIN Kodu</h3>
+            <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin-bottom:14px;">
+              Ebeveyn Kontrol Merkezi'ni açmak için belirlediğiniz 4 haneli PIN kodunu girin:
+            </p>
+
+            ${wrongAttemptMsg ? `
+              <div style="background:rgba(239,68,68,0.2);border:1px solid #ef4444;color:#fca5a5;font-size:12px;font-weight:800;padding:8px 12px;border-radius:10px;margin-bottom:12px;">
+                ${wrongAttemptMsg}
+              </div>
+            ` : ''}
+
+            <input id="parentPinEntryInput" type="password" inputmode="numeric" maxlength="4" placeholder="• • • •" autocomplete="off"
+              onkeydown="if(event.key==='Enter') verifyParentGatePin();"
+              style="width:180px;text-align:center;font-size:28px;font-weight:900;letter-spacing:10px;padding:12px 14px;border-radius:14px;background:#1e293b;border:2px solid #10b981;color:#fff;margin-bottom:14px;">
+
+            <div style="margin-bottom:14px;">
+              <button class="action-btn" style="background:#10b981;color:#0f172a;font-size:15px;font-weight:900;padding:11px 26px;border-radius:12px;width:100%;" onclick="verifyParentGatePin()">
+                🔓 Giriş Yap
+              </button>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button onclick="openParentGateModal('', true)" style="background:transparent;border:1px solid #475569;color:#cbd5e1;font-size:11px;font-weight:700;padding:7px 10px;border-radius:10px;cursor:pointer;">
+                ❓ PIN'i Unuttum (Soru ile Gir)
+              </button>
+              <button onclick="document.getElementById('parentGateModal').remove()" style="background:transparent;border:none;color:#94a3b8;font-size:12px;font-weight:700;padding:7px 12px;cursor:pointer;">
+                Vazgeç
+              </button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+        setTimeout(() => {
+          const el = document.getElementById('parentPinEntryInput');
+          if (el) el.focus();
+        }, 60);
+        return;
+      }
+
       modal.innerHTML = `
         <div class="card" style="max-width:450px;width:94%;border:2px solid #38bdf8;background:#0f172a;box-shadow:0 16px 40px rgba(0,0,0,0.85);text-align:center;padding:24px 20px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
@@ -4219,7 +4340,7 @@
           <div style="font-size:44px;margin-bottom:6px;">👨‍👩‍👧</div>
           <h3 style="font-size:19px;color:#fff;font-weight:900;margin-bottom:6px;">Ebeveyn Kontrol Ekranı Girişi</h3>
           <p style="font-size:12px;color:#94a3b8;line-height:1.5;margin-bottom:14px;">
-            Bu bölüme yalnızca anne/babaların girebilmesi için aşağıdaki soruyu cevaplayın <span style="color:#38bdf8;">(Her girişte farklı soru sorulur)</span>:
+            Bu bölüme yalnızca anne/babaların girebilmesi için aşağıdaki soruyu cevaplayın <span style="color:#38bdf8;">(İçeriden 4 haneli PIN belirleyebilirsiniz)</span>:
           </p>
 
           ${wrongAttemptMsg ? `
@@ -4245,10 +4366,15 @@
             `).join('')}
           </div>
 
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <button onclick="openParentGateModal()" style="background:transparent;border:1px solid #475569;color:#cbd5e1;font-size:12px;font-weight:700;padding:7px 12px;border-radius:10px;cursor:pointer;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button onclick="openParentGateModal('', true)" style="background:transparent;border:1px solid #475569;color:#cbd5e1;font-size:12px;font-weight:700;padding:7px 12px;border-radius:10px;cursor:pointer;">
               🔄 Farklı Soru Getir
             </button>
+            ${hasParentPin() ? `
+              <button onclick="openParentGateModal('', false)" style="background:transparent;border:1px solid #10b981;color:#6ee7b7;font-size:11px;font-weight:800;padding:7px 10px;border-radius:10px;cursor:pointer;">
+                🔐 PIN ile Gir
+              </button>
+            ` : ''}
             <button onclick="document.getElementById('parentGateModal').remove()" style="background:transparent;border:none;color:#94a3b8;font-size:12px;font-weight:700;padding:7px 12px;cursor:pointer;">
               Vazgeç
             </button>
@@ -4256,6 +4382,22 @@
         </div>
       `;
       document.body.appendChild(modal);
+    }
+
+    function verifyParentGatePin() {
+      recordActivity();
+      const input = document.getElementById('parentPinEntryInput');
+      const pin = input ? String(input.value || '').replace(/\D/g, '').trim() : '';
+      const storedHash = localStorage.getItem(PARENT_PIN_STORAGE_KEY) || '';
+      if (pin.length === 4 && storedHash && hashParentPin(pin) === storedHash) {
+        playChimeSound('correct');
+        const gateModal = document.getElementById('parentGateModal');
+        if (gateModal) gateModal.remove();
+        openParentDashboardModal(getTodayDateKey());
+      } else {
+        playChimeSound('wrong');
+        openParentGateModal('❌ Hatalı PIN kodu! Lütfen tekrar deneyin.');
+      }
     }
 
     function verifyParentGateAnswer(selectedVal) {
@@ -4268,7 +4410,7 @@
         openParentDashboardModal(getTodayDateKey());
       } else {
         playChimeSound('wrong');
-        openParentGateModal('❌ Yanlış cevap! Güvenlik için yeni bir ebeveyn sorusu oluşturuldu.');
+        openParentGateModal('❌ Yanlış cevap! Güvenlik için yeni bir ebeveyn sorusu oluşturuldu.', true);
       }
     }
 
@@ -5154,6 +5296,30 @@
                 </div>
               `}
             </div>
+          </div>
+
+          <!-- EBEVEYN PIN KİLİDİ AYARLARI -->
+          <div style="margin-top:16px;background:rgba(16,185,129,0.08);border:1.5px solid rgba(16,185,129,0.45);border-radius:14px;padding:14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <div style="font-size:13px;font-weight:900;color:#6ee7b7;">🔐 Ebeveyn PIN Kilidi (4 Haneli)</div>
+              <span id="parentPinActiveBadge" style="font-size:10px;font-weight:900;padding:3px 9px;border-radius:999px;background:${hasParentPin() ? '#10b981' : '#334155'};color:${hasParentPin() ? '#0f172a' : '#cbd5e1'};">
+                ${hasParentPin() ? 'PIN AKTİF' : 'PIN YOK (SORU AKTİF)'}
+              </span>
+            </div>
+            <p style="font-size:11px;color:#cbd5e1;margin:0 0 10px;line-height:1.4;">
+              Bu ekrana çocuğunuzun girmesini önlemek için 4 haneli bir PIN kodu belirleyebilirsiniz. PIN unutulursa yetişkin matematik sorusuyla yine giriş yapılabilir.
+            </p>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <input id="parentNewPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4 haneli PIN" autocomplete="off"
+                style="width:140px;padding:8px 12px;border-radius:10px;background:#1e293b;border:1.5px solid #475569;color:#fff;font-size:14px;font-weight:800;letter-spacing:4px;text-align:center;">
+              <button onclick="saveParentPinFromDashboard()" style="background:#10b981;color:#0f172a;border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:900;cursor:pointer;">
+                💾 PIN Kaydet
+              </button>
+              <button id="parentRemovePinBtn" onclick="removeParentPinFromDashboard()" style="display:${hasParentPin() ? 'inline-flex' : 'none'};background:#334155;color:#fca5a5;border:1px solid #ef4444;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;cursor:pointer;">
+                🗑️ PIN Kaldır
+              </button>
+            </div>
+            <div id="parentPinStatusMsg" style="font-size:11px;font-weight:700;margin-top:8px;min-height:16px;"></div>
           </div>
         </div>
       `;
@@ -6818,9 +6984,91 @@
           });
         }
       }
+      if (tabId !== 'turkish_reader' && typeof turkishReaderTimerInterval !== 'undefined' && turkishReaderTimerInterval) {
+        clearInterval(turkishReaderTimerInterval);
+        turkishReaderTimerInterval = null;
+      }
+      if (!isHandlingPopState) {
+        syncRouteHistory(tabId, (tabId === 'turkish_reader' && typeof turkishReaderBookId !== 'undefined') ? turkishReaderBookId : '', 'push');
+      }
     }
 
     let currentHomeSubject = 'home';
+    let isHandlingPopState = false;
+
+    function buildRouteHash(tabId, subject, bookId = '') {
+      if (tabId === 'menu') {
+        if (!subject || subject === 'home') return '#home';
+        return `#subject=${encodeURIComponent(subject)}`;
+      }
+      if (tabId === 'turkish_reader' && bookId) {
+        return `#tab=turkish_reader&book=${encodeURIComponent(bookId)}`;
+      }
+      return `#tab=${encodeURIComponent(tabId)}`;
+    }
+
+    function parseRouteFromHash(rawHash) {
+      const hash = String(rawHash || '');
+      if (!hash || hash === '#' || hash === '#home') {
+        return { tabId: 'menu', subject: 'home', bookId: '' };
+      }
+      if (hash.includes('lingoSync=')) {
+        return null;
+      }
+      const clean = hash.replace(/^#/, '');
+      const params = new URLSearchParams(clean);
+      const subj = params.get('subject');
+      const tab = params.get('tab');
+      const book = params.get('book') || '';
+      if (subj && ['home', 'turkish', 'math', 'english'].includes(subj)) {
+        return { tabId: 'menu', subject: subj, bookId: '' };
+      }
+      if (tab) {
+        return { tabId: tab, subject: currentHomeSubject || 'home', bookId: book };
+      }
+      return { tabId: 'menu', subject: 'home', bookId: '' };
+    }
+
+    function syncRouteHistory(tabId, bookId = '', mode = 'push') {
+      try {
+        const curHash = window.location.hash || '';
+        if (curHash.includes('lingoSync=')) return;
+        const nextHash = buildRouteHash(tabId, currentHomeSubject, bookId);
+        const stateObj = { tabId, subject: currentHomeSubject, bookId: bookId || '' };
+        if (mode === 'replace') {
+          history.replaceState(stateObj, '', nextHash);
+        } else if (curHash !== nextHash) {
+          history.pushState(stateObj, '', nextHash);
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('popstate', (event) => {
+      const openModalIds = ['parentGateModal', 'parentDashboardModal', 'pwaInstallModal', 'badgesModal', 'profileManagerModal', 'mistakeReviewModal'];
+      const activeOverlay = openModalIds.map(id => document.getElementById(id)).find(el => el);
+      if (activeOverlay) {
+        activeOverlay.remove();
+      }
+
+      const route = (event.state && event.state.tabId)
+        ? { tabId: event.state.tabId, subject: event.state.subject || 'home', bookId: event.state.bookId || '' }
+        : parseRouteFromHash(window.location.hash);
+
+      if (!route) return;
+
+      isHandlingPopState = true;
+      try {
+        currentHomeSubject = route.subject || 'home';
+        if (route.tabId === 'turkish_reader' && route.bookId && typeof openTurkishBookReader === 'function') {
+          openTurkishBookReader(route.bookId);
+        } else {
+          switchMainTab(route.tabId || 'menu');
+        }
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      } finally {
+        isHandlingPopState = false;
+      }
+    });
 
     function selectHomeSubject(subj) {
       recordActivity();
@@ -6837,6 +7085,9 @@
           else if (subj === 'english') subHeaderEl.textContent = `🇬🇧 ${g}. Sınıf İngilizce • Üniteler & Sesli Çalışma`;
         }
         renderUnitsOverview();
+        if (!isHandlingPopState) {
+          syncRouteHistory('menu', '', 'push');
+        }
       }
       const headerHomeBtn = document.getElementById('headerHomeBtn');
       if (headerHomeBtn) {
@@ -28878,7 +29129,7 @@
         icon: '🪂',
         tier: 'ALTIN ZAFER TACI KARTI',
         cardColor: '#0284c7',
-        image: 'book_fortnite_bartu.jpg',
+        image: 'book_fortnite_bartu.webp',
         stats: { 'Strateji': 100, 'İnşaat Hızı': 99, 'Takım Ruhu': 100 },
         desc: 'Savaş Otobüsü\'nden gökkuşağı planörüyle atlayıp fırtınaya karşı dev kuleler kuran ve Altın Zafer Tacı\'nı kazanan Bartu!'
       },
@@ -28889,7 +29140,7 @@
         icon: '🏴‍☠️',
         tier: 'BÜYÜK DENİZ EFSANESİ KARTI',
         cardColor: '#e11d48',
-        image: 'book_onepiece_bartu.jpg',
+        image: 'book_onepiece_bartu.webp',
         stats: { 'Kaptanlık': 100, 'Takım Gücü': 100, 'Cesaret': 100 },
         desc: 'Hasır şapkalı Kaptan Bartu ve tayfası Yamaç, Asya, Kuzey ile fırtınalı denizlerde Demir Kanca Krag\'ı yenen büyük macera!'
       },
@@ -28900,7 +29151,7 @@
         icon: '🛡️',
         tier: 'YAZAR: BARTU • YENİ MACERA KARTI',
         cardColor: '#7c3aed',
-        image: 'book_sackboy_vex_astrobot.jpg',
+        image: 'book_sackboy_vex_astrobot.webp',
         stats: { 'Cesaret': 100, 'Takım Gücü': 100, 'Yazar': 'Bartu' },
         desc: 'Beş Gezegen\'den gelen Astrobot ve Örgü Şövalye Sackboy ile güçlerini birleştirip Vex\'i yenen efsane!'
       },
@@ -28911,7 +29162,7 @@
         icon: '🐼',
         tier: 'BİLGELİK VE CESARET KARTI',
         cardColor: '#f59e0b',
-        image: 'book_kungfupanda.jpg',
+        image: 'book_kungfupanda.webp',
         stats: { 'İç Huzur': 100, 'Bilgelik': 99, 'Birlik': 100 },
         desc: 'Yeşim Sarayı\'nda 6\'şar ritmik sayıp 100 fener problemini çözerek Altın Ejderha Çanı\'nı çalan efsane!'
       },
@@ -28922,7 +29173,7 @@
         icon: '⚡',
         tier: 'SÜPER HIZ ŞAMPİYONU KARTI',
         cardColor: '#2563eb',
-        image: 'book_sonic.jpg',
+        image: 'book_sonic.webp',
         stats: { 'Süper Hız': 100, 'Zeka': 98, 'Dostluk': 100 },
         desc: 'Yeşil Tepe Adası\'nda 4\'er ritmik sayarak altın halkaları toplayıp Kaos Zümrüdü\'nü kurtaran hız efsanesi!'
       },
@@ -28933,7 +29184,7 @@
         icon: '⭐',
         tier: 'EFSANEVİ ROMAN KARTI',
         cardColor: '#f59e0b',
-        image: 'scene_hero_crossover.jpg',
+        image: 'scene_hero_crossover.webp',
         stats: { 'Liderlik': 100, 'Zeka': 99, 'Birlik': 100 },
         desc: 'Tarihi saat kulesindeki 600 sayılık bilmeceyi çözen üç büyük kahramanın lideri!'
       },
@@ -28944,7 +29195,7 @@
         icon: '🌌',
         tier: 'EFSANEVİ ROMAN KARTI',
         cardColor: '#8b5cf6',
-        image: 'scene_space_alliance.jpg',
+        image: 'scene_space_alliance.webp',
         stats: { 'El Emeği': 98, 'Teknoloji': 99, 'Cesaret': 100 },
         desc: 'Uzay fırtınasında kopan iletişim köprüsünü ipek ipliklerle tamir eden galaksi kahramanı!'
       },
@@ -28955,7 +29206,7 @@
         icon: '🦇',
         tier: 'BİLGE DEDEKTİF KARTI',
         cardColor: '#475569',
-        image: 'book_batman.jpg',
+        image: 'book_batman.webp',
         stats: { 'Mantık': 100, 'Dedektiflik': 99, 'Sabır': 98 },
         desc: 'Kas gücü yerine 5\'er ritmik sayma akıl yürütmesiyle tarihi saat teleskobunu çalıştıran usta!'
       },
@@ -28966,7 +29217,7 @@
         icon: '🕷️',
         tier: 'CESUR MUHAFIZ KARTI',
         cardColor: '#e11d48',
-        image: 'book_spiderman.jpg',
+        image: 'book_spiderman.webp',
         stats: { 'Çeviklik': 100, 'Şefkat': 99, 'Cesaret': 98 },
         desc: 'Yüksek çınar ağacında mahsur kalan kedi Tarçın için ağ trambolini kuran merhametli kahraman!'
       },
@@ -28977,7 +29228,7 @@
         icon: '🍄',
         tier: 'ALTIN YILDIZ KARTI',
         cardColor: '#ef4444',
-        image: 'book_mario.jpg',
+        image: 'book_mario.webp',
         stats: { 'Zıplama': 98, 'Hız': 95, 'Refleks': 96 },
         desc: 'Mantar Krallığı\'nın 10\'ar ritmik sayma taş kapısını açıp sarı yıldızı göklere taşıdı!'
       },
@@ -28988,7 +29239,7 @@
         icon: '🤝',
         tier: 'BİRLİK ŞAMPİYONU KARTI',
         cardColor: '#0891b2',
-        image: 'book_ittakestwo.jpg',
+        image: 'book_ittakestwo.webp',
         stats: { 'Takım Ruhu': 100, 'Dayanışma': 100, 'Kuvvet': 96 },
         desc: 'Dev bahçe atölyesinde dişlileri el ele verip çalıştıran, karahindiba paraşütçüsü!'
       },
@@ -28999,7 +29250,7 @@
         icon: '🧶',
         tier: 'EL EMEĞİ USTASI KARTI',
         cardColor: '#d97706',
-        image: 'book_sackboy.jpg',
+        image: 'book_sackboy.webp',
         stats: { 'Yaratıcılık': 100, 'Sabır': 97, 'El Becerisi': 99 },
         desc: '12 makarayı ikişer ikişer sayıp gökyüzüne devasa gülen yüz uçurtması uçuran usta terzi!'
       },
@@ -29010,7 +29261,7 @@
         icon: '🍎',
         tier: 'MATEMATİK DEDEKTİFİ KARTI',
         cardColor: '#ec4899',
-        image: 'book_lingo_math.jpg',
+        image: 'book_lingo_math.webp',
         stats: { 'Problem Çözme': 100, 'Eldeli Toplama': 100, 'Adil Paylaşım': 99 },
         desc: 'Elma bahçesinde eldeli toplama ve eşit bölme problemlerini adım adım düşünerek çözen şampiyon!'
       },
@@ -29021,7 +29272,7 @@
         icon: '⚔️',
         tier: 'IŞIK GÜCÜ KARTI',
         cardColor: '#7c3aed',
-        image: 'book_starwars.jpg',
+        image: 'book_starwars.webp',
         stats: { 'Odaklanma': 100, 'Kalkan': 98, 'Sayı Gücü': 97 },
         desc: 'Geriye dörder ritmik sayarak 18 şifresiyle masmavi kalkanı açıp gemiyi fırtınadan kurtardı!'
       },
@@ -29032,7 +29283,7 @@
         icon: '🦖',
         tier: 'DOĞA KAŞİFİ KARTI',
         cardColor: '#10b981',
-        image: 'book_dinosaurs.jpg',
+        image: 'book_dinosaurs.webp',
         stats: { 'Doğa Sevgisi': 99, 'Ritim': 96, 'Dostluk': 98 },
         desc: 'Şelalenin arkasındaki mağarada taşlara su damlatarak müzik yapan kuşa alkış tutan kaşif!'
       },
@@ -29043,7 +29294,7 @@
         icon: '🤖',
         tier: 'GALAKSİ KAŞİFİ KARTI',
         cardColor: '#3b82f6',
-        image: 'book_astrobot.jpg',
+        image: 'book_astrobot.webp',
         stats: { 'Merak': 98, 'Paylaşma': 100, 'Hız': 94 },
         desc: 'Uzay istasyonunun sönen lambalarını minik sincaba tatlı fındık ikram ederek aydınlattı!'
       }
@@ -29158,7 +29409,7 @@
             "badge": "🪂 FORTNITE • MAX 5 DK",
             "badgeColor": "#0284c7",
             "themeColor": "#38bdf8",
-            "coverImg": "book_fortnite_bartu.jpg",
+            "coverImg": "book_fortnite_bartu.webp",
             "icon": "🪂",
             "wordsCount": 245,
             "targetDurationSec": 240,
@@ -29167,25 +29418,25 @@
                   {
                         "pageNum": 1,
                         "title": "1. Bölüm: Savaş Otobüsü ve Gökkuşağı Atlayışı",
-                        "image": "book_fortnite_bartu.jpg",
+                        "image": "book_fortnite_bartu.webp",
                         "text": "Masmavi gökyüzünde dev bir sıcak hava balonunun taşıdığı Savaş Otobüsü motorlarını gürletti! Otobüsün içinde heyecanla bekleyen Bartu, ışıklı sırt çantasını kontrol etti ve yanındaki mor-mavi tüylü Pofuduk Lama’ya gülümsedi.\n\nAşağıda rengarenk Fortnite Adası uzanıyordu: yemyeşil vadiler, ahşap ağaç evler ve kristal göller güneş altında parlıyordu. Otobüsün kapısı açılıp zil çaldı: 'Diiit! Atlayış zamanı!' Bartu derin bir nefes alıp gökyüzüne atladı."
                   },
                   {
                         "pageNum": 2,
                         "title": "2. Bölüm: Güneşli Vadi ve Parlayan Sandıklar",
-                        "image": "scene_fortnite_island.jpg",
+                        "image": "scene_fortnite_island.webp",
                         "text": "Rüzgar kulaklarında uğuldarken Bartu gökkuşağı planörünü açtı ve süzülerek Güneşli Vadi'ye doğru indi. Tepenin arkasında altın ışıklarıyla parlayan üç hazine sandığı görünce kalbi hızla çarptı.\n\nYere iner inmez çalıların arasından sevimli bir pinyata lama el salladı! Bartu ilk sandığı açtı; içinden mavi kalkan iksiri, inşaat ahşabı ve parlayan plan tableti çıktı. İksiri içince mavi kalkanı tam 100’e ulaştı! Tam o anda ufukta mor Fırtına Bulutu dönmeye başladı."
                   },
                   {
                         "pageNum": 3,
                         "title": "3. Bölüm: Mavi Plan Tableti ve Kale Savunması",
-                        "image": "scene_fortnite_build.jpg",
+                        "image": "scene_fortnite_build.webp",
                         "text": "Fırtına çemberi hızla daralıyordu! Bartu ve takım arkadaşları hemen mavi plan tabletlerini açıp tepeye tırmanmaya koyuldu. Tık, tık, tık! Gökyüzüne doğru parlayan mavi ahşap rampalar ve yüksek bir gözetleme kulesi ördüler.\n\nMor Fırtına'dan fırlayan enerji küreleri kaleye yaklaştıkça Bartu hızlıca yeni duvarlar kurup takımını korudu. Rakipler yüksek kuleye tırmanamayıp şaşkınlıkla fırtınanın dışına savruldu. Bartu ve arkadaşları harika bir takım oyunuyla güvenli çemberin tam ortasında kaldılar!"
                   },
                   {
                         "pageNum": 4,
                         "title": "4. Bölüm: Altın Zafer Tacı ve Büyük Kutlama",
-                        "image": "scene_fortnite_victory.jpg",
+                        "image": "scene_fortnite_victory.webp",
                         "text": "Fırtına dağılıp güneş yeniden açtığında tepedeki kalenin üstünde sadece Bartu ve neşeli takımı kalmıştı! Gökyüzünden süzülen parlak Altın Zafer Tacı Bartu'nun başına kondu.\n\nPofuduk Lama ve arkadaşları konfetiler ve havai fişekler altında neşeyle zafer dansı yaptılar! Bartu bu macerada hızlı düşünmenin, strateji kurmanın ve takım olmanın her oyunu kazandırdığını bir kez daha gördü."
                   }
             ],
@@ -29269,7 +29520,7 @@
             "badge": "🏴‍☠️ ONE PIECE • MAX 5 DK",
             "badgeColor": "#e11d48",
             "themeColor": "#f43f5e",
-            "coverImg": "book_onepiece_bartu.jpg",
+            "coverImg": "book_onepiece_bartu.webp",
             "icon": "🏴‍☠️",
             "wordsCount": 271,
             "targetDurationSec": 270,
@@ -29278,25 +29529,25 @@
                   {
                         "pageNum": 1,
                         "title": "1. Bölüm: Hasır Şapkalı Kaptan Bartu ve Tayfası",
-                        "image": "book_onepiece_bartu.jpg",
+                        "image": "book_onepiece_bartu.webp",
                         "text": "Güneş masmavi Büyük Deniz'in üzerinden yükselirken Altın Dalga gemisi dalgaları yararak ilerliyordu. Güvertenin en önünde hasır şapkasını sıkıca tutan Kaptan Bartu duruyordu. Tuzlu deniz rüzgarı saçlarını savururken gözleri heyecanla parlıyordu.\n\nYanında en güvendiği tayfası vardı: Zeki rotacı Asya elindeki parlayan deniz haritasını inceliyor, cesur dümenci Kuzey dev ahşap dümeni sımsıkı tutuyordu. Tam o sırada direğin tepesindeki gözcü ve kılıç ustası Yamaç dürbünüyle bağırdı: 'Kaptan Bartu! Demir Kanca Krag adanın Güneş Sandığı’nı çalıp kaçıyor!'"
                   },
                   {
                         "pageNum": 2,
                         "title": "2. Bölüm: Fırtına Boğazı ve Büyük Takip",
-                        "image": "scene_onepiece_crew.jpg",
+                        "image": "scene_onepiece_crew.webp",
                         "text": "Kaptan Bartu hemen emrini verdi: 'Yelkenler fora tayfam! Krag'ı yakalıyoruz!' Gemimiz Dev Kayalıklar Boğazı'na girdiğinde gökyüzü karardı, dev dalgalar güverteye çarptı.\n\nAsya haritasına ve altın pusulasına bakarak bağırdı: 'Kuzey, sağdaki büyük kayanın yanından dön!' Kuzey tüm gücüyle dümeni çevirdi. Yamaç hızla halatları bağlayıp yelkenleri rüzgara göre ayarladı. Fırtına uğulduyordu ama Bartu ve tayfası tek bir takım gibi hareket ederek dev fırtınayı geçip Krag’ın kara gemisine yetişti!"
                   },
                   {
                         "pageNum": 3,
                         "title": "3. Bölüm: Açık Denizde Destansı Savaş",
-                        "image": "scene_onepiece_battle.jpg",
+                        "image": "scene_onepiece_battle.webp",
                         "text": "Güüüm! Denizde büyük bir savaş başladı! Kötü korsan Krag, devasa demir kancasını savurarak kahkaha attı: 'Bu hazine artık benim!'\n\nTayfa hemen savunmaya geçti! Asya parlayan ışık kalkanıyla gelen su toplarını karşıladı. Yamaç rüzgar gibi atılıp Krag’ın ahşap tuzaklarını tek vuruşta dağıttı. Kuzey ise gemiyi dalgalara karşı dimdik tuttu. Tam Krag kancasını uzatırken Kaptan Bartu gökyüzüne sıçrayıp haykırdı: 'Süper Rüzgar Yumruğu!' Altın renkli hortum Krag’ı savurup denize düşürdü!"
                   },
                   {
                         "pageNum": 4,
                         "title": "4. Bölüm: One Piece Hazinesi ve Zafer Şöleni",
-                        "image": "scene_onepiece_victory.jpg",
+                        "image": "scene_onepiece_victory.webp",
                         "text": "Demir Kanca Krag yenilip sislerin içinde kayboldu! Zafer kazanan Altın Dalga gemisi güneşli Turkuaz Adası’na demir attı. Sahildeki gizli hazine sandığını Bartu, Yamaç, Asya ve Kuzey hep birlikte açtılar.\n\nSandığın içinden parlayan altın yıldızlar ve şu not çıktı: 'En büyük One Piece hazinesi, zor günlerde birbirini hiç bırakmayan gerçek dostluktur!' Dört cesur arkadaş gökyüzündeki havai fişekler altında çak yapıp Büyük Deniz'de yeni maceralara yelken açtılar!"
                   }
             ],
@@ -29381,7 +29632,7 @@
             "badge": "✍️ YAZAR: BARTU • MAX 4 DK",
             "badgeColor": "#7c3aed",
             "themeColor": "#8b5cf6",
-            "coverImg": "book_sackboy_vex_astrobot.jpg",
+            "coverImg": "book_sackboy_vex_astrobot.webp",
             "icon": "🛡️",
             "wordsCount": 228,
             "targetDurationSec": 255,
@@ -29390,25 +29641,25 @@
                   {
                         "pageNum": 1,
                         "title": "1. Bölüm: Örgü Şövalye Sackboy ve Tehlikeli Vex",
-                        "image": "book_sackboy_vex_astrobot.jpg",
+                        "image": "book_sackboy_vex_astrobot.webp",
                         "text": "Rengarenk El İşi Köyü’nde her yer yumuşacık ipliklerden ve neşeli renklerden oluşuyordu. Köyün cesur koruyucusu Örgü Şövalye Sackboy, gümüş örgülü miğferini takmış ve süslü kalkanıyla nöbet tutuyordu.\n\nBirdenbire gökyüzünde mor şimşekler çaktı! Kötü kalpli soytarı Vex, dev kara bulutların içinden çıkarak korkunç bir kahkaha attı: 'Ben Vex! Bütün bu dünyayı yok edeceğim! Kimse beni durduramaz!'"
                   },
                   {
                         "pageNum": 2,
                         "title": "2. Bölüm: Vex'in Mor Küpleri ve Sackboy'un Direnişi",
-                        "image": "scene_vex_invasion.jpg",
+                        "image": "scene_vex_invasion.webp",
                         "text": "Vex ellerini havaya kaldırıp gökyüzüne 45 adet mor karmaşa küpü savurdu. Köydeki rengarenk çiçekler solmaya, gökyüzü kararmaya başladı.\n\nÖrgü Şövalye Sackboy korkmadan kalkanını kaldırdı ama tek başına yetişemiyordu. Köyü koruyan Gökkuşağı Kalkanı’nı açmak için tam 100 ışık kıvılcımı gerekiyordu. Sackboy elindeki feneri saydı: sadece 45 kıvılcımı vardı! '100 olması için 55 kıvılcım daha lazım!' diye düşündü."
                   },
                   {
                         "pageNum": 3,
                         "title": "3. Bölüm: Beş Gezegen'den Gelen Astrobot",
-                        "image": "scene_astrobot_five_planets.jpg",
+                        "image": "scene_astrobot_five_planets.webp",
                         "text": "Tam o sırada yıldızlı gökyüzünden masmavi bir roket ışığı süzüldü! Ta Beş Gezegen’den yardım çağrısını duyan minik süper kahraman Astrobot, mavi pelerini ve roket çizmeleriyle Sackboy’un yanına indi!\n\nAstrobot parlayan mavi gözleriyle gülümseyerek elini uzattı: 'Endişelenme Örgü Şövalye Sackboy! Beş Gezegen’den yardıma geldim! Bende tam 55 ışık kıvılcımı var. Senin 45 kıvılcımınla birleşince tam 100 eder!'"
                   },
                   {
                         "pageNum": 4,
                         "title": "4. Bölüm: Vex'in Yenilgisi ve Büyük Zafer",
-                        "image": "scene_sackboy_astrobot_victory.jpg",
+                        "image": "scene_sackboy_astrobot_victory.webp",
                         "text": "Örgü Şövalye Sackboy ve Astrobot sırt sırta verip kıvılcımları birleştirdiler. Ardından Beş Gezegen’in kutsal şifresini beşer beşer saydılar: '5... 10... 15... 20... 25!'\n\nGökkuşağı Kalkanı gökyüzüne dev bir ışık yaydı! Vex’in tüm mor küpleri renkli konfetilere dönüştü. Vex şaşkınlıkla dev bir altın baloncuğun içine hapsolup gökyüzüne doğru uçarak yenildi! Bartu’nun kahramanları Sackboy ve Astrobot el ele verip dünyayı kurtarmanın sevincini kutladılar."
                   }
             ],
@@ -29492,7 +29743,7 @@
             "badge": "🐼 KUNG FU PANDA • MAX 5 DK",
             "badgeColor": "#f59e0b",
             "themeColor": "#d97706",
-            "coverImg": "book_kungfupanda.jpg",
+            "coverImg": "book_kungfupanda.webp",
             "icon": "🐼",
             "wordsCount": 283,
             "targetDurationSec": 274,
@@ -29501,25 +29752,25 @@
                   {
                         "pageNum": 1,
                         "title": "1. Bölüm: Barış Vadisi'nde Şenlik",
-                        "image": "book_kungfupanda.jpg",
+                        "image": "book_kungfupanda.webp",
                         "text": "Barış Vadisi’ndeki tarihi Yeşim Sarayı’nda bugün Geleneksel Altın Mantı ve Bilgelik Şenliği vardı! Vadideki dostlar caddelere rengarenk fenerler asıyorlardı.\n\nSaray avlusunda Ejderha Savaşçısı dev panda Po, elinde buharlar tüten bir kase mantıyla antrenman yapıyordu. Yanında Korkusuz Beşli vardı: Kaplan, Maymun, Turna, Engerek ve Mantis!\n\nUsta Shifu asasını yere vurdu: 'Vadideki Antik Ejderha Çanı tam 100 yıldır çalınmadı. O kutsal çanı çalmak için sadece kung fu yetmez; dikkatle okumak, dinlemek, sabır ve matematik aklı gerekir. Hazır mısınız?'\n\nPo son mantıyı yiyip gülümsedi: 'Skadoosh! Dostlarımızın birliğiyle başarırız!'"
                   },
                   {
                         "pageNum": 2,
                         "title": "2. Bölüm: Taş Basamaklar ve Altışar Sayma",
-                        "image": "scene_kungfupanda_temple.jpg",
+                        "image": "scene_kungfupanda_temple.webp",
                         "text": "Korkusuz Beşli ve Po, Yeşim Sarayı’nın dik merdivenlerine yöneldiler. İlk kapıdaki levhada şöyle yazıyordu: 'Gizli kapıyı açmak için 60 basamağı altışar altışar ritmik sayarak aşmalısınız!'\n\nKaplan öne atıldı: 'Haydi hep birlikte sayalım!' Po her adımda neşeyle zıplayarak saydı:\n'6... 12... 18... 24... 30... 36... 42... 48... 54... ve tam 60!'\n\nSon basamakta dev taş kapı büyük bir gıcırtıyla açıldı ve etrafa mis kokulu nilüfer çiçekleri saçıldı."
                   },
                   {
                         "pageNum": 3,
                         "title": "3. Bölüm: Yüz Fener Odası Problemi",
-                        "image": "scene_panda_lanterns.jpg",
+                        "image": "scene_panda_lanterns.webp",
                         "text": "İç salona girdiklerinde tavanda 100 adet fener yuvası gördüler ancak sadece 65 tanesi yanıyordu.\n\nMantis levhayı okudu: 'Odayı aydınlatmak için 100 fener yanmalı. Şu anda 65 fener yanıyorsa karanlık kalan kaç feneri daha yakmalıyız?'\n\nPo gülümseyerek akıl yürüttü: '65'e önce 5 ekleyelim, 70 olur! 70'ten 100'e de 30 vardır. 30 artı 5 eşittir tam 35 fener daha yakmalıyız!' Turna havalandı ve 35 feneri daha yakarak salonu pırıl pırıl aydınlattı."
                   },
                   {
                         "pageNum": 4,
                         "title": "4. Bölüm: Altın Ejderha Çanı",
-                        "image": "scene_panda_bell.jpg",
+                        "image": "scene_panda_bell.webp",
                         "text": "Sonunda sarayın en yüksek kulesindeki masif Altın Ejderha Çanı’na ulaştılar. Çanın önündeki parşömende yazıyordu: 'Gerçek güç kalbin temizliğinde ve dikkatle okumaktadır.'\n\nPo, Korkusuz Beşli ve Usta Shifu el ele verip çanın kalın ipini hep birlikte çektiler: 'DOOOONG!' Muhteşem ses bütün vadiye yayıldı.\n\nPo dostlarına sarıldı: 'Kung fu gücü; doğru düşünmek, sabretmek ve yardımlaşmaktır!' Barış Vadisi'nde mantı ziyafeti ve bayram sevinci akşama dek sürdü."
                   }
             ],
@@ -29613,7 +29864,7 @@
             "badge": "⚡ KİRPİ SONİC • MAX 4 DK",
             "badgeColor": "#0284c7",
             "themeColor": "#2563eb",
-            "coverImg": "book_sonic.jpg",
+            "coverImg": "book_sonic.webp",
             "icon": "⚡",
             "wordsCount": 246,
             "targetDurationSec": 238,
@@ -29622,25 +29873,25 @@
                   {
                         "pageNum": 1,
                         "title": "1. Bölüm: Yeşil Tepe'de Büyük Haber",
-                        "image": "book_sonic.jpg",
+                        "image": "book_sonic.webp",
                         "text": "Yeşil Tepe Adası’nda sabah güneşi masmavi gökyüzünde pırıl pırıl parlıyordu. Mavi kirpi Sonic parlak kırmızı ayakkabılarıyla yemyeşil çimenlerin üzerinde rüzgar gibi süzülüyordu.\n\nGökyüzünden iki kuyruğunu helikopter pervanesi gibi döndürerek uçan dahi dostu tilki Tails geldi! Elindeki dijital ada haritasını göstererek seslendi: 'Sonic! Doğamızı koruyan Yeşil Kaos Zümrüdü antik tapınakta uyanmış ama kapı sadece ritmik sayma bilen gerçek dostlara açılıyormuş!'\n\nSonic başparmağını kaldırıp gülümsedi: 'Harika macera! Hiç vakit kaybetmeyelim, hızlanalım!'"
                   },
                   {
                         "pageNum": 2,
                         "title": "2. Bölüm: Altın Halkalar ve Dörder Sayma",
-                        "image": "scene_sonic_rings.jpg",
+                        "image": "scene_sonic_rings.webp",
                         "text": "Antik tapınağa giden yeşil çember patikada havada süzülen altın sarısı halkalar parlıyordu. Yolun başındaki levhada şöyle yazıyordu: 'Kapıya varmak için tam 40 altın halkayı dörder dörder sayarak toplamalısınız!'\n\nTails uçarak yukarıdan yolu aydınlattı, Sonic ise ışık hızıyla koşarken neşeyle saydı:\n'4, 8, 12, 16, 20, 24, 28, 32, 36 ve tam 40!'\n\nSon halkayı yakaladığında gökyüzünde yıldız melodisi çaldı ve patika masmavi parıltılarla ışıldadı."
                   },
                   {
                         "pageNum": 3,
                         "title": "3. Bölüm: Knuckles ile Taş Kapı Bilmecesi",
-                        "image": "scene_sonic_emerald.jpg",
+                        "image": "scene_sonic_emerald.webp",
                         "text": "Tapınağın yüksek basamaklarında adanın güçlü koruyucusu kırmızı ekidne Knuckles onları bekliyordu.\n\nKnuckles gülümsedi: 'Hoş geldiniz dostlar! Bu dev kapıyı açmak için sadece kas gücü yetmez, dikkatli bir matematik aklı gerekir. 60 basamağı on beşer on beşer sayarak çıkmalıyız!'\n\nSonic, Tails ve Knuckles el ele tutuşup saydılar: '15... 30... 45... ve 60!' Tam 60 dediklerinde dev taş kapı gıcırtıyla açıldı ve zümrüt yeşili ışık etrafa yayıldı."
                   },
                   {
                         "pageNum": 4,
                         "title": "4. Bölüm: Birlikte Başarmanın Zaferi",
-                        "image": "scene_sonic_celebration.jpg",
+                        "image": "scene_sonic_celebration.webp",
                         "text": "Antik kaidenin üzerinde parlayan Yeşil Kaos Zümrüdü dostları görünce bütün adayı yeniden canlandırdı! Çiçekler açtı, kuşlar gökyüzünde neşeli şarkılar söyledi.\n\nSonic dostlarına sarıldı: 'Tek başına ne kadar hızlı koşarsan koş, dünyadaki en süper güç; birlikte başarmak, dikkatle okumak ve yardımlaşmaktır!' Yeşil Tepe Adası'nda gün batımına dek şenlik yapıldı."
                   }
             ],
@@ -29724,7 +29975,7 @@
             "badge": "🌟 SÜPER İTTİFAK • MAX 5 DK",
             "badgeColor": "#f59e0b",
             "themeColor": "#d97706",
-            "coverImg": "scene_hero_crossover.jpg",
+            "coverImg": "scene_hero_crossover.webp",
             "icon": "⭐",
             "wordsCount": 230,
             "targetDurationSec": 223,
@@ -29733,25 +29984,25 @@
                   {
                         "pageNum": 1,
                         "title": "1. Bölüm: Gökyüzünde Gökkuşağı Kapısı",
-                        "image": "scene_hero_crossover.jpg",
+                        "image": "scene_hero_crossover.webp",
                         "text": "Mantar Krallığı'nda sabah güneşi parlarken gökyüzünde rengarenk parlayan dev bir gökkuşağı halkası açıldı! Halkanın içinden kırmızı ve mavi kostümlü, neşeli kahraman Örümcek Adam esnek bir ağ atarak zıpladı.\n\nSüper Mario kırmızı şapkasını düzeltip güldü: 'Mamma mia! Hoş geldin arkadaşım!' Örümcek Adam haber verdi: 'Mario, şehrimizdeki tarihi saat kulesi durmak üzere! İki dünyanın kapısı kilitlenmeden hemen yetişmeliyiz!' İki cesur dost el sıkışıp hızla yola koyuldular."
                   },
                   {
                         "pageNum": 2,
                         "title": "2. Bölüm: Gökdelenlerden Saat Kulesine",
-                        "image": "book_spiderman.jpg",
+                        "image": "book_spiderman.webp",
                         "text": "Örümcek Adam sağlam bir örümcek ipi uzattı, Mario ise borudan zıplayıp ipe tutundu. İki dost gökdelenlerin üzerinden süzüldüler. Sokaktaki çocuklar el ele vermiş kahramanları gökyüzünde görüp sevinçle alkışladılar.\n\nAz sonra kulenin kütüphane salonuna indiler. Karşılarında siyah pelerinli bilge dedektif Batman bekliyordu. Batman sakin bir sesle: 'Bu tarihi saat kaba güçle değil, sadece sakin kalıp dikkatle akıl yürüten kahramanlara açılır!' dedi."
                   },
                   {
                         "pageNum": 3,
                         "title": "3. Bölüm: 600 Altın Paranın Şifresi",
-                        "image": "scene_batman_clocktower.jpg",
+                        "image": "scene_batman_clocktower.webp",
                         "text": "Mavi hologram ekranda dev bir bilmece parladı: 'Saat yayını kurmak için tam 600 altın enerji parası lazım. Kasada 300 para var. Mario bahçeden 150, Örümcek Adam gökdelenlerden 150 para getirirse toplam kaç para olur?'\n\nMario hesapladı: '300'e 150 eklersek 450 para eder!' Örümcek Adam sevindi: '450'ye benim 150 paramı eklersek tam 600 para!' Batman gülümseyip anahtarı 600 yuvasına çevirdi."
                   },
                   {
                         "pageNum": 4,
                         "title": "4. Bölüm: Dostluk Bayramı ve Altın Öğüt",
-                        "image": "scene_mario_castle.jpg",
+                        "image": "scene_mario_castle.webp",
                         "text": "Büyük saat çanı 'BOMMM! BOMMM!' diye çaldı, gökyüzü gökkuşağı renkleriyle ışıldadı ve şehirde büyük bir dostluk bayramı başladı.\n\nBatman çocuklara dönerek gülümsedi: 'Bir problemi çözmek için acele etmemek, metni dikkatle okumak ve yardımlaşmak gerekir!' Mario, Örümcek Adam ve Batman farklı yeteneklerin dayanışmasıyla büyük bir zafere imza attılar."
                   }
             ],
@@ -29825,7 +30076,7 @@
             "badge": "🚀 GALAKTİK BİRLİK • MAX 5 DK",
             "badgeColor": "#8b5cf6",
             "themeColor": "#7c3aed",
-            "coverImg": "scene_space_alliance.jpg",
+            "coverImg": "scene_space_alliance.webp",
             "icon": "🌌",
             "wordsCount": 216,
             "targetDurationSec": 209,
@@ -29834,25 +30085,25 @@
                   {
                         "pageNum": 1,
                         "title": "1. Bölüm: Kopan İletişim Kabloları",
-                        "image": "scene_space_alliance.jpg",
+                        "image": "scene_space_alliance.webp",
                         "text": "Uzayın derinliklerinde devriye gezen mavi robot Astro ve turuncu tekerlekli droid Bip-Bip acil bir alarm aldılar. Yıldız Gemisi Kartal'ın motor kabloları uzay fırtınasında kopmuştu!\n\nGemiyi kurtarmak için hem teknolojiye hem sağlam el emeği ipliklere ihtiyaç vardı. Astro hemen örgü dostu Sackboy'a sinyal gönderdi. Sackboy sırt çantasıyla hızla yetişti: 'Korkmayın dostlarım! Çantamda dünyanın en sağlam ipek iplikleri ve dev dikiş iğneleri var! Birlikte onarabiliriz!'"
                   },
                   {
                         "pageNum": 2,
                         "title": "2. Bölüm: Dinozorlar Vadisi'nde 80 Basamak",
-                        "image": "book_sackboy.jpg",
+                        "image": "book_sackboy.webp",
                         "text": "Motoru çalıştırmak için Dinozorlar Vadisi'nden iletken gökkuşağı kristali almaya indiler. Küçük keşifçi T-Rex Boni onları gülümseyerek karşılayıp yüksek tepeyi işaret etti: 'Kristaller tepede, ama 80 basamağı aşmalısınız!'\n\nSackboy defterini çıkardı: '80 basamağı yirmişer yirmişer sayalım: 20, 40, 60 ve 80! Dört büyük adımda tepedeyiz!' Astrobot, Sackboy, Bip-Bip ve Boni neşeyle tepeye çıkıp kristalleri topladılar."
                   },
                   {
                         "pageNum": 3,
                         "title": "3. Bölüm: 100 Watt Enerji Şifresi",
-                        "image": "scene_ittakestwo_dino.jpg",
+                        "image": "scene_ittakestwo_dino.webp",
                         "text": "Yıldız Gemisi'ne döndüklerinde Astro kristalleri kablolara yerleştirdi, Sackboy ise gökkuşağı ipek iplikleriyle kabloları sağlam düğümlerle ilmek ilmek dikti.\n\nBip-Bip bilgisayar ekranını gösterdi: 'Gemi motoru için tam 100 watt enerji lazım. Şu an 70 watt var, kaç watt eksik?'\nAstro gülümsedi: '100'den 70 çıkarsa tam 30 watt daha gerekir!' Son kristal takılınca motorlar 'vııınnn' diye çalıştı!"
                   },
                   {
                         "pageNum": 4,
                         "title": "4. Bölüm: Uzay Meydanında Büyük Kutlama",
-                        "image": "scene_astrobot_party.jpg",
+                        "image": "scene_astrobot_party.webp",
                         "text": "Yıldız Gemisi Kartal güvenle uzay istasyonuna geri döndü ve meydanda tüm galaksinin katıldığı harika bir şenlik başladı!\n\nAstro mikrofonu alıp teşekkür etti: 'Bugün gördük ki teknoloji, el emeği ve doğa sevgisi birleştiğinde çözülemeyecek hiçbir problem yoktur!' Sackboy gökyüzüne balonlar bıraktı, Bip-Bip sevinç melodileri çaldı."
                   }
             ],
@@ -29926,7 +30177,7 @@
             "badge": "🦇 BATMAN & DEDEKTİF • 4 DK",
             "badgeColor": "#475569",
             "themeColor": "#334155",
-            "coverImg": "book_batman.jpg",
+            "coverImg": "book_batman.webp",
             "icon": "🦇",
             "wordsCount": 108,
             "targetDurationSec": 180,
@@ -29935,25 +30186,25 @@
                   {
                         "pageNum": 1,
                         "title": "1. Bölüm: Yıldızlı Saat Kulesi",
-                        "image": "book_batman.jpg",
+                        "image": "book_batman.webp",
                         "text": "Yıldızlı bir akşamda bilge dedektif Batman, çocukların yıldızları izlemesi için saat kulesindeki teleskopu açan mekanizmayı çalıştırmaya gitti.\n\nAncak kütüphanedeki şifreli kutunun çarkları kilitlenmişti."
                   },
                   {
                         "pageNum": 2,
                         "title": "2. Bölüm: Sıcak Ihlamur ve İpucu",
-                        "image": "scene_batman_detective.jpg",
+                        "image": "scene_batman_detective.webp",
                         "text": "Sadık dostu Alfred ona sıcacık bir bardak ıhlamur çayı getirdi. Batman çayından yudumlayıp teleskop ve not defteriyle mekanizmayı inceledi.\n\nŞifreli kutuda yazıyordu: '5'er 5'er sayarak 4. adımdaki sayıyı bul!'"
                   },
                   {
                         "pageNum": 3,
                         "title": "3. Bölüm: Beşer Sayma Bilmecesi",
-                        "image": "scene_batman_clocktower.jpg",
+                        "image": "scene_batman_clocktower.webp",
                         "text": "Batman sakin kalıp hesapladı: '1. adım 5, 2. adım 10, 3. adım 15 ve 4. adımdaki doğru şifre sayısı 20!'\n\n20 rakamını tuşlayınca kilit 'klik' diye açıldı ve dev teleskop çalışmaya başladı."
                   },
                   {
                         "pageNum": 4,
                         "title": "4. Bölüm: En Büyük Süper Güç",
-                        "image": "scene_batman_gotham.jpg",
+                        "image": "scene_batman_gotham.webp",
                         "text": "Batman şehrin çatısından yıldızlara bakarken çocuklar için bir not bıraktı: 'Kas gücü tek başına yetmez; en büyük süper güç dikkatle okumak ve akıl yürütmektir!'"
                   }
             ],
@@ -30027,7 +30278,7 @@
             "badge": "🕷️ ÖRÜMCEK ADAM • 4 DK",
             "badgeColor": "#e11d48",
             "themeColor": "#be123c",
-            "coverImg": "book_spiderman.jpg",
+            "coverImg": "book_spiderman.webp",
             "icon": "🕷️",
             "wordsCount": 153,
             "targetDurationSec": 180,
@@ -30036,25 +30287,25 @@
                   {
                         "pageNum": 1,
                         "title": "1. Bölüm: Güneşli Şehir Devriyesi",
-                        "image": "book_spiderman.jpg",
+                        "image": "book_spiderman.webp",
                         "text": "Güneşli şehirde çocuklar okula yürürken gökdelenlerin tepesinde kırmızı mavi kostümlü Örümcek Adam Peter duruyordu. Bileğinden esnek bir ağ fırlatıp binalar arasında neşeyle süzüldü.\n\nAşağıdaki çocuklar el salladılar: 'Günaydın Örümcek Abi!' Peter havada takla atıp gülümsedi: 'Günaydın çocuklar, derslerinizde başarılar!'"
                   },
                   {
                         "pageNum": 2,
                         "title": "2. Bölüm: Ağaçtaki Minik Kedi Tarçın",
-                        "image": "scene_spiderman_cat.jpg",
+                        "image": "scene_spiderman_cat.webp",
                         "text": "Okul bahçesinde küçük Elif gözyaşlarıyla gösteriyordu: 'Örümcek Abi yardım et! Sarman kedim Tarçın korkup çınar ağacının tepesine çıktı, inemiyor!'\n\nAğaç tam 16 metre yüksekliğindeydi. Peter önce 4 gövde arasına ağlarından yumuşak bir trambolin ağı ördü. Sessizce yukarı tırmanıp Tarçın'ı kucağına aldı ve pofuduk tramboline indiler!"
                   },
                   {
                         "pageNum": 3,
                         "title": "3. Bölüm: Günbatımında Büyük Alkış",
-                        "image": "scene_spiderman_sunset.jpg",
+                        "image": "scene_spiderman_sunset.webp",
                         "text": "Elif kedisine sımsıkı sarıldı: 'Çok teşekkürler Örümcek Abi!' Okuldaki tüm öğrenciler, öğretmenler ve okul müdürü Peter'ı cesareti ve merhameti için coşkuyla alkışladılar.\n\nPeter gücünü her zaman korumak ve iyilik yapmak için kullanmayı severdi."
                   },
                   {
                         "pageNum": 4,
                         "title": "4. Bölüm: Gerçek Kahraman Olmak",
-                        "image": "scene_hero_crossover.jpg",
+                        "image": "scene_hero_crossover.webp",
                         "text": "Peter maskesinin altından çocuklara döndü: 'Kahraman olmak için özel güçlere gerek yok. Arkadaşlarınıza yardım etmek, hayvanları sevmek ve derslerinize çalışmak da sizi gerçek bir süper kahraman yapar!'\n\nArdından yeni bir ağ atarak güneşli gökyüzünde neşeyle süzüldü."
                   }
             ],
@@ -30128,7 +30379,7 @@
             "badge": "🍄 SÜPER MARİO • 4 DK",
             "badgeColor": "#ef4444",
             "themeColor": "#dc2626",
-            "coverImg": "book_mario.jpg",
+            "coverImg": "book_mario.webp",
             "icon": "🍄",
             "wordsCount": 178,
             "targetDurationSec": 180,
@@ -30137,25 +30388,25 @@
                   {
                         "pageNum": 1,
                         "title": "1. Bölüm: Mantar Krallığı'nda Sabah",
-                        "image": "book_mario.jpg",
+                        "image": "book_mario.webp",
                         "text": "Mantar Krallığı'nda gökyüzü masmaviydi. Kırmızı şapkalı tesisatçı Mario neşeyle uyandı çünkü Prenses'in şatosunda büyük bir şenlik vardı! Kapıda mantar dost Toad telaşla bağırdı: 'Mario yetiş! Büyük Altın Yıldız kayboldu, şenlik ışıkları yanmıyor!' Mario gülümsedi: 'Korkma Toad, kardeşim Luigi ile onu hemen buluruz!'"
                   },
                   {
                         "pageNum": 2,
                         "title": "2. Bölüm: Yeşil Borular ve Altın Bloklar",
-                        "image": "scene_mario_pipes.jpg",
+                        "image": "scene_mario_pipes.webp",
                         "text": "Mario ve yeşil şapkalı Luigi yeşil boruların arasından koştular. Soru işaretli sarı blokların üstünde yazıyordu: 'Tünele girmek için 50 altın para lazım! Torbanda 35 altın var, kaç tane daha bulmalısın?'\n\nMario hesapladı: '35'e 5 ekle 40, 10 daha ekle 50! Yani 15 altın para!' Mario zıpladı, 15 altını ve altın anahtarı kazandı!"
                   },
                   {
                         "pageNum": 3,
                         "title": "3. Bölüm: Şifreli Kale Kapısı",
-                        "image": "scene_mario_castle.jpg",
+                        "image": "scene_mario_castle.webp",
                         "text": "Tünelin sonunda karşılarına taş bir kale kapısı çıktı. Taş bekçi seslendi: 'Kapıyı açmak için 20'den 60'a kadar onar onar ritmik sayın!'\n\nMario ve Luigi el ele tutuşup saydılar: '20... 30... 40... 50... 60!' Tam 60 dedikleri anda büyük kilit 'klik' diye açıldı ve içeriden altın ışık yayıldı."
                   },
                   {
                         "pageNum": 4,
                         "title": "4. Bölüm: Parlayan Yıldız Bayramı",
-                        "image": "scene_hero_crossover.jpg",
+                        "image": "scene_hero_crossover.webp",
                         "text": "Odanın ortasında iki gözü olan sevimli Altın Yıldız duruyordu! Yıldız şato kulesine yerleşince bütün gökyüzü rengarenk parladı.\n\nMario gülümsedi: 'Cesaretle adım atar, dikkatle düşünür ve dostlarımızla yardımlaşırsak her zorluğu aşarız!' Krallıkta dans ve müzik geceye dek sürdü."
                   }
             ],
@@ -30229,7 +30480,7 @@
             "badge": "🤝 IT TAKES TWO • 4 DK",
             "badgeColor": "#06b6d4",
             "themeColor": "#0891b2",
-            "coverImg": "book_ittakestwo.jpg",
+            "coverImg": "book_ittakestwo.webp",
             "icon": "🤝",
             "wordsCount": 145,
             "targetDurationSec": 180,
@@ -30238,25 +30489,25 @@
                   {
                         "pageNum": 1,
                         "title": "1. Bölüm: Bahçe Kulübesinde Küçük Kahramanlar",
-                        "image": "book_ittakestwo.jpg",
+                        "image": "book_ittakestwo.webp",
                         "text": "Kocaman bahçe kulübesinde iki sevimli oyuncak kahraman duruyordu: Ahşap baba Cody ve seramik anne May!\n\nCody yukarıya baktı: 'Kızımız Rose'a dönmeliyiz ama önümüzde dev bir mekanizma var.' May gülümsedi: 'Birlikte bir takım olursak her engeli aşarız Cody!'"
                   },
                   {
                         "pageNum": 2,
                         "title": "2. Bölüm: Kilitli Çarklar ve İş Birliği",
-                        "image": "scene_ittakestwo_dino.jpg",
+                        "image": "scene_ittakestwo_dino.webp",
                         "text": "Masanın üzerindeki dev kilidin kolunu Cody tek başına çekmeyi denedi ama gücü yetmedi.\n\nMay makaralara bakıp çözüm buldu: 'Akılla çözelim! Sen koldaki ipe asılırsan, ben de aynı anda tahta dişli çarkı çeviririm!' İki kafadar tam uyumla çalışmaya karar verdiler."
                   },
                   {
                         "pageNum": 3,
                         "title": "3. Bölüm: Bir, İki, Üç: Birlikte!",
-                        "image": "scene_dino_waterfall.jpg",
+                        "image": "scene_dino_waterfall.webp",
                         "text": "May saydı: 'Bir, iki, üç... Şimdi!' May çarkı çevirdi, Cody ipe asıldı! Kırmızı, sarı ve mavi 3 dişli sırayla döndü ve kapının kilidi 'şak' diye açıldı!\n\nCody sevinçle güldü: 'İki kafadarın gücü her zaman birden büyükmüş May!'"
                   },
                   {
                         "pageNum": 4,
                         "title": "4. Bölüm: Karahindiba Paraşütü",
-                        "image": "scene_sackboy_kite.jpg",
+                        "image": "scene_sackboy_kite.webp",
                         "text": "Açılan kapıdan bahçeye çıktılar. May ve Cody kocaman bir karahindiba tohumuna tutundular. Bahar rüzgarı onları paraşüt gibi gökyüzüne kaldırdı!\n\nDayanışma ve birbirini dinlemenin her zorlu bulmacayı çözdüğünü görerek neşeyle yollarına devam ettiler."
                   }
             ],
@@ -30330,7 +30581,7 @@
             "badge": "🧶 SACKBOY • 4 DK",
             "badgeColor": "#d97706",
             "themeColor": "#b45309",
-            "coverImg": "book_sackboy.jpg",
+            "coverImg": "book_sackboy.webp",
             "icon": "🧶",
             "wordsCount": 290,
             "targetDurationSec": 281,
@@ -30339,25 +30590,25 @@
                   {
                         "pageNum": 1,
                         "title": "1. Bölüm: Düğmeler ve Kumaşlar Vadisi",
-                        "image": "book_sackboy.jpg",
+                        "image": "book_sackboy.webp",
                         "text": "El Sanatları Gezegeni'nde her şey rengarenk yünlerden, yumuşak kumaşlardan ve parlak düğmelerden yapılmıştı. Nehirler mavi kurdelelerden akıyor, tepeler yamalı ekose kumaşlardan oluşuyordu.\n\nBu tatlı dünyanın en neşeli sakini Sackboy adındaki minik örgü kahramandı. Sackboy çuval kumaşından dikilmişti; kocaman siyah parlak düğme gözleri, göğsünde minik bir fermuarı ve sırtında küçük bir sırt çantası vardı. Sabah neşeyle kollarını esnetti ve patikada sekerek yürümeye başladı."
                   },
                   {
                         "pageNum": 2,
                         "title": "2. Bölüm: Uçan Köprü ve Kopan 12 İplik Makarası",
-                        "image": "scene_ittakestwo_dino.jpg",
+                        "image": "scene_ittakestwo_dino.webp",
                         "text": "Vadinin ortasında büyük bir nehir ve iki tepeyi birbirine bağlayan iplik köprüsü vardı. Bugün köprünün karşısında 'Büyük Uçurtma Şenliği' düzenlenecekti.\n\nFakat aniden esen güçlü bir sabah rüzgarı köprünün renkli dikişlerini söktü! Köprü ikiye ayrıldı ve üzerindeki tam 12 adet renkli tahta dikiş makarası etrafa dağıldı.\n\nSackboy'un arkadaşı minik keçe kuş cıvıldadı: 'Eyvah Sackboy! Köprü olmadan kimse şenliğe gidemez! Makara iplikleri olmadan köprüyü dikemeyiz!' Sackboy hemen gülümsedi: 'Üzülme minik kuş! Makaraları hemen ikişer ikişer arayıp toplayalım!'"
                   },
                   {
                         "pageNum": 3,
                         "title": "3. Bölüm: İkişer İkişer Sayarak Köprüyü Tamir Etmek",
-                        "image": "scene_sackboy_kite.jpg",
+                        "image": "scene_sackboy_kite.webp",
                         "text": "Sackboy ve arkadaşları çimenlerin arasındaki makaraları aramaya başladılar:\nÇiçeklerin altından 2 makara... Çitin arkasından 4 oldu... Taşın yanından 6... Ağacın dalından 8... Sepetin içinden 10... Ve son olarak şapkanın altından 12!\n\nTam 12 makarayı buldular! Sackboy sırt çantasından devasa gümüş rengi dikiş iğnesini çıkardı. Parlak kırmızı ve sarı iplikleri iğneye geçirdi.\n\nBütün köy el ele verdi; biri kumaşı tuttu, diğeri ipliği çekti. Sackboy usta bir terzi gibi köprüyü 'dik-çık, dik-çık' diye sağlam düğümlerle dikti. Köprü eskisinden bile daha sağlam ve güzel oldu!"
                   },
                   {
                         "pageNum": 4,
                         "title": "4. Bölüm: Gökyüzünde Rengarenk Uçurtma Şenliği",
-                        "image": "scene_lingo_picnic.jpg",
+                        "image": "scene_lingo_picnic.webp",
                         "text": "Köprü tamamlandığı anda tüm köy halkı neşe çığlıkları atarak karşı kıyıya geçti. Tepeye vardıklarında herkes kendi yaptığı rengarenk uçurtmaları gökyüzüne bıraktı.\n\nKırmızı, mavi, yıldızlı ve çizgili onlarca uçurtma rüzgarda süzüldü. Sackboy'un uçurtması ise kocaman bir gülen yüz şeklindeydi.\n\nKöyün yaşlı örgü ninesi Sackboy'un yanına gelip ona kurdele bir başarı madalyası taktı: 'Aferin Sackboy! Sen bize el emeğinin, pes etmemenin ve sabırla sayıp çalışmanın değerini gösterdin!'\nSackboy neşeyle zıplayarak herkese el salladı."
                   }
             ],
@@ -30431,7 +30682,7 @@
             "badge": "🍎 ROBOT LİNGO & ALİ • 4 DK",
             "badgeColor": "#ec4899",
             "themeColor": "#db2777",
-            "coverImg": "book_lingo_math.jpg",
+            "coverImg": "book_lingo_math.webp",
             "icon": "🦉",
             "wordsCount": 155,
             "targetDurationSec": 180,
@@ -30440,25 +30691,25 @@
                   {
                         "pageNum": 1,
                         "title": "1. Bölüm: Elma Bahçesinde Hasat",
-                        "image": "book_lingo_math.jpg",
+                        "image": "book_lingo_math.webp",
                         "text": "Ilık bir pazar sabahı Ali ve sevimli robot dostu Lingo, dedelerine yardım etmek için köydeki elma bahçesine gittiler.\n\nDede sepetleri uzattı: 'Köy okulu için elma toplayacağız, önce sayıp eşit paylaştırmalıyız.' Lingo neşeyle kollarını kaldırdı: 'Problem çözmek en sevdiğim iş dedeciğim!'"
                   },
                   {
                         "pageNum": 2,
                         "title": "2. Bölüm: Eldeli Toplama Dersi",
-                        "image": "scene_lingo_sharing.jpg",
+                        "image": "scene_lingo_sharing.webp",
                         "text": "Ali 18, Robot Lingo 24 elma topladı. Dede 'Toplam kaç elma oldu?' diye sordu.\n\nLingo gülümsedi: 'Elde kalan sayıyı onluk basamağına eklemeyi unutmayalım!' Ali hesapladı: '8 artı 4 eşittir 12. 2'yi yazarız, elde var 1 onluk! 1 artı 2 artı elde 1 eşittir 4! Toplam 42 elma!'"
                   },
                   {
                         "pageNum": 3,
                         "title": "3. Bölüm: Altı Sepete Eşit Paylaşım",
-                        "image": "scene_lingo_picnic.jpg",
+                        "image": "scene_lingo_picnic.webp",
                         "text": "Dede harika eldeli toplamayı alkışlayıp sordu: '42 elmayı 6 sepete eşit ve adil bir şekilde paylaştırırsak her sepete kaç elma düşer?'\n\nLingo 6'şar saydı: '6, 12, 18, 24, 30, 36, 42! Her sepete tam 7 elma koymalıyız!'"
                   },
                   {
                         "pageNum": 4,
                         "title": "4. Bölüm: Başarı Sevinci",
-                        "image": "scene_astrobot_party.jpg",
+                        "image": "scene_astrobot_party.webp",
                         "text": "Sepetler traktöre yüklendi. Dedeleri Ali ve Lingo'ya taze elma suyu ikram etti.\n\nAli gülümsedi: 'Bir problemi çözmek için önce dikkatle okumak ve adım adım düşünmek gerekiyormuş!' Birlikte başarmak günü bayrama çevirmişti."
                   }
             ],
@@ -30532,7 +30783,7 @@
             "badge": "✨ STAR WARS • 4 DK",
             "badgeColor": "#8b5cf6",
             "themeColor": "#7c3aed",
-            "coverImg": "book_starwars.jpg",
+            "coverImg": "book_starwars.webp",
             "icon": "⚔️",
             "wordsCount": 288,
             "targetDurationSec": 279,
@@ -30541,25 +30792,25 @@
                   {
                         "pageNum": 1,
                         "title": "1. Bölüm: Işık Kılıcı ile Dikkat Alıştırması",
-                        "image": "book_starwars.jpg",
+                        "image": "book_starwars.webp",
                         "text": "Yıldız Gemisi Kartal, uzayın mor ve gümüş rengi bulutları arasında sessizce süzülüyordu. Camın arkasından milyonlarca yıldız elmas gibi parıldıyordu.\n\nKüçük Yıldız Muhafızı Kaan, kaptan köşkünde ışık kılıcıyla denge ve dikkat alıştırması yapıyordu. Masmavi kılıç 'vıjjjj' diye yumuşak bir sesle parıldıyor, etrafa huzur dolu bir ışık yayıyordu. Kaan öğretmeninin sözünü hiç unutmuyordu: 'Gerçek bir muhafızın en büyük gücü kılıcı değil, sakin ve dikkatli aklıdır.'\n\nKaan'ın hemen yanında sevimli yuvarlak gövdeli turuncu droid Bip-Bip neşeyle iki tekerleği üzerinde dönüp duruyordu: 'Bip bip vuuuv!'"
                   },
                   {
                         "pageNum": 2,
                         "title": "2. Bölüm: Asteroid Fırtınası ve Kırmızı Alarm",
-                        "image": "scene_space_alliance.jpg",
+                        "image": "scene_space_alliance.webp",
                         "text": "Birdenbire geminin tavanındaki kırmızı alarm lambası hızlıca yanıp sönmeye başladı: 'Dıt! Dıt! Dıt!'\n\nKaptan ekrandan heyecanla seslendi: 'Kaan, Bip-Bip hemen buraya gelin! Önümüzde devasa bir asteroid taş fırtınası var! Eğer geminin koruyucu kalkanlarını 3 dakika içinde açamazsak taşlar gemimize zarar verebilir!'\n\nKaan hemen ana kontrol paneline koştu. Ancak kalkan bilgisayarının ekranında bir kilit vardı. Ekranda büyük harflerle şöyle yazıyordu: 'Kalkanları açmak için aşağıdaki sayı bilmecesini doğru çözünüz!'"
                   },
                   {
                         "pageNum": 3,
                         "title": "3. Bölüm: Bilgisayarın Sayı Bilmecesi",
-                        "image": "scene_starwars_crystal.jpg",
+                        "image": "scene_starwars_crystal.webp",
                         "text": "Bilmece şöyleydi:\n'30 sayısından başla. Dörder dörder geriye doğru say. Üçüncü adımda ulaştığın sayıyı ekrana tuşla!'\n\nKaan derin bir nefes aldı. Gözlerini kapattı ve sınıfta öğrendiği geriye ritmik saymaları hatırladı. Parmaklarını açarak sakince saydı:\n'Başlangıç noktamız 30...\nBirinci adım (30'dan 4 çıkar): 26!\nİkinci adım (26'dan 4 çıkar): 22!\nÜçüncü adım (22'den 4 çıkar): 18!\nCevap 18 Kaptan! Doğru şifre 18!' diye haykırdı."
                   },
                   {
                         "pageNum": 4,
                         "title": "4. Bölüm: Masmavi Koruyucu Kalkan ve Zafer",
-                        "image": "scene_astrobot_party.jpg",
+                        "image": "scene_astrobot_party.webp",
                         "text": "Sevimli droid Bip-Bip sevinçle öterek minik anteniyle ekrana 1-8 tuşladı ve yeşil düğmeye bastı: 'Dı-dıt! Onaylandı!'\n\nO anda geminin etrafında kubbe şeklinde devasa, parlak mavi bir enerji kalkanı açıldı! Karşıdan gelen koca uzay taşları kalkana 'bom, bom' diye çarpıp etrafa zararsızca saçıldı. Gemi tek bir çizik bile almadan güvenle fırtınadan geçti.\n\nKaptan Kaan'ın omzuna gururla vurdu: 'Harikasın Kaan! Panik yapmadın, soruyu dikkatle okudun ve matematiğin gücüyle hepimizi kurtardın!'\nKaan ve Bip-Bip çak bir beşlik yaparak galaksiye gülümsediler."
                   }
             ],
@@ -30633,7 +30884,7 @@
             "badge": "🌿 DİNOZORLAR • 4 DK",
             "badgeColor": "#10b981",
             "themeColor": "#059669",
-            "coverImg": "book_dinosaurs.jpg",
+            "coverImg": "book_dinosaurs.webp",
             "icon": "🦖",
             "wordsCount": 292,
             "targetDurationSec": 283,
@@ -30642,25 +30893,25 @@
                   {
                         "pageNum": 1,
                         "title": "1. Bölüm: Vadide Güneşli Bir Sabah",
-                        "image": "book_dinosaurs.jpg",
+                        "image": "book_dinosaurs.webp",
                         "text": "Mavi Şelale Vadisi'nde sabah güneşi yemyeşil yaprakların arasından süzülüyordu. Rengarenk kelebekler dev eğrelti otlarının üzerinde neşeyle uçuşuyordu.\n\nKüçük T-Rex Boni, sabah erkenden uyandı. O diğer büyük dinozorlar gibi kükremez, etrafı keşfetmeyi ve yeni bitkiler tanımayı çok severdi. Boynuna taktığı minik sırt çantası ve keşif dürbünüyle patikaya fırladı.\n\nYolda en yakın arkadaşı Triceratops Tobi'yi gördü. Tobi'nin başında üç tane sevimli boynuzu vardı ve boynuzlarını mor kır çiçekleriyle süslemişti. İki dost birbirlerine neşeyle sarıldılar."
                   },
                   {
                         "pageNum": 2,
                         "title": "2. Bölüm: Nehirdeki Nilüfer Taşları ve Ritmik Geçiş",
-                        "image": "scene_ittakestwo_dino.jpg",
+                        "image": "scene_ittakestwo_dino.webp",
                         "text": "Boni heyecanla kulak kabarttı: 'Tobi dinle! Vadinin derinliklerindeki büyük şelaleden şıkır şıkır, tıkır tıkır diye neşeli bir melodi geliyor! Sanki birisi müzik çalıyor!' dedi.\n\nTobi meraklandı ama önlerinde gürül gürül akan geniş bir nehir vardı. Köprü yoktu! Boni dikkatlice suya baktı: 'Bak Tobi, suyun üstünde sıralı dev nilüfer yaprakları var. Tam 5 tane! Sırayla atlarsak ayaklarımız bile ıslanmaz!'\n\nBoni önce zıpladı: 'Bir, iki, üç, dört ve beş!' Tobi de cesaretini topladı ve arkadaşının adımlarını takip ederek karşı kıyıya güvenle ulaştı."
                   },
                   {
                         "pageNum": 3,
                         "title": "3. Bölüm: Şelalenin Arkasındaki Gizemli Mağara",
-                        "image": "scene_dino_waterfall.jpg",
+                        "image": "scene_dino_waterfall.webp",
                         "text": "Şelalenin arkasına doğru yaklaştıkça ses daha da güzelleşti. Kayaların arasında saklı, pırıl pırıl parlayan bir mağara girişi buldular.\n\nTobi biraz çekindi: 'Acaba içeride huysuz dev bir dinozor mu yaşıyor?' diye fısıldadı. Boni arkadaşının elini tuttu: 'Korkma Tobi, dikkatlice bakalım.'\n\nİçeri girdiklerinde gözlerine inanamadılar! Mağara tavanındaki su damlaları, alttaki renkli kristal taşların üzerine ritmik bir şekilde damlıyordu. Her damla 'ting, tong, çing' diye harika bir müzik sesi çıkarıyordu."
                   },
                   {
                         "pageNum": 4,
                         "title": "4. Bölüm: Vadide Büyük Orman Konseri",
-                        "image": "scene_sonic_celebration.jpg",
+                        "image": "scene_sonic_celebration.webp",
                         "text": "Mağaranın ortasındaki taşın üstünde minik mavi bir gökkuşağı kuşu duruyordu. Kuş kanatlarını çırparak su damlalarını taşlara yönlendiriyor ve orkestra şefi gibi şarkı söylüyordu!\n\nBoni ve Tobi kuşa eşlik etmeye başladılar. Tobi kuyruğuyla hafifçe ritim tuttu, Boni ise neşeyle şarkıya katıldı. Vadideki diğer sevimli yavru dinozorlar da mağaranın önüne toplanıp alkış tuttular.\n\nİki dost el ele tutuşup vadiye döndüler. Merak etmenin, cesur olmanın ve doğayı dikkatle dinlemenin ne kadar harika bir macera olduğunu öğrenmişlerdi."
                   }
             ],
@@ -30734,7 +30985,7 @@
             "badge": "🤖 ASTROBOT • 4 DK",
             "badgeColor": "#3b82f6",
             "themeColor": "#2563eb",
-            "coverImg": "book_astrobot.jpg",
+            "coverImg": "book_astrobot.webp",
             "icon": "🤖",
             "wordsCount": 139,
             "targetDurationSec": 180,
@@ -30743,25 +30994,25 @@
                   {
                         "pageNum": 1,
                         "title": "1. Bölüm: İstasyonda Işıklar Söndü",
-                        "image": "book_astrobot.jpg",
+                        "image": "book_astrobot.webp",
                         "text": "Uzay istasyonunda mavi antenli sevimli robot Astrobot (Astro) ve minik arkadaşı Piko görevdeydi. Birden 'pıt' diye tüm lambalar söndü!\n\nMeğer sarı güneş kristali yuvasından kaybolmuştu. Astro panik yapmadan el fenerini açtı ve yerde mavi pati izleri buldu!"
                   },
                   {
                         "pageNum": 2,
                         "title": "2. Bölüm: İkişer Sayarak Tırmanış",
-                        "image": "scene_space_alliance.jpg",
+                        "image": "scene_space_alliance.webp",
                         "text": "İzler döner merdivene çıkıyordu. Piko ve Astro 20 basamağı ikişer ikişer sayarak tırmandılar: '2, 4, 6, 8, 10... tam 20!'\n\nTepede enerji tekerleğini çevirmeye çalışan sevimli minik uzay sincabı robotu gördüler. Sarı güneş kristalinin parıltısını oyuncak sanıp almıştı!"
                   },
                   {
                         "pageNum": 3,
                         "title": "3. Bölüm: Ballı Uzay Fındığı İkramı",
-                        "image": "scene_astrobot_squirrel.jpg",
+                        "image": "scene_astrobot_squirrel.webp",
                         "text": "Astro hiç kızmadı, aksine çantasından ballı uzay fındığı çıkarıp sevimli sincaba ikram etti: 'Seninle arkadaş olabiliriz, gel ışıkları birlikte yakalım!' Sincap çok sevindi ve sarı güneş kristalını hemen Astro'ya geri verdi."
                   },
                   {
                         "pageNum": 4,
                         "title": "4. Bölüm: Paylaşmanın Parlak Işığı",
-                        "image": "scene_astrobot_party.jpg",
+                        "image": "scene_astrobot_party.webp",
                         "text": "Kristal yerine yerleşti ve uzay istasyonu yeniden pırıl pırıl aydınlandı! Kaptan anons yaptı: 'Astro ve Piko panik yapmadılar, izleri dikkatle okuyup akılla çözdüler!'\n\nPaylaşmanın ve yardımlaşmanın dünyayı aydınlatan en güzel ışık olduğu anlaşıldı."
                   }
             ],
@@ -31832,54 +32083,187 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
       videoStatusText: ''
     };
 
+    const LINGO_MEDIA_DB_NAME = 'LingoMediaDB';
+    const LINGO_MEDIA_STORE_NAME = 'media_kv';
+    let lingoMediaDbPromise = null;
+    let aiGalleryMemoryCache = null;
+    let aiBookScenesMemoryCache = null;
+
+    function openLingoMediaDB() {
+      if (lingoMediaDbPromise) return lingoMediaDbPromise;
+      lingoMediaDbPromise = new Promise((resolve) => {
+        if (!('indexedDB' in window)) {
+          resolve(null);
+          return;
+        }
+        try {
+          const req = indexedDB.open(LINGO_MEDIA_DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(LINGO_MEDIA_STORE_NAME)) {
+              db.createObjectStore(LINGO_MEDIA_STORE_NAME);
+            }
+          };
+          req.onsuccess = (e) => resolve(e.target.result);
+          req.onerror = () => resolve(null);
+        } catch (err) {
+          resolve(null);
+        }
+      });
+      return lingoMediaDbPromise;
+    }
+
+    async function mediaDbGet(key) {
+      const db = await openLingoMediaDB();
+      if (!db) return undefined;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(LINGO_MEDIA_STORE_NAME, 'readonly');
+          const req = tx.objectStore(LINGO_MEDIA_STORE_NAME).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(undefined);
+        } catch (err) {
+          resolve(undefined);
+        }
+      });
+    }
+
+    async function mediaDbSet(key, value) {
+      const db = await openLingoMediaDB();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(LINGO_MEDIA_STORE_NAME, 'readwrite');
+          const req = tx.objectStore(LINGO_MEDIA_STORE_NAME).put(value, key);
+          req.onsuccess = () => resolve(true);
+          req.onerror = () => resolve(false);
+        } catch (err) {
+          resolve(false);
+        }
+      });
+    }
+
+    async function initAiMediaIndexedDB() {
+      try {
+        // 1. AI Galeri yükleme / localStorage'dan taşıma
+        const idbGallery = await mediaDbGet('gallery');
+        if (Array.isArray(idbGallery)) {
+          aiGalleryMemoryCache = idbGallery;
+          try { localStorage.removeItem(AI_GALLERY_STORAGE_KEY); } catch (e) {}
+        } else {
+          const lsRaw = (() => { try { return localStorage.getItem(AI_GALLERY_STORAGE_KEY); } catch (e) { return null; } })();
+          if (lsRaw) {
+            try {
+              const parsed = JSON.parse(lsRaw);
+              if (Array.isArray(parsed)) {
+                aiGalleryMemoryCache = parsed.slice(0, 18);
+                const ok = await mediaDbSet('gallery', aiGalleryMemoryCache);
+                if (ok) {
+                  try { localStorage.removeItem(AI_GALLERY_STORAGE_KEY); } catch (e) {}
+                }
+              }
+            } catch (e) {}
+          } else if (!Array.isArray(aiGalleryMemoryCache)) {
+            aiGalleryMemoryCache = [];
+          }
+        }
+
+        // 2. Özel AI Kitap Sahneleri yükleme / localStorage'dan taşıma
+        const idbScenes = await mediaDbGet('book_scenes');
+        if (idbScenes && typeof idbScenes === 'object') {
+          aiBookScenesMemoryCache = idbScenes;
+          try { localStorage.removeItem(AI_BOOK_SCENES_STORAGE_KEY); } catch (e) {}
+        } else {
+          const lsScenesRaw = (() => { try { return localStorage.getItem(AI_BOOK_SCENES_STORAGE_KEY); } catch (e) { return null; } })();
+          if (lsScenesRaw) {
+            try {
+              const parsed = JSON.parse(lsScenesRaw);
+              if (parsed && typeof parsed === 'object') {
+                aiBookScenesMemoryCache = parsed;
+                const ok = await mediaDbSet('book_scenes', aiBookScenesMemoryCache);
+                if (ok) {
+                  try { localStorage.removeItem(AI_BOOK_SCENES_STORAGE_KEY); } catch (e) {}
+                }
+              }
+            } catch (e) {}
+          } else if (!aiBookScenesMemoryCache || typeof aiBookScenesMemoryCache !== 'object') {
+            aiBookScenesMemoryCache = {};
+          }
+        }
+
+        // Kullanıcı zaten ilgili ekrandaysa güncel medyayı göster
+        if (currentMainTab === 'ai_creative_studio' && typeof renderAiCreativeStudio === 'function') {
+          renderAiCreativeStudio();
+        } else if (currentMainTab === 'turkish_stories' && typeof renderTurkishStoriesHub === 'function') {
+          renderTurkishStoriesHub();
+        } else if (currentMainTab === 'turkish_reader' && typeof renderTurkishReaderScreen === 'function') {
+          renderTurkishReaderScreen();
+        }
+      } catch (e) {
+        console.warn('[LingoMediaDB] Başlatma uyarısı:', e);
+      }
+    }
+
     function loadAiGallery() {
+      if (Array.isArray(aiGalleryMemoryCache)) {
+        return aiGalleryMemoryCache;
+      }
       try {
         const raw = localStorage.getItem(AI_GALLERY_STORAGE_KEY);
-        if (!raw) return [];
+        if (!raw) {
+          aiGalleryMemoryCache = [];
+          return aiGalleryMemoryCache;
+        }
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [];
+        aiGalleryMemoryCache = Array.isArray(parsed) ? parsed : [];
+        return aiGalleryMemoryCache;
       } catch (e) {
-        return [];
+        aiGalleryMemoryCache = [];
+        return aiGalleryMemoryCache;
       }
     }
 
     function saveAiGallery(list) {
-      try {
-        const trimmed = (Array.isArray(list) ? list : []).slice(0, 18);
-        localStorage.setItem(AI_GALLERY_STORAGE_KEY, JSON.stringify(trimmed));
-      } catch (e) {}
+      const trimmed = (Array.isArray(list) ? list : []).slice(0, 18);
+      aiGalleryMemoryCache = trimmed;
+      mediaDbSet('gallery', trimmed).then((ok) => {
+        if (ok) {
+          try { localStorage.removeItem(AI_GALLERY_STORAGE_KEY); } catch (e) {}
+        }
+      });
     }
 
     function loadCustomAiBookScenes() {
+      if (aiBookScenesMemoryCache && typeof aiBookScenesMemoryCache === 'object') {
+        return aiBookScenesMemoryCache;
+      }
       try {
         const raw = localStorage.getItem(AI_BOOK_SCENES_STORAGE_KEY);
-        if (!raw) return {};
+        if (!raw) {
+          aiBookScenesMemoryCache = {};
+          return aiBookScenesMemoryCache;
+        }
         const parsed = JSON.parse(raw);
-        return (parsed && typeof parsed === 'object') ? parsed : {};
+        aiBookScenesMemoryCache = (parsed && typeof parsed === 'object') ? parsed : {};
+        return aiBookScenesMemoryCache;
       } catch (e) {
-        return {};
+        aiBookScenesMemoryCache = {};
+        return aiBookScenesMemoryCache;
       }
     }
 
     function saveCustomAiBookScene(bookId, pageNum, dataUrl) {
       if (!bookId || !dataUrl) return false;
-      const map = loadCustomAiBookScenes();
+      const map = Object.assign({}, loadCustomAiBookScenes());
       const key = `${bookId}_${pageNum || 1}`;
       map[key] = dataUrl;
-      try {
-        localStorage.setItem(AI_BOOK_SCENES_STORAGE_KEY, JSON.stringify(map));
-        return true;
-      } catch (e) {
-        // Depolama kotası dolarsa eski özel sahneleri sadeleştir
-        try {
-          const keys = Object.keys(map);
-          if (keys.length > 4) delete map[keys[0]];
-          localStorage.setItem(AI_BOOK_SCENES_STORAGE_KEY, JSON.stringify(map));
-          return true;
-        } catch (err2) {
-          return false;
+      aiBookScenesMemoryCache = map;
+      mediaDbSet('book_scenes', map).then((ok) => {
+        if (ok) {
+          try { localStorage.removeItem(AI_BOOK_SCENES_STORAGE_KEY); } catch (e) {}
         }
-      }
+      });
+      return true;
     }
 
     function getEffectivePageSceneImage(book, page) {
@@ -32591,7 +32975,7 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
        PWA, SAFARI & CHROME OTOMATİK GÜNCELLEME SİSTEMİ
        (Ana ekrana eklenen ikonların güncel sürümü otomatik alması için)
     ======================================================== */
-    const CURRENT_APP_VERSION = '4.19.0';
+    const CURRENT_APP_VERSION = '4.20.0';
     (function syncFooterVersionLabel() {
       const btn = document.getElementById('footerRefreshVersionBtn');
       if (btn) btn.textContent = `🔄 Sürümü Yenile (v${CURRENT_APP_VERSION})`;
@@ -32975,13 +33359,30 @@ Okuduğunu anlama ve matematik problem çözme gelişimi için düzenli takip ed
     // Başlangıçta Çoklu Profil, Çift Katmanlı Kalıcı Hafıza, Eşitleme Linki, Service Worker ve Ana Ekrana Ekle kontrolü
     if (typeof ensureProfilesRegistry === 'function') ensureProfilesRegistry();
     initPersistentMemorySystem();
+    if (typeof initAiMediaIndexedDB === 'function') initAiMediaIndexedDB();
     if (typeof checkIncomingSyncUrlHash === 'function') checkIncomingSyncUrlHash();
     registerServiceWorker();
     checkVersionManifest(true);
     checkAutoInstallPrompt();
 
-    // Başlangıçta tüm ünitelerin göründüğü ana menüyü yükle
-    switchMainTab('menu');
+    // Başlangıçta URL hash rotasını kontrol et (yoksa ana menüyü yükle)
+    const initialRoute = (typeof parseRouteFromHash === 'function') ? parseRouteFromHash(window.location.hash) : { tabId: 'menu', subject: 'home', bookId: '' };
+    isHandlingPopState = true;
+    try {
+      if (initialRoute && initialRoute.tabId) {
+        currentHomeSubject = initialRoute.subject || 'home';
+        if (initialRoute.tabId === 'turkish_reader' && initialRoute.bookId && typeof openTurkishBookReader === 'function') {
+          openTurkishBookReader(initialRoute.bookId);
+        } else {
+          switchMainTab(initialRoute.tabId);
+        }
+        syncRouteHistory(currentMainTab, (currentMainTab === 'turkish_reader' && typeof turkishReaderBookId !== 'undefined') ? turkishReaderBookId : '', 'replace');
+      } else {
+        switchMainTab('menu');
+      }
+    } finally {
+      isHandlingPopState = false;
+    }
   </script>
 </body>
 </html>
