@@ -1,6 +1,11 @@
-// Lingo Ders Arkadaşım - Service Worker (Otomatik Güncelleme & Çevrimdışı Destek)
-const CACHE_NAME = 'lingo-ders-arkadasim-v4.19.0';
-const ASSETS_TO_CACHE = [
+// Lingo Ders Arkadaşım - Service Worker (Hafif Kurulum & Talep Üzerine Çevrimdışı Önbellek)
+const APP_VERSION = '4.20.0';
+const SHELL_CACHE_NAME = `lingo-ders-arkadasim-shell-v${APP_VERSION}`;
+const MEDIA_CACHE_NAME = 'lingo-ders-arkadasim-media-v1';
+
+// Sadece hafif uygulama çekirdeği ilk kurulumda önbelleğe alınır (~2 MB).
+// Görseller (WebP) görüntülendikçe otomatik olarak medya önbelleğine kaydedilir.
+const CORE_SHELL_ASSETS = [
   './',
   'index.html',
   'manifest.json',
@@ -8,74 +13,28 @@ const ASSETS_TO_CACHE = [
   'favicon.ico',
   'icon-192.png',
   'icon-512.png',
-  'apple-touch-icon.png',
-  'book_fortnite_bartu.jpg',
-  'scene_fortnite_island.jpg',
-  'scene_fortnite_build.jpg',
-  'scene_fortnite_victory.jpg',
-  'book_onepiece_bartu.jpg',
-  'scene_onepiece_crew.jpg',
-  'scene_onepiece_battle.jpg',
-  'scene_onepiece_victory.jpg',
-  'book_sackboy_vex_astrobot.jpg',
-  'book_kungfupanda.jpg',
-  'book_sonic.jpg',
-  'book_batman.jpg',
-  'book_spiderman.jpg',
-  'book_mario.jpg',
-  'book_ittakestwo.jpg',
-  'book_sackboy.jpg',
-  'book_lingo_math.jpg',
-  'book_starwars.jpg',
-  'book_dinosaurs.jpg',
-  'book_astrobot.jpg',
-  'scene_vex_invasion.jpg',
-  'scene_astrobot_five_planets.jpg',
-  'scene_sackboy_astrobot_victory.jpg',
-  'scene_kungfupanda_temple.jpg',
-  'scene_panda_lanterns.jpg',
-  'scene_panda_bell.jpg',
-  'scene_sonic_emerald.jpg',
-  'scene_sonic_rings.jpg',
-  'scene_sonic_celebration.jpg',
-  'scene_hero_crossover.jpg',
-  'scene_space_alliance.jpg',
-  'scene_batman_clocktower.jpg',
-  'scene_batman_detective.jpg',
-  'scene_batman_gotham.jpg',
-  'scene_spiderman_cat.jpg',
-  'scene_spiderman_sunset.jpg',
-  'scene_mario_castle.jpg',
-  'scene_mario_pipes.jpg',
-  'scene_ittakestwo_dino.jpg',
-  'scene_sackboy_kite.jpg',
-  'scene_lingo_sharing.jpg',
-  'scene_lingo_picnic.jpg',
-  'scene_starwars_crystal.jpg',
-  'scene_dino_waterfall.jpg',
-  'scene_astrobot_squirrel.jpg',
-  'scene_astrobot_party.jpg'
+  'apple-touch-icon.png'
 ];
 
-// 1. Kurulum: Varlıkları önbelleğe al ve beklemeden hemen devreye gir
+// 1. Kurulum: Çekirdek dosyaları önbelleğe al ve beklemeden devreye gir
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE).catch((err) => {
-        console.warn('[SW] Bazı önbellek dosyaları indirilemedi:', err);
+    caches.open(SHELL_CACHE_NAME).then((cache) => {
+      return cache.addAll(CORE_SHELL_ASSETS).catch((err) => {
+        console.warn('[SW] Bazı çekirdek dosyalar önbelleğe alınamadı:', err);
       });
     })
   );
 });
 
-// 2. Etkinleştirme: Eski önbellekleri temizle ve açık tüm sekmeleri/sayfaları anında kontrol altına al
+// 2. Etkinleştirme: Eski sürüm önbelleklerini temizle (medya önbelleğini koru)
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames
-          .filter((name) => name !== CACHE_NAME)
+          .filter((name) => name !== SHELL_CACHE_NAME && name !== MEDIA_CACHE_NAME)
           .map((name) => {
             console.log('[SW] Eski önbellek silindi:', name);
             return caches.delete(name);
@@ -84,25 +43,26 @@ self.addEventListener('activate', (event) => {
     }).then(() => {
       return self.clients.claim();
     }).then(() => {
-      // Açık sayfalara güncelleme bildirimi gönder
       return self.clients.matchAll({ type: 'window' }).then((clients) => {
         clients.forEach((client) => {
-          client.postMessage({ type: 'SW_ACTIVATED', cache: CACHE_NAME, version: '4.19.0' });
+          client.postMessage({ type: 'SW_ACTIVATED', cache: SHELL_CACHE_NAME, version: APP_VERSION });
         });
       });
     })
   );
 });
 
-// 3. İstek Yakalama (Network-First for HTML/Manifest/Version, Stale-While-Revalidate for images)
+// 3. İstek Yakalama
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
 
-  // HTML sayfaları, ana dizin ve sürüm kontrol dosyaları her zaman Ağdan İlk (Network-First) yüklenir.
-  // Bu sayede Safari/Chrome ana ekran ikonu açıldığında GitHub'daki en güncel kod doğrudan çekilir!
+  // Sadece aynı kaynak (origin) isteklerini önbellekle; üçüncü parti API/CDN isteklerine karışma
+  if (url.origin !== self.location.origin) return;
+
+  // HTML, ana dizin, manifest ve version.json -> Network-First (her zaman en güncel kod)
   const isHtmlOrConfig =
     request.mode === 'navigate' ||
     url.pathname.endsWith('/') ||
@@ -116,12 +76,11 @@ self.addEventListener('fetch', (event) => {
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
+            caches.open(SHELL_CACHE_NAME).then((cache) => cache.put(request, responseClone));
           }
           return networkResponse;
         })
         .catch(() => {
-          // İnternet yoksa önbellekten aç
           return caches.match(request).then((cachedResponse) => {
             return cachedResponse || caches.match('index.html') || caches.match('./');
           });
@@ -130,14 +89,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Diğer statik kaynaklar (ikonlar, resimler vb.): Stale-While-Revalidate
+  // Görseller (.webp, .png, .jpg, .ico, .svg) -> Talep üzerine (lazy) Stale-While-Revalidate
+  const isImage = /\.(webp|png|jpg|jpeg|ico|svg)$/i.test(url.pathname);
+  const targetCacheName = isImage ? MEDIA_CACHE_NAME : SHELL_CACHE_NAME;
+
   event.respondWith(
     caches.match(request).then((cachedResponse) => {
       const fetchPromise = fetch(request)
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
+            caches.open(targetCacheName).then((cache) => cache.put(request, responseClone));
           }
           return networkResponse;
         })
@@ -148,7 +110,7 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Manuel komut dinleyici (ör. zorla güncelleme çağrısı)
+// Manuel komut dinleyici (zorla güncelleme çağrısı)
 self.addEventListener('message', (event) => {
   if (event.data && event.data.action === 'skipWaiting') {
     self.skipWaiting();

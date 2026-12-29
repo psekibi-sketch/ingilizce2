@@ -1,5 +1,5 @@
 {
-  "version": "4.19.0",
-  "releaseDate": "2026-12-17",
-  "notes": "2 Haneli Eldeli Toplama Atölyesi & Puanlı Sınavı (v4.19.0): Elde yazma kutulu gerçek defter düzeni, adım adım sesli ve görsel anlatım rehberi, 100 puanlık sınav ve karne eklendi."
+  "version": "4.20.0",
+  "releaseDate": "2026-12-29",
+  "notes": "Performans, Güvenlik ve Gezinme Güncellemesi (v4.20.0): Görseller WebP ile %88 küçültüldü, Service Worker hafifletildi, kullanılmayan dosyalar temizlendi, 4 haneli Ebeveyn PIN kilidi eklendi, AI galeri IndexedDB'ye taşındı ve telefon Geri tuşu desteği eklendi."
 }

@@ -1,7 +1,7 @@
 {
   "name": "Lingo Ders Arkadaşım",
   "short_name": "Ders Arkadaşım",
-  "description": "2. Sınıf İngilizce (1-6. Üniteler) ve Matematik 2, 3, 4, 5'er Ritmik Sayma Paketi",
+  "description": "2. Sınıf İngilizce (1-13. Üniteler & Sayılar), Matematik (Dört İşlem, Eldeli Toplama, Geometri, Kesirler, Ölçme, Saat/Para & BİLSEM) ve Türkçe Hikaye/Okuma Paketi",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
